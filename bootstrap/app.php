@@ -15,8 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // SEC: Solo confiar en proxies conocidos (localhost para Nginx local)
-        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+        // Local proxy addresses remain the default; Render supplies TRUSTED_PROXIES=*.
+        $trustedProxies = (string) env('TRUSTED_PROXIES', '127.0.0.1,::1');
+        $middleware->trustProxies(
+            at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
+        );
 
         // SEC: Cabeceras de seguridad HTTP y control de sesiones e inactividad
         $middleware->web(append: [

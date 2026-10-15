@@ -1,0 +1,28 @@
+.git
+.gitignore
+.gitattributes
+.env*
+!.env.example
+auth.json
+.aws
+.codex
+.agents
+vendor
+node_modules
+public/build
+public/hot
+public/storage
+storage/app/public
+storage/framework/cache/data
+storage/framework/sessions
+storage/framework/views
+storage/logs
+bootstrap/cache/*.php
+tests
+phpunit.xml
+.phpunit.result.cache
+test-output.txt
+test-verify.txt
+TEXT
+Proy #9 SI1 REWORD.pdf
+Proy #9 SI1 REWORD.docx
