@@ -7,6 +7,7 @@ use App\Mail\VerifyEmailMailable;
 use App\Models\RegistroAcceso;
 use App\Models\Usuario;
 use App\Services\AuditService;
+use App\Services\LegacyActivationOtp;
 use App\Services\TotpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,18 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    private const ACTIVATION_VERIFY_ACCOUNT_LIMIT = 5;
+
+    private const ACTIVATION_VERIFY_IP_LIMIT = 20;
+
+    private const ACTIVATION_VERIFY_DECAY_SECONDS = 900;
+
+    private const ACTIVATION_RESEND_ACCOUNT_LIMIT = 3;
+
+    private const ACTIVATION_RESEND_IP_LIMIT = 10;
+
+    private const ACTIVATION_RESEND_DECAY_SECONDS = 3600;
+
     /**
      * Muestra la pantalla de inicio de sesión.
      */
@@ -287,7 +300,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'nombre_usuario' => ['required', 'string'],
-            'codigo_otp' => ['required', 'string'],
+            'codigo_otp' => ['required', 'digits:6'],
         ], [
             'nombre_usuario.required' => 'Ingresa tu nombre de usuario.',
             'codigo_otp.required' => 'Ingresa el código OTP de 6 dígitos recibido por correo.',
@@ -295,10 +308,29 @@ class AuthController extends Controller
 
         $username = trim($request->input('nombre_usuario'));
         $otp = trim($request->input('codigo_otp'));
+        $accountThrottleKey = $this->activationThrottleKey('verify', 'account', $username);
+        $ipThrottleKey = $this->activationThrottleKey('verify', 'ip', (string) $request->ip());
+        $accountIsThrottled = RateLimiter::tooManyAttempts($accountThrottleKey, self::ACTIVATION_VERIFY_ACCOUNT_LIMIT);
+        $ipIsThrottled = RateLimiter::tooManyAttempts($ipThrottleKey, self::ACTIVATION_VERIFY_IP_LIMIT);
+
+        if ($accountIsThrottled || $ipIsThrottled) {
+            $seconds = max(
+                $accountIsThrottled ? RateLimiter::availableIn($accountThrottleKey) : 0,
+                $ipIsThrottled ? RateLimiter::availableIn($ipThrottleKey) : 0,
+            );
+            $minutes = max(1, (int) ceil($seconds / 60));
+
+            return back()
+                ->withInput($request->only('nombre_usuario'))
+                ->withErrors(['codigo_otp' => "Demasiados intentos. Intenta nuevamente en {$minutes} minuto(s)."]);
+        }
 
         $user = Usuario::where('nombre_usuario', $username)->first();
 
         if (! $user) {
+            RateLimiter::hit($accountThrottleKey, self::ACTIVATION_VERIFY_DECAY_SECONDS);
+            RateLimiter::hit($ipThrottleKey, self::ACTIVATION_VERIFY_DECAY_SECONDS);
+
             return back()
                 ->withInput($request->only('nombre_usuario'))
                 ->withErrors(['codigo_otp' => 'Usuario o código de activación incorrecto.']);
@@ -309,17 +341,38 @@ class AuthController extends Controller
                 ->with('status', 'Esta cuenta ya se encuentra activada. Puedes iniciar sesión con tus credenciales.');
         }
 
-        if (! $user->email_verification_token || trim($user->email_verification_token) !== $otp) {
+        RateLimiter::hit($accountThrottleKey, self::ACTIVATION_VERIFY_DECAY_SECONDS);
+        RateLimiter::hit($ipThrottleKey, self::ACTIVATION_VERIFY_DECAY_SECONDS);
+
+        if (! $user->email_verification_expires_at || $user->email_verification_expires_at->isPast()) {
+            $user->update([
+                'email_verification_token' => null,
+                'email_verification_expires_at' => null,
+            ]);
+
+            return back()
+                ->withInput($request->only('nombre_usuario'))
+                ->withErrors(['codigo_otp' => 'El código OTP ha expirado (válido durante 24 horas). Por favor solicita uno nuevo.']);
+        }
+
+        $storedOtp = (string) $user->email_verification_token;
+        if (app(LegacyActivationOtp::class)->shouldHash(
+            $storedOtp,
+            $user->email_verification_expires_at,
+            $user->email_verified_at,
+            now(),
+        )) {
+            $storedOtp = Hash::make($storedOtp);
+            $user->update(['email_verification_token' => $storedOtp]);
+        }
+
+        if ($storedOtp === '' || ! Hash::check($otp, $storedOtp)) {
             return back()
                 ->withInput($request->only('nombre_usuario'))
                 ->withErrors(['codigo_otp' => 'El código OTP ingresado es incorrecto.']);
         }
 
-        if ($user->email_verification_expires_at && $user->email_verification_expires_at->isPast()) {
-            return back()
-                ->withInput($request->only('nombre_usuario'))
-                ->withErrors(['codigo_otp' => 'El código OTP ha expirado (válido durante 24 horas). Por favor solicita uno nuevo.']);
-        }
+        RateLimiter::clear($accountThrottleKey);
 
         // 1. Activar la cuenta
         $user->update([
@@ -328,15 +381,13 @@ class AuthController extends Controller
             'email_verification_expires_at' => null,
         ]);
 
-        // 2. Guardar token temporal en sesión para permitir el cambio de contraseña
-        $setupToken = Str::random(64);
+        // 2. La sesión renovada y la protección CSRF autorizan la configuración de contraseña
+        $request->session()->regenerate();
         $request->session()->put('password_setup_user_id', $user->id_usuario);
-        $request->session()->put('password_setup_token', $setupToken);
 
         // 3. Mostrar pantalla para configurar contraseña personal
         return view('auth.setup-password', [
             'username' => $user->nombre_usuario,
-            'setupToken' => $setupToken,
         ]);
     }
 
@@ -352,26 +403,30 @@ class AuthController extends Controller
         ]);
 
         $username = trim($request->input('nombre_usuario'));
-        $throttleKey = 'resend-otp:'.$request->ip();
+        $accountThrottleKey = $this->activationThrottleKey('resend', 'account', $username);
+        $ipThrottleKey = $this->activationThrottleKey('resend', 'ip', (string) $request->ip());
+        $accountIsThrottled = RateLimiter::tooManyAttempts($accountThrottleKey, self::ACTIVATION_RESEND_ACCOUNT_LIMIT);
+        $ipIsThrottled = RateLimiter::tooManyAttempts($ipThrottleKey, self::ACTIVATION_RESEND_IP_LIMIT);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
-            $minutes = (int) ceil(RateLimiter::availableIn($throttleKey) / 60);
+        if ($accountIsThrottled || $ipIsThrottled) {
+            $seconds = max(
+                $accountIsThrottled ? RateLimiter::availableIn($accountThrottleKey) : 0,
+                $ipIsThrottled ? RateLimiter::availableIn($ipThrottleKey) : 0,
+            );
+            $minutes = max(1, (int) ceil($seconds / 60));
 
             return back()->withErrors([
                 'codigo_otp' => "Demasiadas solicitudes. Por favor espera {$minutes} minuto(s) antes de solicitar otro código.",
             ]);
         }
 
-        RateLimiter::hit($throttleKey, 300);
+        RateLimiter::hit($accountThrottleKey, self::ACTIVATION_RESEND_DECAY_SECONDS);
+        RateLimiter::hit($ipThrottleKey, self::ACTIVATION_RESEND_DECAY_SECONDS);
 
         $user = Usuario::with('persona')->where('nombre_usuario', $username)->first();
 
         if ($user && ! $user->hasVerifiedEmail() && $user->persona?->email) {
             $otp = sprintf('%06d', random_int(100000, 999999));
-            $user->update([
-                'email_verification_token' => $otp,
-                'email_verification_expires_at' => now()->addHours(24),
-            ]);
 
             try {
                 Mail::to($user->persona->email)->send(new VerifyEmailMailable(
@@ -381,50 +436,24 @@ class AuthController extends Controller
                     24
                 ));
             } catch (\Throwable $e) {
-                report($e);
+                Log::error('Verification email delivery failed.', [
+                    'exception_class' => $e::class,
+                ]);
+
+                return redirect()->route('activacion.form')
+                    ->with('nombre_usuario', $username)
+                    ->with('status', $this->activationDeliveryStatus());
             }
+
+            $user->update([
+                'email_verification_token' => Hash::make($otp),
+                'email_verification_expires_at' => now()->addHours(24),
+            ]);
         }
 
         return redirect()->route('activacion.form')
             ->with('nombre_usuario', $username)
-            ->with('status', 'Si la cuenta existe y está pendiente de activación, se ha enviado un nuevo código OTP a tu correo.');
-    }
-
-    /**
-     * Verifica el correo electrónico mediante token o código OTP (compatibilidad).
-     * Redirige al usuario a la página de configuración de contraseña personal.
-     */
-    public function verifyEmail(Request $request, string $token): View|RedirectResponse
-    {
-        $user = Usuario::where('email_verification_token', $token)->first();
-
-        if (! $user) {
-            return redirect()->route('login')->withErrors([
-                'credenciales' => 'El enlace o código de activación no es válido o ya fue utilizado.',
-            ]);
-        }
-
-        if ($user->email_verification_expires_at && $user->email_verification_expires_at->isPast()) {
-            return redirect()->route('activacion.form')
-                ->with('nombre_usuario', $user->nombre_usuario)
-                ->withErrors(['codigo_otp' => 'El código de activación ha expirado. Solicita uno nuevo.']);
-        }
-
-        // Verificar la cuenta inmediatamente
-        $user->update([
-            'email_verified_at' => now(),
-            'email_verification_token' => null,
-            'email_verification_expires_at' => null,
-        ]);
-
-        $setupToken = Str::random(64);
-        $request->session()->put('password_setup_user_id', $user->id_usuario);
-        $request->session()->put('password_setup_token', $setupToken);
-
-        return view('auth.setup-password', [
-            'username' => $user->nombre_usuario,
-            'setupToken' => $setupToken,
-        ]);
+            ->with('status', $this->activationDeliveryStatus());
     }
 
     /**
@@ -433,9 +462,8 @@ class AuthController extends Controller
     public function setupPassword(Request $request): RedirectResponse
     {
         $userId = $request->session()->get('password_setup_user_id');
-        $sessionToken = $request->session()->get('password_setup_token');
 
-        if (! $userId || ! $sessionToken || $sessionToken !== $request->input('setup_token')) {
+        if (! $userId) {
             return redirect()->route('login')->withErrors([
                 'credenciales' => 'La sesión de configuración ha expirado. Inicia sesión con tu usuario y contraseña.',
             ]);
@@ -454,7 +482,7 @@ class AuthController extends Controller
         ]);
 
         // Limpiar tokens de sesión
-        $request->session()->forget(['password_setup_user_id', 'password_setup_token']);
+        $request->session()->forget('password_setup_user_id');
 
         return redirect()->route('login')->with('success', '¡Cuenta activada y contraseña configurada exitosamente! Ya puedes iniciar sesión con tu nueva contraseña.');
     }
@@ -465,6 +493,18 @@ class AuthController extends Controller
     public function resendVerification(Request $request): RedirectResponse
     {
         return $this->resendActivationOtp($request);
+    }
+
+    private function activationThrottleKey(string $action, string $scope, string $value): string
+    {
+        $normalizedValue = Str::transliterate(Str::lower(trim($value)));
+
+        return 'activation-otp:'.$action.':'.$scope.':'.hash('sha256', $normalizedValue);
+    }
+
+    private function activationDeliveryStatus(): string
+    {
+        return 'Si la cuenta está pendiente y puede recibir correo, recibirás un código en la dirección registrada. Si no llega, inténtalo más tarde.';
     }
 
     /**

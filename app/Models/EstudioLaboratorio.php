@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class EstudioLaboratorio extends Model
 {
@@ -32,15 +31,6 @@ class EstudioLaboratorio extends Model
     public function procedimiento(): BelongsTo
     {
         return $this->belongsTo(Procedimiento::class, 'id_procedimiento', 'id_procedimiento');
-    }
-
-    public function getUrlAttribute(): ?string
-    {
-        if (! $this->archivo_adjunto) {
-            return null;
-        }
-
-        return Storage::disk('public')->url($this->archivo_adjunto);
     }
 
     public function esImagen(): bool

@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Mail\PasswordResetOtpMail;
+use App\Mail\VerifyEmailMailable;
 use App\Models\Persona;
 use App\Models\Usuario;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -38,6 +41,9 @@ class PasswordResetOtpTest extends TestCase
     public function test_user_can_request_otp_with_username_and_receives_email(): void
     {
         Mail::fake();
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+        $this->app->instance('env', 'production');
+        config(['mail.default' => 'log']);
 
         $persona = Persona::create([
             'documento' => '9988776611',
@@ -59,14 +65,150 @@ class PasswordResetOtpTest extends TestCase
 
         $response->assertRedirect(route('password.otp'));
         $response->assertSessionHas('status');
+        $response->assertSessionMissing('dev_otp');
 
-        Mail::assertSent(PasswordResetOtpMail::class, function ($mail) use ($persona) {
-            return $mail->hasTo($persona->email);
+        Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use ($persona) {
+            return $mail->hasTo($persona->email)
+                && ! str_contains($mail->envelope()->subject, $mail->otp);
         });
 
         $this->assertDatabaseHas('password_reset_tokens', [
             'email' => $persona->email,
         ]);
+    }
+
+    public function test_failed_password_reset_email_does_not_claim_delivery_or_store_an_undelivered_otp(): void
+    {
+        $persona = Persona::create([
+            'documento' => '9988776612',
+            'nombre' => 'Test',
+            'apellido1' => 'Fallido',
+            'email' => 'fallo.reset@lapetdiatria.com',
+        ]);
+        Usuario::create([
+            'id_persona' => $persona->id_persona,
+            'nombre_usuario' => 'falloreset',
+            'password_hash' => Hash::make('password123'),
+            'estado' => 'ACTIVO',
+        ]);
+
+        Mail::shouldReceive('to')
+            ->once()
+            ->with($persona->email)
+            ->andThrow(new \RuntimeException('OTP 654321 private exception detail'));
+        Log::shouldReceive('error')
+            ->once()
+            ->with('Password reset email delivery failed.', ['exception_class' => \RuntimeException::class]);
+
+        $response = $this->post('/recuperar-contrasena', ['identificador' => $persona->email]);
+
+        $response->assertRedirect(route('password.otp'));
+        $response->assertSessionHas('status');
+        $response->assertSessionHas('password_reset_email', $persona->email);
+        $response->assertDontSee('654321');
+        $response->assertDontSee('private exception detail');
+        $this->assertStringNotContainsString('enviado', session('status'));
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $persona->email]);
+    }
+
+    public function test_password_reset_requests_are_limited_by_account_and_ip(): void
+    {
+        for ($attempt = 0; $attempt < 4; $attempt++) {
+            $this->post('/recuperar-contrasena', ['identificador' => 'unknown-account'])
+                ->assertSessionHas('status');
+        }
+
+        $this->post('/recuperar-contrasena', ['identificador' => 'unknown-account'])
+            ->assertSessionHasErrors(['identificador']);
+
+        for ($attempt = 0; $attempt < 8; $attempt++) {
+            $this->post('/recuperar-contrasena', ['identificador' => 'unknown-ip-'.$attempt])
+                ->assertSessionHas('status');
+        }
+
+        $this->post('/recuperar-contrasena', ['identificador' => 'unknown-ip-blocked'])
+            ->assertSessionHasErrors(['identificador']);
+    }
+
+    public function test_password_reset_verification_is_limited_by_account_and_ip(): void
+    {
+        $password = 'ValidReset123!';
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post('/restablecer-contrasena', [
+                'email' => 'missing.account@lapetdiatria.com',
+                'otp' => '000000',
+                'password' => $password,
+                'password_confirmation' => $password,
+            ])->assertSessionHasErrors(['otp']);
+        }
+
+        $this->post('/restablecer-contrasena', [
+            'email' => 'missing.account@lapetdiatria.com',
+            'otp' => '000000',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ])->assertSessionHasErrors(['otp']);
+        $this->assertStringContainsString('Demasiados intentos', session('errors')->first('otp'));
+
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $this->post('/restablecer-contrasena', [
+                'email' => 'missing.ip.'.$attempt.'@lapetdiatria.com',
+                'otp' => '000000',
+                'password' => $password,
+                'password_confirmation' => $password,
+            ])->assertSessionHasErrors(['otp']);
+        }
+
+        $ipBlockedResponse = $this->post('/restablecer-contrasena', [
+            'email' => 'missing.ip.blocked@lapetdiatria.com',
+            'otp' => '000000',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ]);
+
+        $ipBlockedResponse->assertSessionHasErrors(['otp']);
+        $this->assertStringContainsString('Demasiados intentos', session('errors')->first('otp'));
+    }
+
+    public function test_password_reset_resends_are_limited_by_account_and_ip(): void
+    {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            if ($attempt > 0) {
+                $this->travel(61)->seconds();
+            }
+
+            $this->post('/reenviar-otp', ['email' => 'missing.resend@lapetdiatria.com'])
+                ->assertSessionHas('status');
+        }
+
+        $this->travel(61)->seconds();
+        $this->post('/reenviar-otp', ['email' => 'missing.resend@lapetdiatria.com'])
+            ->assertSessionHasErrors(['resend']);
+
+        for ($attempt = 0; $attempt < 15; $attempt++) {
+            $this->post('/reenviar-otp', ['email' => 'missing.resend.'.$attempt.'@lapetdiatria.com'])
+                ->assertSessionHas('status');
+        }
+
+        $this->post('/reenviar-otp', ['email' => 'missing.resend.ip.blocked@lapetdiatria.com'])
+            ->assertSessionHasErrors(['resend']);
+    }
+
+    public function test_authentication_otp_is_not_exposed_in_email_subjects(): void
+    {
+        $activationOtp = '482619';
+        $passwordResetOtp = '739105';
+
+        $activationSubject = (new VerifyEmailMailable($activationOtp, 'user', 'Test User'))
+            ->envelope()
+            ->subject;
+        $passwordResetSubject = (new PasswordResetOtpMail($passwordResetOtp, 'user', 'Test User'))
+            ->envelope()
+            ->subject;
+
+        $this->assertStringNotContainsString($activationOtp, $activationSubject);
+        $this->assertStringNotContainsString($passwordResetOtp, $passwordResetSubject);
     }
 
     public function test_user_can_reset_password_with_valid_otp(): void
@@ -146,6 +288,7 @@ class PasswordResetOtpTest extends TestCase
 
         $response->assertRedirect(route('password.otp'));
         $response->assertSessionHasErrors(['otp']);
+        $response->assertSessionMissing('_old_input.otp');
     }
 
     public function test_authenticated_user_can_update_email_and_change_password(): void

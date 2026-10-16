@@ -15,12 +15,12 @@ use App\Models\Propietario;
 use App\Models\Raza;
 use App\Models\Rol;
 use App\Models\Usuario;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class CajaWebTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     protected Usuario $superAdmin;
 
@@ -107,6 +107,19 @@ class CajaWebTest extends TestCase
         $response->assertSee('Caja y Cobros');
         $response->assertSee('Ingresos Hoy');
         $response->assertSee('Arqueo y Cierre');
+    }
+
+    public function test_usuario_recepcion_puede_buscar_pago_por_id_numerico(): void
+    {
+        $pago = Pago::create([
+            'fecha_hora' => now(),
+            'estado' => 'COMPLETADO',
+            'observaciones' => 'Pago identificado por número',
+        ]);
+
+        $response = $this->actingAs($this->recepcionista)->get(route('caja.index', ['search' => $pago->id_pago]));
+
+        $response->assertSee('#REC-'.str_pad((string) $pago->id_pago, 5, '0', STR_PAD_LEFT));
     }
 
     public function test_puede_ver_formulario_de_cobro(): void

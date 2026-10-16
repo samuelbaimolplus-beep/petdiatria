@@ -45,26 +45,6 @@
                 </div>
             @endif
 
-            @if(app()->isLocal() && session('dev_otp'))
-                <div class="mb-5 rounded-xl border border-indigo-200 bg-indigo-50/90 p-4 text-indigo-900">
-                    <div class="flex items-start gap-2.5">
-                        <i data-lucide="info" class="size-4 shrink-0 text-indigo-600 mt-0.5"></i>
-                        <div class="text-xs">
-                            <p class="font-bold text-indigo-950">Modo Local (Driver de Correo: LOG)</p>
-                            <p class="mt-1 text-slate-600 leading-relaxed">
-                                Tu <code>.env</code> tiene <code>MAIL_MAILER=log</code>, por lo que el correo se registra en <code>storage/logs/laravel.log</code>.
-                            </p>
-                            <p class="mt-2 text-indigo-900">
-                                Código OTP de prueba generado:
-                                <span class="font-mono text-base font-extrabold bg-white px-2 py-0.5 rounded border border-indigo-300 text-primary-700 tracking-wider inline-block ml-1">
-                                    {{ session('dev_otp') }}
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
             <!-- Alerta de Errores -->
             @if ($errors->any())
                 <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 text-rose-700">
@@ -95,7 +75,7 @@
                             placeholder="123456"
                             required
                             autofocus
-                            value="{{ old('otp') }}"
+                            value=""
                             class="block w-full text-center tracking-[0.4em] font-mono text-xl font-bold rounded-lg border-0 py-2.5 text-primary-700 shadow-sm ring-1 ring-inset ring-slate-200 placeholder:text-slate-300 placeholder:tracking-normal placeholder:font-sans placeholder:text-sm focus-ring bg-slate-50/50 {{ $errors->has('otp') ? 'ring-rose-300 focus:ring-rose-400' : 'ring-slate-200 focus:ring-primary-500' }}"
                         />
                     </div>

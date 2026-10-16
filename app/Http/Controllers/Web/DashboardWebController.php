@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Atencion;
 use App\Models\Cargo;
 use App\Models\Cita;
-use App\Models\Cliente;
 use App\Models\DetallePago;
 use App\Models\Especie;
 use App\Models\Lote;
 use App\Models\Paciente;
 use App\Models\Producto;
 use App\Models\Profesional;
+use App\Models\Propietario;
 use App\Models\Recordatorio;
 use App\Models\RegistroAcceso;
 use App\Models\Usuario;
@@ -38,7 +38,7 @@ class DashboardWebController extends Controller
         $mesInicio = Carbon::now()->startOfMonth();
 
         // Métricas base de Ciclo 1: Administración de Usuarios y CU Base
-        $totalClientes = Schema::hasTable('clientes') ? Cliente::count() : 0;
+        $totalClientes = Propietario::count();
         $totalMascotas = Schema::hasTable('pacientes') ? Paciente::count() : 0;
         $totalProfesionales = Schema::hasTable('profesionales') ? Profesional::where('estado', 'ACTIVO')->count() : 0;
         $totalUsuarios = Schema::hasTable('usuarios') ? Usuario::count() : 0;
@@ -53,9 +53,7 @@ class DashboardWebController extends Controller
             ? RegistroAcceso::orderBy('id_acceso', 'desc')->take(6)->get()
             : collect();
 
-        $ultimosClientes = Schema::hasTable('clientes')
-            ? Cliente::with('persona')->orderBy('id_cliente', 'desc')->take(5)->get()
-            : collect();
+        $ultimosClientes = Propietario::with('persona')->orderBy('id_persona', 'desc')->take(5)->get();
 
         $ultimasMascotas = Schema::hasTable('pacientes')
             ? Paciente::with(['propietario.persona', 'raza.especie'])->orderBy('id_paciente', 'desc')->take(5)->get()

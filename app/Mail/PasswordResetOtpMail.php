@@ -33,7 +33,7 @@ class PasswordResetOtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Código de recuperación de contraseña: {$this->otp} — {$this->clinicaNombre}",
+            subject: "Código de recuperación de contraseña — {$this->clinicaNombre}",
         );
     }
 

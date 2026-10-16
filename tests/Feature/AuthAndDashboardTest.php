@@ -2,14 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Web\DashboardWebController;
+use App\Models\Propietario;
 use App\Models\Rol;
 use App\Models\Usuario;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 class AuthAndDashboardTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     private Usuario $user;
 
@@ -71,6 +74,18 @@ class AuthAndDashboardTest extends TestCase
         $response->assertSee('Dashboard');
         $response->assertSee('CLIENTES REGISTRADOS');
         $response->assertSee('MASCOTAS REGISTRADAS');
+    }
+
+    public function test_dashboard_counts_registered_owners_as_clients(): void
+    {
+        Propietario::factory()->count(2)->create();
+        $this->actingAs($this->user);
+
+        $view = app(DashboardWebController::class)->index(Request::create('/dashboard'));
+        $clientKpi = collect($view->getData()['kpis'])
+            ->firstWhere('label', 'CLIENTES REGISTRADOS');
+
+        $this->assertSame('2', $clientKpi['value'] ?? null);
     }
 
     public function test_user_can_switch_demo_role(): void

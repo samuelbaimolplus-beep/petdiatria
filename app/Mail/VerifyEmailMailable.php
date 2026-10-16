@@ -33,7 +33,7 @@ class VerifyEmailMailable extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Tu código de activación de cuenta ({$this->otpCode}) — {$this->clinicaNombre}",
+            subject: "Tu código de activación de cuenta — {$this->clinicaNombre}",
         );
     }
 

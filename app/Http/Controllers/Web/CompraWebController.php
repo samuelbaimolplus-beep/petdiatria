@@ -34,12 +34,15 @@ class CompraWebController extends Controller
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->where('id_compra', 'ilike', "%{$search}%")
-                    ->orWhere('observaciones', 'ilike', "%{$search}%")
+                $q->where('observaciones', 'ilike', "%{$search}%")
                     ->orWhereHas('proveedor', function ($qp) use ($search) {
                         $qp->where('nombre', 'ilike', "%{$search}%")
                             ->orWhere('nit', 'ilike', "%{$search}%");
                     });
+
+                if (ctype_digit((string) $search)) {
+                    $q->orWhere('id_compra', (int) $search);
+                }
             });
         }
 

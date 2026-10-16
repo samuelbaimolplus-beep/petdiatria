@@ -44,7 +44,6 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout'); // SE
 Route::get('/activar-cuenta', [AuthController::class, 'showActivationForm'])->name('activacion.form');
 Route::post('/activar-cuenta', [AuthController::class, 'verifyActivationOtp'])->name('activacion.verify');
 Route::post('/reenviar-codigo-activacion', [AuthController::class, 'resendActivationOtp'])->name('activacion.resend');
-Route::get('/verificar-email/{token}', [AuthController::class, 'verifyEmail'])->name('verification.verify');
 Route::post('/configurar-contrasena', [AuthController::class, 'setupPassword'])->name('verification.setup-password');
 Route::post('/reenviar-verificacion', [AuthController::class, 'resendVerification'])->name('verification.resend');
 
@@ -138,6 +137,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/historial-clinico/{id}/receta/pdf', [DocumentoPdfController::class, 'recetaPdf'])->name('historial.receta.pdf');
     Route::post('/historial-clinico/{id}/entradas', [HistorialClinicoWebController::class, 'storeEntradaClinica'])->name('historial.entradas.store');
     Route::post('/historial-clinico/{id}/estudios', [HistorialClinicoWebController::class, 'storeEstudio'])->name('historial.estudios.store');
+    Route::post('/historial-clinico/estudios/archivo', [HistorialClinicoWebController::class, 'downloadEstudio'])->name('historial.estudios.download');
     Route::delete('/historial-clinico/{id}/estudios/{idProcedimiento}', [HistorialClinicoWebController::class, 'destroyEstudio'])->name('historial.estudios.destroy');
     Route::delete('/historial-clinico/entradas/{id}', [HistorialClinicoWebController::class, 'anularEntrada'])->name('historial.entradas.anular');
 

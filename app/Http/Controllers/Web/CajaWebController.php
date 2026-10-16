@@ -47,8 +47,7 @@ class CajaWebController extends Controller
         // Búsqueda por recibo/ID o nombre de cliente/mascota
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->where('id_pago', 'ilike', "%{$search}%")
-                    ->orWhere('observaciones', 'ilike', "%{$search}%")
+                $q->where('observaciones', 'ilike', "%{$search}%")
                     ->orWhereHas('cuenta.propietario.persona', function ($qp) use ($search) {
                         $qp->where('nombre', 'ilike', "%{$search}%")
                             ->orWhere('apellido1', 'ilike', "%{$search}%")
@@ -57,6 +56,10 @@ class CajaWebController extends Controller
                     ->orWhereHas('pagoAtencions.atencion.paciente', function ($qpac) use ($search) {
                         $qpac->where('nombre', 'ilike', "%{$search}%");
                     });
+
+                if (ctype_digit((string) $search)) {
+                    $q->orWhere('id_pago', (int) $search);
+                }
             });
         }
 

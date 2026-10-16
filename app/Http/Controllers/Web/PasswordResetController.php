@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -18,6 +19,26 @@ use Illuminate\View\View;
 
 class PasswordResetController extends Controller
 {
+    private const REQUEST_ACCOUNT_LIMIT = 4;
+
+    private const REQUEST_IP_LIMIT = 12;
+
+    private const REQUEST_DECAY_SECONDS = 300;
+
+    private const VERIFY_ACCOUNT_LIMIT = 5;
+
+    private const VERIFY_IP_LIMIT = 25;
+
+    private const VERIFY_DECAY_SECONDS = 900;
+
+    private const RESEND_COOLDOWN_SECONDS = 60;
+
+    private const RESEND_ACCOUNT_LIMIT = 5;
+
+    private const RESEND_IP_LIMIT = 20;
+
+    private const RESEND_DECAY_SECONDS = 3600;
+
     /**
      * Muestra la pantalla para solicitar recuperación de contraseña.
      */
@@ -38,18 +59,25 @@ class PasswordResetController extends Controller
         ]);
 
         $input = trim($request->input('identificador'));
-        $throttleKey = 'otp-request:'.Str::transliterate(Str::lower($input)).'|'.$request->ip();
+        $accountThrottleKey = $this->throttleKey('request', 'account', $input);
+        $ipThrottleKey = $this->throttleKey('request', 'ip', (string) $request->ip());
+        $accountIsThrottled = RateLimiter::tooManyAttempts($accountThrottleKey, self::REQUEST_ACCOUNT_LIMIT);
+        $ipIsThrottled = RateLimiter::tooManyAttempts($ipThrottleKey, self::REQUEST_IP_LIMIT);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 4)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
-            $minutes = ceil($seconds / 60);
+        if ($accountIsThrottled || $ipIsThrottled) {
+            $seconds = max(
+                $accountIsThrottled ? RateLimiter::availableIn($accountThrottleKey) : 0,
+                $ipIsThrottled ? RateLimiter::availableIn($ipThrottleKey) : 0,
+            );
+            $minutes = max(1, (int) ceil($seconds / 60));
 
             return back()->withInput()->withErrors([
                 'identificador' => "Demasiadas solicitudes. Por favor espera {$minutes} minuto(s) antes de intentar nuevamente.",
             ]);
         }
 
-        RateLimiter::hit($throttleKey, 300);
+        RateLimiter::hit($accountThrottleKey, self::REQUEST_DECAY_SECONDS);
+        RateLimiter::hit($ipThrottleKey, self::REQUEST_DECAY_SECONDS);
 
         // Buscar usuario por nombre_usuario o por email de su persona vinculada
         $usuario = Usuario::with('persona')
@@ -68,7 +96,7 @@ class PasswordResetController extends Controller
             ]);
 
             return redirect()->route('password.otp')
-                ->with('status', 'Si los datos ingresados corresponden a una cuenta activa con correo vinculado, hemos enviado un código de verificación OTP de 6 dígitos.');
+                ->with('status', $this->genericDeliveryStatus());
         }
 
         $email = $usuario->persona?->email;
@@ -81,22 +109,17 @@ class PasswordResetController extends Controller
             ]);
 
             return redirect()->route('password.otp')
-                ->with('status', 'Si los datos ingresados corresponden a una cuenta activa con correo vinculado, hemos enviado un código de verificación OTP de 6 dígitos.');
+                ->with('status', $this->genericDeliveryStatus());
         }
 
         // Generar código OTP numérico de 6 dígitos
         $otp = sprintf('%06d', random_int(100000, 999999));
+        session([
+            'password_reset_email' => $email,
+            'password_reset_username' => $usuario->nombre_usuario,
+        ]);
 
-        // Almacenar en password_reset_tokens
-        DB::table('password_reset_tokens')->updateOrInsert(
-            ['email' => $email],
-            [
-                'token' => Hash::make($otp),
-                'created_at' => now(),
-            ]
-        );
-
-        // Enviar correo
+        // Enviar antes de sustituir un código previamente emitido.
         try {
             $nombrePersona = trim(($usuario->persona->nombre ?? '').' '.($usuario->persona->apellido1 ?? ''));
             Mail::to($email)->send(new PasswordResetOtpMail(
@@ -106,22 +129,24 @@ class PasswordResetController extends Controller
                 15
             ));
         } catch (\Throwable $e) {
-            report($e);
+            Log::error('Password reset email delivery failed.', [
+                'exception_class' => $e::class,
+            ]);
+
+            return redirect()->route('password.otp')
+                ->with('status', $this->genericDeliveryStatus());
         }
 
-        $sessionData = [
-            'password_reset_email' => $email,
-            'password_reset_username' => $usuario->nombre_usuario,
-        ];
-
-        if (app()->isLocal() && config('mail.default') === 'log') {
-            $sessionData['dev_otp'] = $otp;
-        }
-
-        session($sessionData);
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $email],
+            [
+                'token' => Hash::make($otp),
+                'created_at' => now(),
+            ]
+        );
 
         return redirect()->route('password.otp')
-            ->with('status', 'Si los datos ingresados corresponden a una cuenta activa con correo vinculado, hemos enviado un código de verificación OTP de 6 dígitos.');
+            ->with('status', $this->genericDeliveryStatus());
     }
 
     /**
@@ -129,7 +154,7 @@ class PasswordResetController extends Controller
      */
     public function showOtpForm(Request $request): View|RedirectResponse
     {
-        $email = $request->query('email', session('password_reset_email'));
+        $email = session('password_reset_email');
 
         if (! $email) {
             return redirect()->route('password.request')
@@ -160,19 +185,29 @@ class PasswordResetController extends Controller
             'password.confirmed' => 'La confirmación de la contraseña no coincide.',
         ]);
 
-        $throttleKey = 'otp-verify:'.Str::transliterate(Str::lower($request->input('email'))).'|'.$request->ip();
+        $email = trim($request->input('email'));
+        $accountThrottleKey = $this->throttleKey('verify', 'account', $email);
+        $ipThrottleKey = $this->throttleKey('verify', 'ip', (string) $request->ip());
+        $accountIsThrottled = RateLimiter::tooManyAttempts($accountThrottleKey, self::VERIFY_ACCOUNT_LIMIT);
+        $ipIsThrottled = RateLimiter::tooManyAttempts($ipThrottleKey, self::VERIFY_IP_LIMIT);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
-            $minutes = ceil($seconds / 60);
+        if ($accountIsThrottled || $ipIsThrottled) {
+            $seconds = max(
+                $accountIsThrottled ? RateLimiter::availableIn($accountThrottleKey) : 0,
+                $ipIsThrottled ? RateLimiter::availableIn($ipThrottleKey) : 0,
+            );
+            $minutes = max(1, (int) ceil($seconds / 60));
 
             return back()->withInput($request->only('email'))->withErrors([
                 'otp' => "Demasiados intentos fallidos. Intenta nuevamente en {$minutes} minuto(s).",
             ]);
         }
 
+        RateLimiter::hit($accountThrottleKey, self::VERIFY_DECAY_SECONDS);
+        RateLimiter::hit($ipThrottleKey, self::VERIFY_DECAY_SECONDS);
+
         $record = DB::table('password_reset_tokens')
-            ->where('email', $request->input('email'))
+            ->where('email', $email)
             ->first();
 
         if (! $record) {
@@ -183,7 +218,7 @@ class PasswordResetController extends Controller
 
         // Expiración a los 15 minutos
         if (Carbon::parse($record->created_at)->addMinutes(15)->isPast()) {
-            DB::table('password_reset_tokens')->where('email', $request->input('email'))->delete();
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
 
             return redirect()->route('password.request')->withErrors([
                 'identificador' => 'El código OTP ha expirado (límite de 15 minutos). Por favor solicita uno nuevo.',
@@ -192,14 +227,12 @@ class PasswordResetController extends Controller
 
         // Verificación del hash del código OTP
         if (! Hash::check($request->input('otp'), $record->token)) {
-            RateLimiter::hit($throttleKey, 300);
-
             return back()->withInput($request->only('email'))->withErrors([
                 'otp' => 'El código OTP ingresado es incorrecto. Verifica el correo recibido.',
             ]);
         }
 
-        RateLimiter::clear($throttleKey);
+        RateLimiter::clear($accountThrottleKey);
 
         // Buscar usuario y actualizar su contraseña
         $usuario = Usuario::whereHas('persona', function ($q) use ($request) {
@@ -218,7 +251,7 @@ class PasswordResetController extends Controller
 
         // Invalidar token de restablecimiento y limpiar sesión
         DB::table('password_reset_tokens')->where('email', $request->input('email'))->delete();
-        $request->session()->forget(['password_reset_email', 'password_reset_username', 'dev_otp']);
+        $request->session()->forget(['password_reset_email', 'password_reset_username']);
 
         return redirect()->route('login')
             ->with('status', '¡Tu contraseña ha sido restablecida exitosamente! Ya puedes iniciar sesión.');
@@ -235,17 +268,28 @@ class PasswordResetController extends Controller
             return redirect()->route('password.request');
         }
 
-        $throttleKey = 'otp-resend:'.Str::transliterate(Str::lower($email)).'|'.$request->ip();
+        $cooldownKey = $this->throttleKey('resend-cooldown', 'account', $email);
+        $accountThrottleKey = $this->throttleKey('resend-hourly', 'account', $email);
+        $ipThrottleKey = $this->throttleKey('resend-hourly', 'ip', (string) $request->ip());
+        $isThrottled = RateLimiter::tooManyAttempts($cooldownKey, 1)
+            || RateLimiter::tooManyAttempts($accountThrottleKey, self::RESEND_ACCOUNT_LIMIT)
+            || RateLimiter::tooManyAttempts($ipThrottleKey, self::RESEND_IP_LIMIT);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 1)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        if ($isThrottled) {
+            $seconds = max(
+                RateLimiter::availableIn($cooldownKey),
+                RateLimiter::availableIn($accountThrottleKey),
+                RateLimiter::availableIn($ipThrottleKey),
+            );
 
             return back()->withErrors([
-                'resend' => "Espera {$seconds} segundos antes de solicitar otro código.",
+                'resend' => 'Espera '.max(1, $seconds).' segundos antes de solicitar otro código.',
             ]);
         }
 
-        RateLimiter::hit($throttleKey, 60);
+        RateLimiter::hit($cooldownKey, self::RESEND_COOLDOWN_SECONDS);
+        RateLimiter::hit($accountThrottleKey, self::RESEND_DECAY_SECONDS);
+        RateLimiter::hit($ipThrottleKey, self::RESEND_DECAY_SECONDS);
 
         $usuario = Usuario::with('persona')
             ->whereHas('persona', function ($q) use ($email) {
@@ -254,18 +298,10 @@ class PasswordResetController extends Controller
             ->first();
 
         if (! $usuario) {
-            return back()->with('status', 'Si la cuenta existe, hemos enviado un nuevo código OTP a tu correo.');
+            return back()->with('status', $this->genericDeliveryStatus());
         }
 
         $otp = sprintf('%06d', random_int(100000, 999999));
-
-        DB::table('password_reset_tokens')->updateOrInsert(
-            ['email' => $email],
-            [
-                'token' => Hash::make($otp),
-                'created_at' => now(),
-            ]
-        );
 
         try {
             $nombrePersona = trim(($usuario->persona->nombre ?? '').' '.($usuario->persona->apellido1 ?? ''));
@@ -276,14 +312,34 @@ class PasswordResetController extends Controller
                 15
             ));
         } catch (\Throwable $e) {
-            report($e);
+            Log::error('Password reset email delivery failed.', [
+                'exception_class' => $e::class,
+            ]);
+
+            return back()->with('status', $this->genericDeliveryStatus());
         }
 
-        if (app()->isLocal() && config('mail.default') === 'log') {
-            session(['dev_otp' => $otp]);
-        }
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $email],
+            [
+                'token' => Hash::make($otp),
+                'created_at' => now(),
+            ]
+        );
 
-        return back()->with('status', 'Hemos enviado un nuevo código OTP a tu correo.');
+        return back()->with('status', $this->genericDeliveryStatus());
+    }
+
+    private function throttleKey(string $action, string $scope, string $value): string
+    {
+        $normalizedValue = Str::transliterate(Str::lower(trim($value)));
+
+        return 'password-reset:'.$action.':'.$scope.':'.hash('sha256', $normalizedValue);
+    }
+
+    private function genericDeliveryStatus(): string
+    {
+        return 'Si la cuenta existe y puede recibir correo, recibirás instrucciones para continuar. Si no llega ningún mensaje, inténtalo más tarde.';
     }
 
     /**

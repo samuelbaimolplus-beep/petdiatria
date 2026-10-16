@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HistorialClinicoWebController extends Controller
 {
@@ -370,10 +371,10 @@ class HistorialClinicoWebController extends Controller
                 'observaciones' => $validated['interpretacion'] ?? $validated['resultado'] ?? null,
             ]);
 
-            // Almacenar archivo en storage public
+            // Guardar los adjuntos clínicos fuera del árbol público
             $file = $request->file('archivo');
             $originalName = $file->getClientOriginalName();
-            $path = $file->store("estudios/{$paciente->id_paciente}", 'public');
+            $path = $file->store("estudios/{$paciente->id_paciente}", 'clinical');
 
             // Crear EstudioLaboratorio vinculado al procedimiento
             EstudioLaboratorio::create([
@@ -391,6 +392,46 @@ class HistorialClinicoWebController extends Controller
             ->with('success', 'Estudio de laboratorio / imagen diagnóstica adjuntado exitosamente al expediente.');
     }
 
+    public function downloadEstudio(Request $request): StreamedResponse
+    {
+        $validated = $request->validate([
+            'id_paciente' => ['required', 'integer'],
+            'id_procedimiento' => ['required', 'integer'],
+        ]);
+
+        /** @var Usuario $currentUser */
+        $currentUser = Auth::user();
+        abort_unless($currentUser->canAccessModule('historial_clinico'), 403);
+
+        $paciente = Paciente::findOrFail($validated['id_paciente']);
+        $estudio = EstudioLaboratorio::with('procedimiento')->findOrFail($validated['id_procedimiento']);
+        $procedimiento = $estudio->procedimiento;
+
+        if (! $procedimiento || ! Atencion::query()
+            ->whereKey($procedimiento->id_atencion)
+            ->where('id_paciente', $paciente->id_paciente)
+            ->exists()) {
+            abort(404);
+        }
+
+        $path = $estudio->archivo_adjunto;
+        if (! $path || ! str_starts_with($path, 'estudios/') || str_contains($path, '..')) {
+            abort(404);
+        }
+
+        $disk = Storage::disk('clinical')->exists($path) ? 'clinical' : 'public';
+        if (! Storage::disk($disk)->exists($path)) {
+            abort(404);
+        }
+
+        $filename = basename($estudio->nombre_archivo_original ?: $path);
+        $disposition = $estudio->esImagen() ? 'inline' : 'attachment';
+
+        return Storage::disk($disk)->response($path, $filename, [
+            'X-Content-Type-Options' => 'nosniff',
+        ], $disposition);
+    }
+
     /**
      * Elimina un estudio adjunto.
      */
@@ -404,9 +445,12 @@ class HistorialClinicoWebController extends Controller
         }
 
         $paciente = Paciente::findOrFail($id);
-        $estudio = EstudioLaboratorio::where('id_procedimiento', $idProcedimiento)->firstOrFail();
+        $estudio = EstudioLaboratorio::query()
+            ->whereHas('procedimiento.atencionVeterinaria.atencion', fn ($query) => $query->where('id_paciente', $paciente->id_paciente))
+            ->findOrFail($idProcedimiento);
 
         if ($estudio->archivo_adjunto) {
+            Storage::disk('clinical')->delete($estudio->archivo_adjunto);
             Storage::disk('public')->delete($estudio->archivo_adjunto);
         }
 

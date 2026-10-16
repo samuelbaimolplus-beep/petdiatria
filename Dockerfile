@@ -66,6 +66,7 @@ ENV APP_ENV=production \
     LOG_LEVEL=info \
     SESSION_DRIVER=database \
     CACHE_STORE=array \
+    CACHE_LIMITER=database \
     QUEUE_CONNECTION=sync \
     FILESYSTEM_DISK=public \
     PORT=10000

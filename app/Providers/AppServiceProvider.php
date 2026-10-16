@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use LogicException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +24,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            if (config('mail.default') !== 'resend') {
+                throw new LogicException('Production email delivery requires MAIL_MAILER=resend.');
+            }
+
+            if (blank(config('resend.api_key') ?? config('services.resend.key'))) {
+                throw new LogicException('Production email delivery requires RESEND_API_KEY.');
+            }
+        }
+
         // Límite por defecto de la API: 60 peticiones/minuto por IP o usuario (sin límite en tests automáticos).
         RateLimiter::for('api', function (Request $request) {
             return app()->runningUnitTests()

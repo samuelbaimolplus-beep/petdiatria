@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -116,8 +117,9 @@ class UsuarioWebController extends Controller
         }
 
         $activationOtp = sprintf('%06d', random_int(100000, 999999));
+        $emailDeliveryFailed = false;
 
-        DB::transaction(function () use ($validated, $existingPersona, $activationOtp) {
+        DB::transaction(function () use ($validated, $existingPersona, $activationOtp, &$emailDeliveryFailed) {
             if ($existingPersona) {
                 $existingPersona->update([
                     'nombre' => $validated['nombre'],
@@ -145,8 +147,8 @@ class UsuarioWebController extends Controller
                 'nombre_usuario' => $validated['nombre_usuario'],
                 'password_hash' => Hash::make($validated['password']),
                 'estado' => $validated['estado'],
-                'email_verified_at' => $validated['estado'] === 'ACTIVO' ? now() : null,
-                'email_verification_token' => $activationOtp,
+                'email_verified_at' => null,
+                'email_verification_token' => Hash::make($activationOtp),
                 'email_verification_expires_at' => now()->addHours(24),
             ]);
 
@@ -162,18 +164,21 @@ class UsuarioWebController extends Controller
                         24
                     ));
                 } catch (\Throwable $e) {
-                    report($e);
+                    $emailDeliveryFailed = true;
+                    Log::error('Verification email delivery failed.', [
+                        'exception_class' => $e::class,
+                    ]);
                 }
             }
         });
 
-        $emailSent = ! empty($validated['email']);
+        $message = "Usuario '{$validated['nombre_usuario']}' registrado exitosamente.";
+        $message .= $emailDeliveryFailed
+            ? ' No se pudo enviar el correo de activación; puedes reenviarlo cuando el servicio esté disponible.'
+            : ' La solicitud de correo de activación fue procesada.';
 
         return redirect()->route('usuarios.index')
-            ->with('success', $emailSent
-                ? "Usuario '{$validated['nombre_usuario']}' registrado exitosamente. Se envió un código de activación OTP al correo {$validated['email']} (válido por 24 horas)."
-                : "Usuario '{$validated['nombre_usuario']}' registrado exitosamente."
-            );
+            ->with('success', $message);
     }
 
     /**

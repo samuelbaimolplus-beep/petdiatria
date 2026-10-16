@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\VerifyEmailMailable;
 use App\Models\Persona;
 use App\Models\Rol;
 use App\Models\Usuario;
@@ -9,6 +10,8 @@ use App\Services\TotpService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Hashing\BcryptHasher;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -96,7 +99,7 @@ class SecurityAuthenticationAuditTest extends TestCase
             'nombre_usuario' => 'veterinario_test',
             'password_hash' => Hash::make('Veterinario123!*'),
             'email_verified_at' => null, // No verificado
-            'email_verification_token' => $otp,
+            'email_verification_token' => Hash::make($otp),
             'email_verification_expires_at' => now()->addHours(24),
         ]);
 
@@ -130,14 +133,14 @@ class SecurityAuthenticationAuditTest extends TestCase
         ]);
         $verifyResponse->assertStatus(200);
         $verifyResponse->assertSee('Configura tu Contraseña');
+        $verifyResponse->assertDontSee('setup_token');
+        $verifyResponse->assertDontSee($otp);
 
         $usuario->refresh();
         $this->assertTrue($usuario->hasVerifiedEmail());
 
         // 5. Configuración de contraseña personal
-        $setupToken = session('password_setup_token');
         $setupResponse = $this->post(route('verification.setup-password'), [
-            'setup_token' => $setupToken,
             'password' => 'NuevaPass123!*',
             'password_confirmation' => 'NuevaPass123!*',
         ]);
@@ -151,6 +154,189 @@ class SecurityAuthenticationAuditTest extends TestCase
         ]);
         $loginOk->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($usuario);
+    }
+
+    public function test_activation_otp_is_not_accepted_in_a_url(): void
+    {
+        $this->get('/verificar-email/123456')->assertNotFound();
+    }
+
+    public function test_activation_otp_is_stored_as_a_hash_and_rejects_expired_codes(): void
+    {
+        $otp = '482619';
+        $usuario = $this->createUsuario('VETERINARIO', [
+            'email_verified_at' => null,
+            'email_verification_token' => Hash::make($otp),
+            'email_verification_expires_at' => now()->subSecond(),
+        ]);
+
+        $response = $this->post(route('activacion.verify'), [
+            'nombre_usuario' => $usuario->nombre_usuario,
+            'codigo_otp' => $otp,
+        ]);
+
+        $response->assertSessionHasErrors(['codigo_otp']);
+        $response->assertDontSee($otp);
+        $this->assertFalse($usuario->fresh()->hasVerifiedEmail());
+        $this->assertNull($usuario->fresh()->email_verification_token);
+    }
+
+    public function test_legacy_plaintext_activation_otp_can_be_used_without_a_hashing_error(): void
+    {
+        $otp = '482619';
+        $usuario = $this->createUsuario('VETERINARIO', [
+            'email_verified_at' => null,
+            'email_verification_token' => $otp,
+            'email_verification_expires_at' => now()->addHours(24),
+        ]);
+
+        $response = $this->post(route('activacion.verify'), [
+            'nombre_usuario' => $usuario->nombre_usuario,
+            'codigo_otp' => $otp,
+        ]);
+
+        $response->assertOk();
+        $response->assertSee('Configura tu Contraseña');
+        $response->assertDontSee($otp);
+        $this->assertTrue($usuario->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_activation_otp_blocks_repeated_invalid_attempts_per_account(): void
+    {
+        $otp = '482619';
+        $usuario = $this->createUsuario('VETERINARIO', [
+            'email_verified_at' => null,
+            'email_verification_token' => Hash::make($otp),
+            'email_verification_expires_at' => now()->addHours(24),
+        ]);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('activacion.verify'), [
+                'nombre_usuario' => $usuario->nombre_usuario,
+                'codigo_otp' => '000000',
+            ])->assertSessionHasErrors(['codigo_otp']);
+        }
+
+        $blockedResponse = $this->post(route('activacion.verify'), [
+            'nombre_usuario' => $usuario->nombre_usuario,
+            'codigo_otp' => $otp,
+        ]);
+
+        $blockedResponse->assertSessionHasErrors(['codigo_otp']);
+        $blockedResponse->assertDontSee($otp);
+        $blockedResponse->assertSessionMissing('_old_input.codigo_otp');
+        $this->assertFalse($usuario->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_activation_attempts_are_limited_by_ip_and_expire(): void
+    {
+        $usernamePrefix = 'missing_'.Str::random(8);
+
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $this->post(route('activacion.verify'), [
+                'nombre_usuario' => $usernamePrefix.'_'.$attempt,
+                'codigo_otp' => '000000',
+            ])->assertSessionHasErrors(['codigo_otp']);
+        }
+
+        $blockedResponse = $this->post(route('activacion.verify'), [
+            'nombre_usuario' => $usernamePrefix.'_blocked',
+            'codigo_otp' => '000000',
+        ]);
+        $blockedResponse->assertSessionHasErrors(['codigo_otp']);
+        $this->assertStringContainsString('Demasiados intentos', session('errors')->first('codigo_otp'));
+
+        $this->travel(16)->minutes();
+
+        $expiredLimitResponse = $this->post(route('activacion.verify'), [
+            'nombre_usuario' => $usernamePrefix.'_after_expiry',
+            'codigo_otp' => '000000',
+        ]);
+        $expiredLimitResponse->assertSessionHasErrors(['codigo_otp']);
+        $this->assertStringContainsString('incorrecto', session('errors')->first('codigo_otp'));
+
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $this->post(route('activacion.resend'), [
+                'nombre_usuario' => $usernamePrefix.'_resend_'.$attempt,
+            ])->assertSessionHas('status');
+        }
+
+        $blockedResendResponse = $this->post(route('activacion.resend'), [
+            'nombre_usuario' => $usernamePrefix.'_resend_blocked',
+        ]);
+        $blockedResendResponse->assertSessionHasErrors(['codigo_otp']);
+    }
+
+    public function test_activation_resend_hashes_codes_and_limits_resends_per_account(): void
+    {
+        Mail::fake();
+
+        $usuario = $this->createUsuario('VETERINARIO', [
+            'email_verified_at' => null,
+            'email_verification_token' => Hash::make('123456'),
+            'email_verification_expires_at' => now()->addHours(24),
+        ]);
+
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $this->post(route('activacion.resend'), [
+                'nombre_usuario' => $usuario->nombre_usuario,
+            ])->assertSessionHas('status');
+        }
+
+        $sentCodes = [];
+        Mail::assertSent(VerifyEmailMailable::class, function (VerifyEmailMailable $mail) use (&$sentCodes, $usuario): bool {
+            $sentCodes[] = $mail->otpCode;
+
+            return $mail->hasTo($usuario->persona->email);
+        });
+
+        $this->assertCount(3, $sentCodes);
+        $storedHash = $usuario->fresh()->email_verification_token;
+        $lastSentCode = $sentCodes[array_key_last($sentCodes)];
+        $this->assertNotSame($lastSentCode, $storedHash);
+        $this->assertTrue(Hash::check($lastSentCode, $storedHash));
+
+        $blockedResponse = $this->post(route('activacion.resend'), [
+            'nombre_usuario' => $usuario->nombre_usuario,
+        ]);
+
+        $blockedResponse->assertSessionHasErrors(['codigo_otp']);
+        $blockedResponse->assertDontSee($lastSentCode);
+        Mail::assertSent(VerifyEmailMailable::class, 3);
+    }
+
+    public function test_failed_activation_resend_keeps_the_previous_code_and_does_not_claim_delivery(): void
+    {
+        $previousOtp = '482619';
+        $previousExpiration = now()->addHours(12);
+        $usuario = $this->createUsuario('VETERINARIO', [
+            'email_verified_at' => null,
+            'email_verification_token' => Hash::make($previousOtp),
+            'email_verification_expires_at' => $previousExpiration,
+        ]);
+
+        Mail::shouldReceive('to')
+            ->once()
+            ->with($usuario->persona->email)
+            ->andThrow(new \RuntimeException('OTP 987654 private exception detail'));
+        Log::shouldReceive('error')
+            ->once()
+            ->with('Verification email delivery failed.', ['exception_class' => \RuntimeException::class]);
+
+        $response = $this->post(route('activacion.resend'), [
+            'nombre_usuario' => $usuario->nombre_usuario,
+        ]);
+
+        $response->assertRedirect(route('activacion.form'));
+        $response->assertSessionHas('status');
+        $this->assertStringNotContainsString('enviado', session('status'));
+        $response->assertDontSee('987654');
+        $response->assertDontSee('private exception detail');
+        $this->assertSame($usuario->email_verification_token, $usuario->fresh()->email_verification_token);
+        $this->assertSame(
+            $previousExpiration->toDateTimeString(),
+            $usuario->fresh()->email_verification_expires_at->toDateTimeString(),
+        );
     }
 
     /**

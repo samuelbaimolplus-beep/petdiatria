@@ -66,7 +66,6 @@
 
             <form action="{{ route('verification.setup-password') }}" method="POST" class="space-y-5">
                 @csrf
-                <input type="hidden" name="setup_token" value="{{ $setupToken }}">
 
                 <!-- Nueva Contraseña -->
                 <div>

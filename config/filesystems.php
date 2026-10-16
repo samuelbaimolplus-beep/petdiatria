@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        'clinical' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/clinical'),
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

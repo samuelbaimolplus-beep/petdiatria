@@ -9,12 +9,12 @@ use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Rol;
 use App\Models\Usuario;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class CompraWebTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     protected Usuario $adminUser;
 
@@ -105,6 +105,21 @@ class CompraWebTest extends TestCase
         $response->assertSee('Compras y Proveedores');
         $response->assertSee('Laboratorios Veterinarios Unidos');
         $response->assertSee('500.00');
+    }
+
+    public function test_admin_puede_buscar_compra_por_id_numerico(): void
+    {
+        $compra = Compra::create([
+            'id_proveedor' => $this->proveedor->id_proveedor,
+            'fecha_hora' => now(),
+            'estado' => 'COMPLETADA',
+            'total' => 250.00,
+            'observaciones' => 'Compra identificada por número',
+        ]);
+
+        $response = $this->actingAs($this->adminUser)->get(route('compras.index', ['search' => $compra->id_compra]));
+
+        $response->assertSee('#COM-'.str_pad((string) $compra->id_compra, 4, '0', STR_PAD_LEFT));
     }
 
     public function test_admin_puede_cargar_formulario_crear_compra(): void

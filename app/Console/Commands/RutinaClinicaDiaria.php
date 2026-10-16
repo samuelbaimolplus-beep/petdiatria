@@ -110,8 +110,10 @@ class RutinaClinicaDiaria extends Command
         }
 
         $enviadosPorCorreo = 0;
+        $pendientesPorFallo = 0;
 
         foreach ($recordatoriosPendientes as $rec) {
+            $correoEntregado = false;
             $rec->loadMissing([
                 'paciente.propietario.persona',
                 'servicio',
@@ -130,18 +132,25 @@ class RutinaClinicaDiaria extends Command
                 try {
                     Mail::to($email)->send(new RecordatorioMailable($rec));
                     $enviadosPorCorreo++;
+                    $correoEntregado = true;
                 } catch (\Throwable $e) {
-                    Log::error("Error al enviar recordatorio ID {$rec->id_recordatorio} por correo en rutina diaria: ".$e->getMessage());
+                    Log::error('Reminder email delivery failed in daily routine.', [
+                        'exception_class' => $e::class,
+                    ]);
                 }
             }
 
-            $rec->update([
-                'estado' => 'ENVIADO',
-                'fecha_hora_envio' => $ahora,
-            ]);
+            if ($correoEntregado) {
+                $rec->update([
+                    'estado' => 'ENVIADO',
+                    'fecha_hora_envio' => $ahora,
+                ]);
+            } else {
+                $pendientesPorFallo++;
+            }
         }
 
-        $this->components->info("• Recordatorios: {$total} recordatorios procesados como ENVIADO ({$enviadosPorCorreo} notificados por correo).");
+        $this->components->info("• Recordatorios enviados por correo: {$enviadosPorCorreo}; pendientes por error o falta de email: {$pendientesPorFallo}.");
     }
 
     /**

@@ -16,10 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Local proxy addresses remain the default; Render supplies TRUSTED_PROXIES=*.
-        $trustedProxies = (string) env('TRUSTED_PROXIES', '127.0.0.1,::1');
-        $middleware->trustProxies(
-            at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
-        );
+        $middleware->trustProxies();
 
         // SEC: Cabeceras de seguridad HTTP y control de sesiones e inactividad
         $middleware->web(append: [
@@ -33,5 +30,5 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->dontFlash(['otp', 'codigo_otp', 'token', 'setup_token']);
     })->create();

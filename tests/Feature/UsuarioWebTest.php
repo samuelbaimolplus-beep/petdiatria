@@ -2,16 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Mail\VerifyEmailMailable;
 use App\Models\Permiso;
 use App\Models\Persona;
 use App\Models\Rol;
 use App\Models\Usuario;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class UsuarioWebTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     private Usuario $superAdmin;
 
@@ -121,6 +125,8 @@ class UsuarioWebTest extends TestCase
 
     public function test_super_admin_can_create_new_usuario_with_persona(): void
     {
+        Mail::fake();
+
         $response = $this->actingAs($this->superAdmin)->post('/usuarios', [
             'documento' => '88887777',
             'nombre' => 'Carlos',
@@ -139,6 +145,20 @@ class UsuarioWebTest extends TestCase
         $response->assertRedirect('/usuarios');
         $response->assertSessionHas('success');
 
+        $activationOtp = null;
+        Mail::assertSent(VerifyEmailMailable::class, function (VerifyEmailMailable $mail) use (&$activationOtp): bool {
+            $activationOtp = $mail->otpCode;
+
+            return $mail->hasTo('carlos.r@lapetdiatria.com')
+                && ! str_contains($mail->envelope()->subject, $mail->otpCode);
+        });
+
+        $createdUser = Usuario::where('nombre_usuario', 'cramirez')->firstOrFail();
+        $this->assertNotNull($activationOtp);
+        $this->assertNotSame($activationOtp, $createdUser->email_verification_token);
+        $this->assertTrue(Hash::check($activationOtp, $createdUser->email_verification_token));
+        $this->assertNull($createdUser->email_verified_at);
+
         $this->assertDatabaseHas('personas', [
             'documento' => '88887777',
             'nombre' => 'Carlos',
@@ -149,6 +169,38 @@ class UsuarioWebTest extends TestCase
             'nombre_usuario' => 'cramirez',
             'estado' => 'ACTIVO',
         ]);
+    }
+
+    public function test_user_creation_reports_failed_email_without_logging_sensitive_exception_details(): void
+    {
+        Mail::shouldReceive('to')
+            ->once()
+            ->with('fallo.correo@lapetdiatria.com')
+            ->andThrow(new \RuntimeException('OTP 123456 private exception detail'));
+        Log::shouldReceive('error')
+            ->once()
+            ->with('Verification email delivery failed.', ['exception_class' => \RuntimeException::class]);
+
+        $response = $this->actingAs($this->superAdmin)->post('/usuarios', [
+            'documento' => '88887778',
+            'nombre' => 'Fallido',
+            'apellido1' => 'Correo',
+            'email' => 'fallo.correo@lapetdiatria.com',
+            'nombre_usuario' => 'fallocorreo',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
+            'id_rol' => $this->rolVet->id_rol,
+            'estado' => 'ACTIVO',
+        ]);
+
+        $response->assertRedirect('/usuarios');
+        $response->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'No se pudo enviar'));
+        $response->assertDontSee('123456');
+        $response->assertDontSee('private exception detail');
+
+        $createdUser = Usuario::where('nombre_usuario', 'fallocorreo')->firstOrFail();
+        $this->assertNull($createdUser->email_verified_at);
+        $this->assertNotNull($createdUser->email_verification_token);
     }
 
     public function test_super_admin_can_update_existing_usuario(): void

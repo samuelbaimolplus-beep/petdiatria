@@ -9,12 +9,12 @@ use App\Models\Propietario;
 use App\Models\Rol;
 use App\Models\Usuario;
 use App\Models\Venta;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class PetShopWebTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     protected Usuario $superAdmin;
 
@@ -250,6 +250,20 @@ class PetShopWebTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Historial de Ventas');
         $response->assertSee('Ventas y Facturación de Pet Shop');
+    }
+
+    public function test_usuario_super_admin_puede_buscar_venta_por_id_numerico(): void
+    {
+        $venta = Venta::create([
+            'id_usuario' => $this->superAdmin->id_usuario,
+            'fecha_hora' => now(),
+            'estado' => 'COMPLETADA',
+            'total' => 120.00,
+        ]);
+
+        $response = $this->actingAs($this->superAdmin)->get(route('petshop.ventas', ['search' => $venta->id_venta]));
+
+        $response->assertSee('#TIK-'.str_pad((string) $venta->id_venta, 5, '0', STR_PAD_LEFT));
     }
 
     public function test_puede_buscar_producto_por_codigo_de_barras(): void

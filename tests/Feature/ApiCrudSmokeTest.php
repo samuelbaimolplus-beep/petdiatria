@@ -13,6 +13,8 @@ class ApiCrudSmokeTest extends TestCase
     private const SKIP = [
         'User', 'RolPermiso', 'ProfesionalServicio', 'AtencionTratamiento', 'Configuracion',
         'AuditoriaLog', 'RegistroAcceso', 'ControlCirugia', 'ObservacionRegistro',
+        // El contrato API de vehículos está pendiente de definición; actualmente solo tienen rutas web limitadas.
+        'Vehiculo',
     ];
 
     private const EXISTING = ['pacientes', 'citas', 'servicios', 'productos', 'atenciones'];

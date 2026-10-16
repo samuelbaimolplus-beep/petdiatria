@@ -209,7 +209,10 @@ class RecordatorioWebController extends Controller
                 Mail::to($emailDestino)->send(new RecordatorioMailable($recordatorio));
                 $emailEnviado = true;
             } catch (\Throwable $e) {
-                Log::error("Error al enviar recordatorio ID {$recordatorio->id_recordatorio} por correo al trabajador: ".$e->getMessage());
+                Log::error('Reminder email delivery failed.', [
+                    'recordatorio_id' => $recordatorio->id_recordatorio,
+                    'exception_class' => $e::class,
+                ]);
             }
         }
 

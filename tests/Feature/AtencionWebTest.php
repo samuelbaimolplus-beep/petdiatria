@@ -16,12 +16,12 @@ use App\Models\Rol;
 use App\Models\Servicio;
 use App\Models\Usuario;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class AtencionWebTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     private function crearUsuarioConRol(string $nombreRol): Usuario
     {
@@ -102,6 +102,22 @@ class AtencionWebTest extends TestCase
         $response->assertSee('Atenciones Clínicas y Estéticas');
         $response->assertSee('Toby');
         $response->assertSee('Iniciar Atención');
+    }
+
+    public function test_veterinario_puede_buscar_atencion_por_id_numerico(): void
+    {
+        $vet = $this->crearUsuarioConRol('Veterinario');
+        $base = $this->crearEntornoBase();
+        $atencion = Atencion::create([
+            'id_paciente' => $base['paciente']->id_paciente,
+            'fecha_hora_inicio' => Carbon::now(),
+            'estado' => 'EN_CURSO',
+            'total_final' => 120,
+        ]);
+
+        $response = $this->actingAs($vet)->get(route('atenciones.index', ['search' => $atencion->id_atencion]));
+
+        $response->assertSee('#ATN-'.str_pad((string) $atencion->id_atencion, 4, '0', STR_PAD_LEFT));
     }
 
     public function test_veterinario_puede_iniciar_atencion_medica_directa(): void

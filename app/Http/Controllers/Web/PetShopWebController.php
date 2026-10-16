@@ -347,11 +347,14 @@ class PetShopWebController extends Controller
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->where('id_venta', 'ilike', "%{$search}%")
-                    ->orWhereHas('propietario.persona', function ($qp) use ($search) {
-                        $qp->where('nombre', 'ilike', "%{$search}%")
-                            ->orWhere('apellido1', 'ilike', "%{$search}%");
-                    });
+                $q->whereHas('propietario.persona', function ($qp) use ($search) {
+                    $qp->where('nombre', 'ilike', "%{$search}%")
+                        ->orWhere('apellido1', 'ilike', "%{$search}%");
+                });
+
+                if (ctype_digit((string) $search)) {
+                    $q->orWhere('id_venta', (int) $search);
+                }
             });
         }
 

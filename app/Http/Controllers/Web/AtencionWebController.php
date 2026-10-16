@@ -50,8 +50,7 @@ class AtencionWebController extends Controller
         // Filtro por búsqueda (mascota, propietario o ID)
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->where('id_atencion', 'ilike', "%{$search}%")
-                    ->orWhere('observaciones', 'ilike', "%{$search}%")
+                $q->where('observaciones', 'ilike', "%{$search}%")
                     ->orWhereHas('paciente', function ($qp) use ($search) {
                         $qp->where('nombre', 'ilike', "%{$search}%")
                             ->orWhereHas('propietario.persona', function ($qprop) use ($search) {
@@ -60,6 +59,10 @@ class AtencionWebController extends Controller
                                     ->orWhere('documento', 'ilike', "%{$search}%");
                             });
                     });
+
+                if (ctype_digit((string) $search)) {
+                    $q->orWhere('id_atencion', (int) $search);
+                }
             });
         }
 

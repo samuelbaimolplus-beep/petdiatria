@@ -296,7 +296,6 @@
                                 $lab = $proc->estudioLaboratorio;
                                 $hasFile = !empty($lab?->archivo_adjunto);
                                 $isImg = $lab?->esImagen();
-                                $fileUrl = $lab?->url;
                             @endphp
                             <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 hover:shadow-md transition-shadow">
                                 <div class="flex items-start justify-between gap-2">
@@ -345,42 +344,26 @@
 
                                 {{-- Archivo Adjunto (Preview o Link) --}}
                                 @if ($hasFile)
-                                    @if ($isImg)
-                                        <div class="relative group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 cursor-pointer" @click="openLightbox('{{ $fileUrl }}', '{{ $lab->tipo_estudio }}')">
-                                            <img
-                                                src="{{ $fileUrl }}"
-                                                alt="{{ $lab->tipo_estudio }}"
-                                                class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300"
-                                                loading="lazy"
-                                            />
-                                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white text-xs font-semibold">
-                                                <i data-lucide="maximize-2" class="size-4"></i>
-                                                <span>Ver imagen completa</span>
+                                    <form action="{{ route('historial.estudios.download') }}" method="POST" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/90 bg-slate-50/70">
+                                        @csrf
+                                        <input type="hidden" name="id_paciente" value="{{ $paciente->id_paciente }}">
+                                        <input type="hidden" name="id_procedimiento" value="{{ $proc->id_procedimiento }}">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="size-9 rounded-lg {{ $isImg ? 'bg-indigo-100 text-indigo-700' : 'bg-rose-100 text-rose-700' }} flex items-center justify-center shrink-0">
+                                                <i data-lucide="{{ $isImg ? 'image' : 'file-text' }}" class="size-5"></i>
+                                            </div>
+                                            <div class="truncate">
+                                                <p class="text-xs font-semibold text-slate-800 truncate" title="{{ $lab->nombre_archivo_original ?: 'Informe_Estudio.pdf' }}">
+                                                    {{ $lab->nombre_archivo_original ?: 'Informe_Estudio.pdf' }}
+                                                </p>
+                                                <p class="text-[10px] text-slate-500">{{ $isImg ? 'Imagen clínica' : 'Documento clínico adjunto' }}</p>
                                             </div>
                                         </div>
-                                    @else
-                                        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-100/70 transition-colors">
-                                            <div class="flex items-center gap-3 overflow-hidden">
-                                                <div class="size-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                                                    <i data-lucide="file-text" class="size-5"></i>
-                                                </div>
-                                                <div class="truncate">
-                                                    <p class="text-xs font-semibold text-slate-800 truncate" title="{{ $lab->nombre_archivo_original ?: 'Informe_Estudio.pdf' }}">
-                                                        {{ $lab->nombre_archivo_original ?: 'Informe_Estudio.pdf' }}
-                                                    </p>
-                                                    <p class="text-[10px] text-slate-500">Documento clínico adjunto</p>
-                                                </div>
-                                            </div>
-                                            <a
-                                                href="{{ $fileUrl }}"
-                                                target="_blank"
-                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-primary-700 hover:border-primary-200 text-xs font-medium shadow-2xs shrink-0 transition-colors"
-                                            >
-                                                <i data-lucide="external-link" class="size-3.5"></i>
-                                                <span>Abrir</span>
-                                            </a>
-                                        </div>
-                                    @endif
+                                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-primary-700 hover:border-primary-200 text-xs font-medium shadow-2xs shrink-0 transition-colors">
+                                            <i data-lucide="{{ $isImg ? 'eye' : 'download' }}" class="size-3.5"></i>
+                                            <span>{{ $isImg ? 'Ver imagen' : 'Descargar' }}</span>
+                                        </button>
+                                    </form>
                                 @endif
 
                                 {{-- Resultados e Interpretación --}}
