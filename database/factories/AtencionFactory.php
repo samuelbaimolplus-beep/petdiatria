@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Atencion;
-use App\Models\Cita;
-use App\Models\Paciente;
+use App\Modulos\AgendaAtencion\Models\Atencion;
+use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\ClientesMascotas\Models\Paciente;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -28,7 +28,7 @@ class AtencionFactory extends Factory
             'id_cita' => Cita::factory(),
             'fecha_hora_inicio' => $inicio,
             'fecha_hora_fin' => fake()->dateTimeBetween($inicio, '+3 hours'),
-            'estado' => fake()->randomElement(['COMPLETADA', 'EN_PROCESO']),
+            'estado' => fake()->randomElement(['COMPLETADA', 'EN_CURSO']),
             'observaciones' => fake()->optional()->sentence(),
             'recomendaciones' => fake()->optional()->sentence(),
             'total_final' => fake()->optional()->randomFloat(2, 50, 500),

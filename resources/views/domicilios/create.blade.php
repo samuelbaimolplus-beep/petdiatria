@@ -9,14 +9,14 @@
     <div class="flex items-center justify-between">
         <div>
             <div class="flex items-center gap-2 text-xs text-slate-400">
-                <a href="{{ route('domicilios.index') }}" class="hover:text-primary-600 transition-colors">Servicio a Domicilio</a>
+                <a href="{{ route('domicilios.index') }}" data-modal-close class="hover:text-primary-600 transition-colors">Servicio a Domicilio</a>
                 <span>/</span>
                 <span class="text-slate-600 font-medium">Programar Visita</span>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">Programar Visita o Traslado</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">Programar Visita o Traslado <x-cu-marker code="CU21" /></h1>
         </div>
         <a
-            href="{{ route('domicilios.index') }}"
+            href="{{ route('domicilios.index') }}" data-modal-close
             class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
         >
             <i data-lucide="arrow-left" class="size-4 text-slate-400"></i>
@@ -26,33 +26,21 @@
 
     <!-- Formulario de Solicitud -->
     <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-        <form action="{{ route('domicilios.store') }}" method="POST" class="space-y-5" x-data="{ requiereVehiculo: {{ old('requiere_vehiculo') ? 'true' : 'false' }} }">
+        <form
+            action="{{ route('domicilios.store') }}"
+            method="POST"
+            class="space-y-5"
+            data-modal-submit
+            data-inline-submit
+            x-data="horariosReserva(true)"
+            data-disponibilidad-url="{{ route('domicilios.disponibilidad') }}"
+            data-hora-inicial="{{ old('hora') }}"
+            @change="alCambiarDatos($event)"
+            @submit="if (!hora || cargandoHorarios) $event.preventDefault()"
+        >
             @csrf
-
-            <div class="space-y-3 rounded-xl border border-slate-100 bg-slate-50/50 p-4">
-                <label class="flex items-start gap-3 text-xs text-slate-700">
-                    <input type="checkbox" name="requiere_vehiculo" value="1" x-model="requiereVehiculo" class="mt-0.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500">
-                    <span>
-                        <span class="block font-semibold">Este servicio requiere un vehículo</span>
-                        <span class="mt-0.5 block text-slate-500">Solo se mostrarán vehículos activos. El sistema comprobará que no tengan otro servicio en ese horario.</span>
-                    </span>
-                </label>
-                <div x-cloak x-show="requiereVehiculo">
-                    <label for="id_vehiculo" class="mb-1 block text-xs font-semibold text-slate-700">Vehículo asignado <span class="text-rose-500">*</span></label>
-                    <select id="id_vehiculo" name="id_vehiculo" :required="requiereVehiculo" :disabled="!requiereVehiculo" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 focus-ring">
-                        <option value="">-- Selecciona un vehículo --</option>
-                        @foreach ($vehiculosDisponibles as $vehiculo)
-                            <option value="{{ $vehiculo->id_vehiculo }}" {{ old('id_vehiculo') == $vehiculo->id_vehiculo ? 'selected' : '' }}>{{ $vehiculo->placa }} · {{ $vehiculo->modelo }}</option>
-                        @endforeach
-                    </select>
-                    @error('id_vehiculo')
-                        <p class="mt-1 text-[11px] text-rose-500">{{ $message }}</p>
-                    @enderror
-                    @if ($vehiculosDisponibles->isEmpty())
-                        <p class="mt-1 text-[11px] text-amber-700">No hay vehículos activos. Registra o activa un vehículo para programar un traslado.</p>
-                    @endif
-                </div>
-            </div>
+            <p role="status" data-async-status class="empty:hidden rounded-xl bg-slate-100 p-3 text-sm text-slate-800"></p>
+            <x-errores-formulario />
 
             <!-- Paciente / Mascota -->
             <div>
@@ -70,9 +58,55 @@
                         </option>
                     @endforeach
                 </select>
-                @error('id_paciente')
-                    <p class="text-[11px] text-rose-500 mt-1">{{ $message }}</p>
-                @enderror
+            </div>
+
+            <!-- Servicios Solicitados a Domicilio -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-2">Servicios Solicitados <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 border border-slate-200 rounded-xl bg-slate-50/30">
+                    @foreach ($serviciosDomicilio as $serv)
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-100 hover:bg-slate-50 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                name="servicios[]"
+                                value="{{ $serv->id_servicio }}"
+                                @checked(in_array($serv->id_servicio, (array) old('servicios', [])))
+                                class="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                            />
+                            <div class="text-xs">
+                                <span class="font-medium text-slate-800">{{ $serv->nombre }}</span>
+                                <span class="text-slate-400 font-mono ml-1">(Bs. {{ number_format((float)$serv->precio_base, 2) }})</span>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Profesional Asignado -->
+            <div>
+                <label class="mb-4 block text-sm font-semibold">Unidad móvil <x-cu-marker code="CU21" />
+                    <select name="id_vehiculo" required class="block w-full rounded border p-2">
+                        <option value="">Selecciona una unidad...</option>
+                        @foreach($unidades as $unidad)
+                            <option value="{{ $unidad->id_vehiculo }}" @selected(old('id_vehiculo') == $unidad->id_vehiculo)>{{ $unidad->placa }} · {{ $unidad->modelo }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label for="id_profesional" class="block text-xs font-semibold text-slate-700 mb-1">Profesional asignado <span class="text-rose-500">*</span></label>
+                <select
+                    id="id_profesional"
+                    name="id_profesional" required
+                    x-profesionales="criteriosProfesionales"
+                    data-profesionales-url="{{ route('profesionales.compatibles') }}"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus-ring"
+                >
+                    <option value="">Seleccione un profesional habilitado para los servicios solicitados</option>
+                    @foreach ($profesionales as $pro)
+                        <option value="{{ $pro->id_persona }}" {{ old('id_profesional') == $pro->id_persona ? 'selected' : '' }}>
+                            Dr(a). {{ $pro->persona?->nombre }} {{ $pro->persona?->apellido1 }} ({{ $pro->especialidad ?? 'General' }})
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
             <!-- Fecha y Hora -->
@@ -90,15 +124,8 @@
                 </div>
 
                 <div>
-                    <label for="hora" class="block text-xs font-semibold text-slate-700 mb-1">Hora Estimada de Recogida/Llegada <span class="text-rose-500">*</span></label>
-                    <input
-                        type="time"
-                        id="hora"
-                        name="hora"
-                        value="{{ old('hora', '10:00') }}"
-                        required
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus-ring"
-                    />
+                    <label for="hora" class="block text-xs font-semibold text-slate-700 mb-1">Horario disponible de recogida o llegada <span class="text-rose-500">*</span></label>
+                    <x-horario-reserva id="hora" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus-ring disabled:opacity-60" />
                 </div>
             </div>
 
@@ -139,7 +166,7 @@
                         <label for="distancia_estimada" class="block text-xs font-semibold text-slate-700 mb-1">Distancia Estimada (km)</label>
                         <input
                             type="number"
-                            step="0.1"
+                            step="0.01"
                             min="0"
                             id="distancia_estimada"
                             name="distancia_estimada"
@@ -149,7 +176,7 @@
                     </div>
 
                     <div>
-                        <label for="costo_domicilio" class="block text-xs font-semibold text-slate-700 mb-1">Costo Adicional Traslado ($)</label>
+                        <label for="costo_domicilio" class="block text-xs font-semibold text-slate-700 mb-1">Costo de traslado (Bs.)</label>
                         <input
                             type="number"
                             step="0.01"
@@ -161,44 +188,6 @@
                         />
                     </div>
                 </div>
-            </div>
-
-            <!-- Servicios Solicitados a Domicilio -->
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-2">Servicios Solicitados <span class="text-rose-500">*</span></label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 border border-slate-200 rounded-xl bg-slate-50/30">
-                    @foreach ($serviciosDomicilio as $serv)
-                        <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-100 hover:bg-slate-50 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                name="servicios[]"
-                                value="{{ $serv->id_servicio }}"
-                                class="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
-                            />
-                            <div class="text-xs">
-                                <span class="font-medium text-slate-800">{{ $serv->nombre }}</span>
-                                <span class="text-slate-400 font-mono ml-1">(${{ number_format((float)$serv->precio_base, 2) }})</span>
-                            </div>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Profesional Asignado -->
-            <div>
-                <label for="id_profesional" class="block text-xs font-semibold text-slate-700 mb-1">Profesional / Veterinario Asignado (opcional)</label>
-                <select
-                    id="id_profesional"
-                    name="id_profesional"
-                    class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus-ring"
-                >
-                    <option value="">-- Conductor de traslado general / Sin veterinario --</option>
-                    @foreach ($profesionales as $pro)
-                        <option value="{{ $pro->id_persona }}" {{ old('id_profesional') == $pro->id_persona ? 'selected' : '' }}>
-                            Dr(a). {{ $pro->persona?->nombre }} {{ $pro->persona?->apellido1 }} ({{ $pro->especialidad ?? 'General' }})
-                        </option>
-                    @endforeach
-                </select>
             </div>
 
             <!-- Observaciones -->
@@ -216,14 +205,15 @@
             <!-- Botones -->
             <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
                 <a
-                    href="{{ route('domicilios.index') }}"
+                    href="{{ route('domicilios.index') }}" data-modal-close
                     class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
                     Cancelar
                 </a>
                 <button
                     type="submit"
-                    class="rounded-xl bg-primary-600 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-700 transition-colors shadow-xs"
+                    :disabled="!hora || cargandoHorarios"
+                    class="rounded-xl bg-primary-600 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-700 transition-colors shadow-xs disabled:opacity-50"
                 >
                     Agendar Servicio a Domicilio
                 </button>

@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\EstudioLaboratorio;
-use App\Models\Procedimiento;
+use App\Modulos\GestionClinica\Models\EstudioLaboratorio;
+use App\Modulos\ServiciosEspeciales\Models\Procedimiento;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

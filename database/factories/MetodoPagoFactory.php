@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\MetodoPago;
+use App\Modulos\CajaPagos\Models\MetodoPago;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

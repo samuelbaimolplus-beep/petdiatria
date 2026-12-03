@@ -1,0 +1,98 @@
+# Ejecutar en local
+
+En esta computadora, abre `INICIAR_LOCAL.cmd` y entra a http://127.0.0.1:8000.
+También puedes ejecutar `powershell -ExecutionPolicy Bypass -File .\iniciar-local.ps1`.
+Usa `-Puerto 8001` si el puerto 8000 está ocupado.
+
+## Instalar desde GitHub con los datos de prueba
+
+El repositorio incluye `database/respaldos/petdiatria-demo.backup`, exportado el 03/12/2026 con PostgreSQL 18. Contiene el esquema y los datos ficticios para facilitar la migración: 15 usuarios, 15 mascotas, 31 citas, 21 atenciones, 6 ventas y 3 suscripciones. Conserva las cuentas y contraseñas de esos usuarios. Se omiten sesiones, caché, colas y tokens de recuperación de contraseñas.
+
+Requisitos: PostgreSQL 18, PHP 8.2 o posterior con PDO PostgreSQL, GD, ZIP, XML, mbstring e intl; Composer y Node.js compatible con Vite 7. En una copia recién clonada, ejecuta desde la raíz del proyecto:
+
+```powershell
+Copy-Item .env.example .env
+$env:PHP_INI_SCAN_DIR = (Resolve-Path storage/php-qa-conf).Path
+composer install
+php artisan key:generate
+
+& 'C:/Program Files/PostgreSQL/18/bin/initdb.exe' -D storage/pgsql-local -U postgres -A trust --encoding=UTF8 --locale=C
+& 'C:/Program Files/PostgreSQL/18/bin/pg_ctl.exe' -D storage/pgsql-local -l storage/pgsql-local.log -o '-h 127.0.0.1 -p 5443' -w start
+& 'C:/Program Files/PostgreSQL/18/bin/createdb.exe' -h 127.0.0.1 -p 5443 -U postgres petdiatria_local
+& 'C:/Program Files/PostgreSQL/18/bin/pg_restore.exe' -h 127.0.0.1 -p 5443 -U postgres --no-owner --no-privileges --single-transaction --exit-on-error -d petdiatria_local database/respaldos/petdiatria-demo.backup
+
+php artisan migrate
+php artisan storage:link
+npm.cmd ci
+npm.cmd run build
+.\INICIAR_LOCAL.cmd
+```
+
+Estos pasos usan `petdiatria_local`, como indica `.env.example`. Restaura siempre en una base vacía; para otro servidor, ajusta host, puerto, nombre y credenciales tanto en `.env` como en los comandos de PostgreSQL. No es necesario copiar `.env` ni la carpeta de datos físicos de otra computadora.
+
+SHA-256 del respaldo: `8c019d8a5976320b59300de2feacaedc7915d699f99c1a5fe71beea37d027c6e`.
+
+## Configuración de la copia original
+
+La aplicación usa **`veterinaria_backup_c4`**, restaurada desde `C:/Users/Samuel/Downloads/VeterinariaC4.backup` (respaldo del 22/11/2026). Tu usuario **Samuel** está activo y conserva su contraseña del respaldo.
+Datos comprobados: 15 usuarios, 32 personas, 15 mascotas, 30 citas, 20 atenciones, 6 ventas y 3 suscripciones.
+La base de demostración `petdiatria_local` permanece separada. Las pruebas usan `petdiatria_local_test`.
+PostgreSQL 18 escucha solo en `127.0.0.1:5443`; su directorio es `storage/pgsql-local`.
+El acceso sin contraseña está limitado a esta instancia de desarrollo en esta computadora.
+
+El servidor se detiene con Ctrl+C. Para detener también la base:
+
+```powershell
+& 'C:/Program Files/PostgreSQL/18/bin/pg_ctl.exe' -D storage/pgsql-local -m fast -w stop
+```
+
+## Preparar otra copia
+
+Requisitos: PHP 8.2 o posterior con PDO PostgreSQL, GD, ZIP, XML, mbstring e intl; Composer; Node.js compatible con Vite 7; PostgreSQL 18.
+El lanzador carga ZIP mediante `storage/php-qa-conf/zip.ini` sin modificar la instalación global de PHP.
+
+```powershell
+$env:PHP_INI_SCAN_DIR = (Resolve-Path storage/php-qa-conf).Path
+composer install
+npm.cmd ci
+npm.cmd run build
+```
+
+Para conservar los datos del respaldo, usa la configuración `.env` de esta copia y su `APP_KEY` existente. En una instalación nueva de PostgreSQL, prepara la instancia y restaura el respaldo en una base vacía:
+
+```powershell
+& 'C:/Program Files/PostgreSQL/18/bin/initdb.exe' -D storage/pgsql-local -U postgres -A trust --encoding=UTF8 --locale=C
+& 'C:/Program Files/PostgreSQL/18/bin/pg_ctl.exe' -D storage/pgsql-local -l storage/pgsql-local.log -o '-h 127.0.0.1 -p 5443' -w start
+& 'C:/Program Files/PostgreSQL/18/bin/createdb.exe' -h 127.0.0.1 -p 5443 -U postgres veterinaria_backup_c4
+& 'C:/Program Files/PostgreSQL/18/bin/pg_restore.exe' -h 127.0.0.1 -p 5443 -U postgres --no-owner --no-privileges --single-transaction --exit-on-error -d veterinaria_backup_c4 'C:/Users/Samuel/Downloads/VeterinariaC4.backup'
+& 'C:/Program Files/PostgreSQL/18/bin/createdb.exe' -h 127.0.0.1 -p 5443 -U postgres petdiatria_local_test
+php artisan migrate
+```
+
+No ejecutes `db:seed` ni `migrate:fresh` sobre la base restaurada. El archivo `.env.example` corresponde a una instalación de demostración; la configuración activa está en `.env`.
+El lanzador habitual no reinstala, no borra y no vuelve a sembrar la base.
+La configuración y base de demostración anteriores al cambio se guardaron en `storage/app/respaldo-restauracion/`. El archivo `VeterinariaC4.backup` original se conserva intacto.
+
+El lanzador también activa OPcache mediante `storage/php-qa-conf/rendimiento.ini`. PHP comprueba los cambios de archivos en cada petición. Reinicia el servidor si cambias la configuración `.ini`.
+Las lecturas de roles y permisos se reutilizan durante una sola petición y se invalidan si se modifican permisos o asignaciones. No se guardan entre peticiones.
+
+## Verificación
+
+```powershell
+$env:PHP_INI_SCAN_DIR = (Resolve-Path storage/php-qa-conf).Path
+php vendor/bin/phpunit -c phpunit.local.xml
+npm.cmd run build
+```
+
+Las pruebas usan exclusivamente `petdiatria_local_test`, que es descartable.
+El correo local se escribe en `storage/logs/laravel.log`.
+Los comandos básicos de voz funcionan sin clave externa; la interpretación avanzada y la transcripción de servidor requieren configurar `OPENAI_API_KEY`.
+El reconocimiento de audio necesita permiso del micrófono. PayPal requiere sus credenciales sandbox y acceso a Internet.
+
+## Integración del ZIP del 24 de noviembre
+
+Se incorporaron el diseñador de reportes y formatos de exportación, el asistente de voz, la disponibilidad de horarios, la duración general por especie, las validaciones de documentos duplicados y los controles de descuentos e importes.
+Se conservaron suscripciones, portal y permisos operativos de domicilios. Se excluyó la migración que eliminaba la tabla de suscripciones.
+Los originales de los archivos comparados y la configuración anterior están en `storage/app/comparacion-2026-11-24/originales`; esa carpeta es privada y no debe publicarse.
+
+Verificado el 25/11/2026: compilación de Vite y requisitos PHP correctos; suite PostgreSQL con 264 pruebas aprobadas, 2821 aserciones y 16 omitidas. Las omitidas requieren una base desechable adicional con el prefijo exigido por las pruebas de concurrencia. Se comprobó el acceso por HTTP con la cuenta de demostración. La captura real de micrófono depende del navegador y de su permiso y no se probó con audio real.

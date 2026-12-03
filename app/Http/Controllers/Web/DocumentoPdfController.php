@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Cirugia;
-use App\Models\Paciente;
-use App\Models\Pago;
-use App\Models\Receta;
-use App\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\CajaPagos\Models\Pago;
+use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\GestionClinica\Models\Receta;
+use App\Modulos\ServiciosEspeciales\Models\Cirugia;
+use App\Support\Descargas;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -22,17 +23,11 @@ class DocumentoPdfController extends Controller
         /** @var Usuario $currentUser */
         $currentUser = Auth::user();
 
-        $recetaQuery = Receta::with([
+        $receta = Receta::with([
             'atencionVeterinaria.atencion.paciente.propietario.persona',
             'atencionVeterinaria.atencion.profesionales.persona',
             'detalleRecetas.medicamento',
-        ]);
-        $receta = $recetaQuery->find($id)
-            ?? Receta::with([
-                'atencionVeterinaria.atencion.paciente.propietario.persona',
-                'atencionVeterinaria.atencion.profesionales.persona',
-                'detalleRecetas.medicamento',
-            ])->where('id_atencion', $id)->firstOrFail();
+        ])->findOrFail($id);
 
         $atencion = $receta->atencionVeterinaria?->atencion;
         $paciente = $atencion?->paciente;
@@ -47,16 +42,14 @@ class DocumentoPdfController extends Controller
             abort(403, 'Acceso denegado: solo personal médico o el propietario de la mascota pueden consultar esta receta.');
         }
 
-        $pdf = Pdf::loadView('pdf.receta', [
+        return $this->entregar('pdf.receta', [
             'receta' => $receta,
             'atencion' => $atencion,
             'paciente' => $paciente,
             'propietario' => $propietario,
             'profesional' => $profesional,
             'detalles' => $detalles,
-        ])->setPaper('a4', 'portrait');
-
-        return $pdf->stream("receta-{$receta->id_receta}.pdf");
+        ], "receta-{$receta->id_receta}");
     }
 
     /**
@@ -75,17 +68,15 @@ class DocumentoPdfController extends Controller
             'cuenta.propietario.persona',
             'detallePagos.metodoPago',
             'pagoAtencions.atencion.paciente',
-            'pagoVentas.venta.detalles.producto',
+            'pagoVentas.venta.detalleVentas.producto',
         ])->findOrFail($id);
 
-        $pdf = Pdf::loadView('pdf.comprobante-pago', [
+        return $this->entregar('pdf.comprobante-pago', [
             'pago' => $pago,
             'cuenta' => $pago->cuenta,
             'propietario' => $pago->cuenta?->propietario?->persona,
             'detalles' => $pago->detallePagos,
-        ])->setPaper([0, 0, 226.77, 500], 'portrait'); // 80mm format
-
-        return $pdf->stream("ticket-pago-{$pago->id_pago}.pdf");
+        ], "ticket-pago-{$pago->id_pago}", [0, 0, 226.77, 500]);
     }
 
     /**
@@ -132,14 +123,12 @@ class DocumentoPdfController extends Controller
             }
         }
 
-        $pdf = Pdf::loadView('pdf.carnet-vacunacion', [
+        return $this->entregar('pdf.carnet-vacunacion', [
             'paciente' => $paciente,
             'propietario' => $paciente->propietario?->persona,
             'vacunas' => $vacunas,
             'desparasitaciones' => $desparasitaciones,
-        ])->setPaper('a5', 'landscape');
-
-        return $pdf->stream("carnet-{$paciente->nombre}-{$paciente->id_paciente}.pdf");
+        ], "carnet-{$paciente->id_paciente}", 'a5', 'landscape');
     }
 
     /**
@@ -168,7 +157,7 @@ class DocumentoPdfController extends Controller
         $cirujano = $cirugia->cirujano;
         $anestesista = $cirugia->anestesista;
 
-        $pdf = Pdf::loadView('pdf.consentimiento-cirugia', [
+        return $this->entregar('pdf.consentimiento-cirugia', [
             'cirugia' => $cirugia,
             'procedimiento' => $procedimiento,
             'atencion' => $atencion,
@@ -176,10 +165,17 @@ class DocumentoPdfController extends Controller
             'propietario' => $propietario,
             'cirujano' => $cirujano,
             'anestesista' => $anestesista,
-        ])->setPaper('a4', 'portrait');
+        ], "consentimiento-quirurgico-{$cirugia->id_procedimiento}");
+    }
 
-        $slugNombre = $paciente ? strtolower(str_replace(' ', '_', $paciente->nombre)) : 'paciente';
+    private function entregar(string $vista, array $datos, string $nombre, string|array $papel = 'a4', string $orientacion = 'portrait'): Response
+    {
+        $formato = request()->query('formato');
+        if ($formato === null) {
+            return Pdf::loadView($vista, $datos)->setPaper($papel, $orientacion)->stream($nombre.'.pdf');
+        }
+        abort_unless(is_string($formato) && isset(Descargas::DOCUMENTOS[$formato]), 404);
 
-        return $pdf->stream("consentimiento-quirurgico-{$slugNombre}-{$cirugia->id_procedimiento}.pdf");
+        return Descargas::documento($nombre, view($vista, $datos)->render(), $formato, $papel, $orientacion);
     }
 }

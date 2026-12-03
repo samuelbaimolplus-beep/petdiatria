@@ -45,9 +45,10 @@
                         @forelse ($cuentas as $cuenta)
                             @php
                                 $persona = $cuenta->propietario?->persona;
-                                $totalCargos = (float) $cuenta->cargos->sum('monto');
-                                $totalPagos = (float) $cuenta->pagos->flatMap->detallePagos->sum('monto');
-                                $saldoPendiente = max(0, $totalCargos - $totalPagos);
+                                $cargosVigentes = $cuenta->cargos->reject(fn ($cargo) => $cargo->estado === 'ANULADO');
+                                $totalCargos = $cargosVigentes->sum(fn ($cargo) => max(0, (float) $cargo->monto - (float) $cargo->descuento));
+                                $saldoPendiente = $cargosVigentes->sum(fn ($cargo) => $cargo->saldoCentavos()) / 100;
+                                $totalPagos = max(0, $totalCargos - $saldoPendiente);
                             @endphp
                             <tr class="hover:bg-slate-50/60 transition-colors">
                                 <!-- N° Cuenta -->
@@ -75,19 +76,19 @@
 
                                 <!-- Cargos Totales -->
                                 <td class="px-4 py-3.5 text-right font-mono text-xs font-semibold text-slate-800">
-                                    ${{ number_format($totalCargos, 2) }}
+                                    Bs {{ number_format($totalCargos, 2) }}
                                 </td>
 
                                 <!-- Pagos Realizados -->
                                 <td class="px-4 py-3.5 text-right font-mono text-xs font-semibold text-emerald-700">
-                                    ${{ number_format($totalPagos, 2) }}
+                                    Bs {{ number_format($totalPagos, 2) }}
                                 </td>
 
                                 <!-- Estado -->
                                 <td class="px-4 py-3.5 text-center whitespace-nowrap">
-                                    @if ($saldoPendiente > 0.01)
+                                    @if ($saldoPendiente > 0)
                                         <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                                            Deuda: ${{ number_format($saldoPendiente, 2) }}
+                                            Deuda · Bs {{ number_format($saldoPendiente, 2) }}
                                         </span>
                                     @else
                                         <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
@@ -99,7 +100,7 @@
                                 <!-- Acciones -->
                                 <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                     <a
-                                        href="{{ route('caja.cobro', ['id_propietario' => $cuenta->id_propietario]) }}"
+                                        href="{{ route('caja.cargos', ['id_propietario' => $cuenta->id_propietario]) }}"
                                         class="inline-flex items-center gap-1 rounded-lg bg-primary-50 px-2.5 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100 transition-colors"
                                     >
                                         <i data-lucide="plus" class="size-3.5"></i>

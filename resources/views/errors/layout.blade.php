@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title') — {{ \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') }}</title>
+    <title>@yield('title') — {{ \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
@@ -24,8 +24,8 @@
 <body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans flex flex-col justify-between min-h-screen p-4 sm:p-6 lg:p-8">
 
     @php
-        $clinicaNombre = \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
-        $clinicaLogo = \App\Models\Configuracion::get('clinica_logo');
+        $clinicaNombre = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
+        $clinicaLogo = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_logo');
     @endphp
 
     <!-- Header sutil con identidad de marca -->
@@ -47,7 +47,7 @@
         <!-- Botón volver al inicio rápido -->
         <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">
             <i data-lucide="arrow-left" class="size-3.5"></i>
-            <span>Ir al Dashboard</span>
+            <span>Ir al Panel principal</span>
         </a>
     </header>
 

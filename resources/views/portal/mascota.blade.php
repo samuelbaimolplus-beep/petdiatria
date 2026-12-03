@@ -45,6 +45,7 @@
                         <i data-lucide="file-badge" class="size-4"></i>
                         <span>Descargar Carnet Vacunación PDF</span>
                     </a>
+<x-formatos-descarga ruta="mascotas.carnet.pdf" :parametros="$paciente->id_paciente" />
                     <a
                         href="{{ route('portal.index') }}"
                         class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-colors"
@@ -90,8 +91,9 @@
             </div>
         </div>
 
+        <x-section-links label="Mi mascota" :links="['Mis mascotas' => route('portal.index').'#mis-mascotas', 'Consultas de esta mascota' => '#consultas']" />
         <!-- TABS O SECCIONES CLÍNICAS -->
-        <div x-data="{ tab: 'vacunas' }" class="space-y-4">
+        <div id="consultas" x-data="{ tab: 'vacunas' }" class="scroll-mt-24 space-y-4">
             <!-- Barra de Navegación de Pestañas -->
             <div class="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-1">
                 <button
@@ -258,6 +260,7 @@
                                         <i data-lucide="download" class="size-3.5"></i>
                                         <span>Descargar Receta PDF</span>
                                     </a>
+<x-formatos-descarga ruta="historial.receta.pdf" :parametros="$receta->id_receta" />
                                 </div>
 
                                 <div class="bg-white rounded-xl p-3 border border-slate-100">

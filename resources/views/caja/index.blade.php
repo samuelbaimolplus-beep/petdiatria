@@ -31,6 +31,10 @@
                 <p class="text-sm text-slate-500 mt-1">Control de ingresos, cobro de atenciones, egresos de caja chica y arqueo.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('caja.paypal.create') }}" class="focus-ring inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                    <i data-lucide="history" class="size-4" aria-hidden="true"></i>
+                    Historial de PayPal <x-cu-marker code="CU37" />
+                </a>
                 <a
                     href="{{ route('caja.deudas') }}"
                     class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
@@ -39,13 +43,16 @@
                     <span>Cuentas por Cobrar</span>
                 </a>
 
+                @if(app(\App\Modulos\CajaPagos\Services\CierrePeriodo::class)->puedeCerrar(auth()->user()))
+                <a href="{{ route('caja.cargos') }}" class="rounded-lg border bg-white px-3 py-2 text-sm font-semibold">Cargos y anticipos <x-cu-marker code="CU16" /> <x-cu-marker code="CU17" /></a>
                 <a
                     href="{{ route('caja.cierre') }}"
                     class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
                 >
                     <i data-lucide="calculator" class="size-4 text-slate-500"></i>
-                    <span>Arqueo y Cierre</span>
+                    <span>Cerrar caja <x-cu-marker code="CU18" /></span>
                 </a>
+@endif
 
                 <button
                     type="button"
@@ -72,11 +79,11 @@
             <div class="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Ingresos Hoy</p>
-                    <div class="flex size-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                    <div class="flex size-9 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
                         <i data-lucide="trending-up" class="size-5"></i>
                     </div>
                 </div>
-                <p class="mt-3 text-2xl font-bold tracking-tight text-emerald-700">${{ number_format($ingresosHoy, 2) }}</p>
+                <p class="mt-3 text-2xl font-bold tracking-tight text-primary-700">Bs {{ number_format($ingresosHoy, 2) }}</p>
                 <p class="mt-1 text-xs text-slate-500">Cobrado en la jornada</p>
             </div>
 
@@ -84,11 +91,11 @@
             <div class="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Egresos Hoy</p>
-                    <div class="flex size-9 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+                    <div class="flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
                         <i data-lucide="trending-down" class="size-5"></i>
                     </div>
                 </div>
-                <p class="mt-3 text-2xl font-bold tracking-tight text-rose-700">${{ number_format($egresosHoy, 2) }}</p>
+                <p class="mt-3 text-2xl font-bold tracking-tight text-slate-900">Bs {{ number_format($egresosHoy, 2) }}</p>
                 <p class="mt-1 text-xs text-slate-500">Gastos caja chica</p>
             </div>
 
@@ -100,7 +107,7 @@
                         <i data-lucide="wallet" class="size-5"></i>
                     </div>
                 </div>
-                <p class="mt-3 text-2xl font-bold tracking-tight text-slate-900">${{ number_format($saldoNetoHoy, 2) }}</p>
+                <p class="mt-3 text-2xl font-bold tracking-tight text-slate-900">Bs {{ number_format($saldoNetoHoy, 2) }}</p>
                 <p class="mt-1 text-xs text-slate-500">Ingresos - Egresos</p>
             </div>
 
@@ -108,7 +115,7 @@
             <div class="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Por Cobrar</p>
-                    <div class="flex size-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                    <div class="flex size-9 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
                         <i data-lucide="clock" class="size-5"></i>
                     </div>
                 </div>
@@ -218,7 +225,7 @@
         </div>
 
         <!-- Tabla de Historial de Pagos -->
-        <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <div id="pagos" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-slate-600">
                     <thead class="border-b border-slate-100 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -260,7 +267,7 @@
                                     </div>
                                     @if ($mascota)
                                         <div class="text-[11px] text-primary-600 font-medium">
-                                            🐾 {{ $mascota->nombre }}
+                                            {{ $mascota->nombre }}
                                         </div>
                                     @endif
                                 </td>
@@ -276,7 +283,7 @@
                                         @forelse ($pago->detallePagos as $detalle)
                                             <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
                                                 <i data-lucide="credit-card" class="size-3 text-slate-400"></i>
-                                                {{ $detalle->metodoPago?->nombre ?? 'OTRO' }}
+                                                {{ match ($detalle->metodoPago?->nombre) { 'TARJETA_CREDITO' => 'Tarjeta de crédito', 'TARJETA_DEBITO' => 'Tarjeta de débito', 'PAYPAL SANDBOX' => 'PayPal · Sandbox', 'EFECTIVO' => 'Efectivo', default => $detalle->metodoPago?->nombre ?? 'Otro' } }}
                                             </span>
                                         @empty
                                             <span class="text-xs text-slate-400">Sin detalle</span>
@@ -286,7 +293,7 @@
 
                                 <!-- Monto Total -->
                                 <td class="px-4 py-3.5 text-right font-mono text-sm font-bold {{ $esAnulado ? 'line-through text-slate-400' : 'text-slate-900' }}">
-                                    ${{ number_format($total, 2) }}
+                                    Bs {{ number_format($total, 2) }}
                                 </td>
 
                                 <!-- Estado -->
@@ -332,12 +339,12 @@
                                         @endphp
                                         <a
                                             href="{{ route('caja.comprobante', $pago->id_pago) }}"
-                                            target="_blank"
                                             class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors"
                                             title="Imprimir / Descargar Comprobante PDF"
                                         >
                                             <i data-lucide="printer" class="size-4"></i>
                                         </a>
+<x-formatos-descarga ruta="caja.comprobante" :parametros="$pago->id_pago" />
 
                                         <button
                                             type="button"
@@ -455,7 +462,7 @@
                                     @endif
                                 </td>
                                 <td class="px-5 py-3 text-right font-mono font-bold text-rose-600 whitespace-nowrap">
-                                    -${{ number_format($egreso->monto, 2) }}
+                                    -Bs {{ number_format($egreso->monto, 2) }}
                                 </td>
                             </tr>
                         @empty
@@ -527,7 +534,7 @@
                         <template x-for="item in pagoSeleccionado?.detalles" :key="item.metodo">
                             <div class="flex justify-between text-xs py-1 border-b border-slate-100">
                                 <span class="font-medium text-slate-700" x-text="item.metodo + (item.referencia !== '—' ? ' (Ref: ' + item.referencia + ')' : '')"></span>
-                                <span class="font-mono font-bold text-slate-900" x-text="'$' + item.monto"></span>
+                                <span class="font-mono font-bold text-slate-900" x-text="'Bs ' + item.monto"></span>
                             </div>
                         </template>
                     </div>
@@ -535,14 +542,13 @@
                     <!-- Total Recibo -->
                     <div class="mt-4 pt-3 border-t-2 border-slate-900 flex justify-between items-center">
                         <span class="text-sm font-bold text-slate-900 uppercase">Total Pagado:</span>
-                        <span class="font-mono text-xl font-bold text-slate-900" x-text="'$' + pagoSeleccionado?.total"></span>
+                        <span class="font-mono text-xl font-bold text-slate-900" x-text="'Bs ' + pagoSeleccionado?.total"></span>
                     </div>
 
                     <!-- Botón de Cerrar / Imprimir -->
                     <div class="mt-6 flex items-center justify-end gap-2">
                         <a
                             :href="'/caja/pagos/' + pagoSeleccionado?.id_pago + '/comprobante'"
-                            target="_blank"
                             class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                         >
                             <i data-lucide="file-down" class="size-3.5"></i>
@@ -591,7 +597,7 @@
 
                     <h3 class="text-lg font-bold text-slate-900">¿Anular comprobante de pago?</h3>
                     <p class="mt-1 text-sm text-slate-500">
-                        Esta acción anulará el recibo <strong class="text-slate-800" x-text="pagoSeleccionado?.recibo_num"></strong> por valor de <strong class="text-slate-800" x-text="'$' + pagoSeleccionado?.total"></strong> y registrará una devolución en el sistema contable.
+                        Esta acción anulará el recibo <strong class="text-slate-800" x-text="pagoSeleccionado?.recibo_num"></strong> por valor de <strong class="text-slate-800" x-text="'Bs ' + pagoSeleccionado?.total"></strong> y registrará una devolución en el sistema contable.
                     </p>
 
                     <form :action="anularUrl" method="POST" class="mt-4 space-y-4">
@@ -668,9 +674,9 @@
                     <form action="{{ route('caja.egresos.store') }}" method="POST" class="mt-4 space-y-4">
                         @csrf
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Monto ($) <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Monto (Bs) <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Bs</span>
                                 <input
                                     type="number"
                                     name="monto"

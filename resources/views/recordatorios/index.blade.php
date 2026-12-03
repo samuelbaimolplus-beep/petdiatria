@@ -4,21 +4,24 @@
 
 @section('content')
 <div class="space-y-6">
+    @error('recordatorio')
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ $message }}</div>
+    @enderror
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
         <div>
             <div class="flex items-center gap-2 text-sm text-slate-500 mb-1">
                 <span>Recepción y Fidelización</span>
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                <span class="text-slate-800 font-medium">Recordatorios</span>
+                <span class="text-slate-800 font-medium">Recordatorios <x-cu-marker code="CU26" /></span>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Recordatorios y Alertas Preventivas</h1>
-            <p class="text-sm text-slate-500">Gestión de avisos automáticos y seguimiento de vacunas, desparasitaciones y controles clínicos</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Recordatorios <x-cu-marker code="CU26" /></h1>
+            <p class="text-sm text-slate-500">El correo automático avisa al equipo clínico. El contacto con el tutor se confirma manualmente.</p>
         </div>
         <div class="flex items-center gap-3">
             <a href="{{ route('recordatorios.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs hover:shadow transition-all">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Programar Recordatorio
+                Nuevo recordatorio <x-cu-marker code="CU26" />
             </a>
         </div>
     </div>
@@ -30,7 +33,7 @@
             <div>
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Vencen Hoy</span>
                 <p class="text-2xl font-bold text-rose-600 mt-1">{{ $pendientesHoy }}</p>
-                <span class="text-xs text-slate-500 mt-0.5 block">Notificaciones para enviar</span>
+                <span class="text-xs text-slate-500 mt-0.5 block">Pendientes de contacto manual</span>
             </div>
             <div class="w-12 h-12 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -64,9 +67,9 @@
         <!-- Enviados este mes -->
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
             <div>
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Enviados del Mes</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Confirmados del Mes</span>
                 <p class="text-2xl font-bold text-emerald-600 mt-1">{{ $enviadosMes }}</p>
-                <span class="text-xs text-slate-500 mt-0.5 block">Clientes contactados</span>
+                <span class="text-xs text-slate-500 mt-0.5 block">Contactos confirmados manualmente</span>
             </div>
             <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -95,7 +98,9 @@
                 <select name="estado" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
                     <option value="">Pendientes</option>
                     <option value="PENDIENTE" {{ request('estado') === 'PENDIENTE' ? 'selected' : '' }}>Solo Pendientes</option>
-                    <option value="ENVIADO" {{ request('estado') === 'ENVIADO' ? 'selected' : '' }}>Enviados</option>
+                    <option value="CORREO_INTERNO" {{ request('estado') === 'CORREO_INTERNO' ? 'selected' : '' }}>Correo interno enviado</option>
+                    <option value="CONFIRMADO_MANUAL" {{ request('estado') === 'CONFIRMADO_MANUAL' ? 'selected' : '' }}>Contacto confirmado manualmente</option>
+                    <option value="ENVIADO" {{ request('estado') === 'ENVIADO' ? 'selected' : '' }}>Enviados históricos sin verificar</option>
                     <option value="CANCELADO" {{ request('estado') === 'CANCELADO' ? 'selected' : '' }}>Cancelados</option>
                 </select>
             </div>
@@ -150,7 +155,7 @@
                                 
                                 $prof = $rec->profesional_responsable;
                                 $nombreProf = $prof?->persona ? 'Dr./a ' . trim("{$prof->persona->nombre} {$prof->persona->apellido1}") : 'Equipo Clínico';
-                                $emailTrabajador = $prof?->persona?->email ?: \App\Models\Configuracion::get('clinica_email', config('mail.from.address'));
+                                $emailTrabajador = $prof?->persona?->email ?: \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_email', config('mail.from.address'));
                             @endphp
                             <tr class="hover:bg-slate-50/50 transition-colors {{ $esHoy ? 'bg-amber-50/30' : '' }}">
                                 <td class="py-3.5 px-4">
@@ -218,8 +223,12 @@
                                             <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                                             </svg>
-                                            Notificado
+                                            Enviado histórico sin verificar
                                         </span>
+                                    @elseif($rec->estado === 'CORREO_INTERNO')
+                                        <span class="text-xs font-semibold text-indigo-700">Correo interno enviado</span>
+                                    @elseif($rec->estado === 'CONFIRMADO_MANUAL')
+                                        <span class="text-xs font-semibold text-emerald-700">Contacto confirmado manualmente</span>
                                     @elseif(in_array($rec->estado, ['PENDIENTE', 'PROGRAMADO']))
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
                                             Pendiente
@@ -232,13 +241,22 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
                                     <div class="flex items-center justify-end gap-1.5">
-                                        @if(in_array($rec->estado, ['PENDIENTE', 'PROGRAMADO']))
+                                        @if(in_array($rec->estado, ['PENDIENTE', 'PROGRAMADO', 'CORREO_INTERNO']))
+                                            @if($rec->estado !== 'CORREO_INTERNO')
+                                            @if(auth()->user()->canAccessModule('recordatorios', 'write'))
+                                                <a href="{{ route('recordatorios.edit', $rec) }}" class="font-semibold text-primary-700">Editar <x-cu-marker code="CU26" /></a>
+                                            @endif
                                             <form action="{{ route('recordatorios.marcar-enviado', $rec) }}" method="POST" class="inline">
                                                 @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="p-1.5 text-primary-600 hover:text-primary-800 hover:bg-primary-50 rounded-lg transition-colors" title="Enviar alerta al correo de {{ $nombreProf }} ({{ $emailTrabajador }})">
+                                                <button type="submit" class="p-1.5 text-primary-600 hover:text-primary-800 hover:bg-primary-50 rounded-lg transition-colors" title="Enviar correo interno al profesional o la clínica">
                                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                                 </button>
+                                            </form>
+                                            @endif
+
+                                            <form action="{{ route('recordatorios.confirmar-manual', $rec) }}" method="POST" class="inline" onsubmit="return confirm('¿Confirmas que realizaste el contacto por otro medio?')">
+                                                @csrf
+                                                <button type="submit" class="rounded-lg px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">Confirmar contacto manual</button>
                                             </form>
 
                                             @if(!empty($telLimpio))

@@ -10,7 +10,7 @@
         'nombre' => $p->nombre,
         'propietario' => ($p->propietario->persona->nombre ?? '') . ' ' . ($p->propietario->persona->apellido1 ?? '')
     ])) }},
-    idPaciente: '{{ $pacientePreseleccionado ?? $pacientes->first()?->id_paciente ?? "" }}',
+    idPaciente: {{ Js::from((string) ($pacientePreseleccionado ?? $pacientes->first()?->id_paciente ?? '')) }},
     mensaje: '',
     
     actualizarPlantilla() {
@@ -125,13 +125,14 @@
                     </label>
                     <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
                         <input type="radio" name="medio_envio" value="WHATSAPP" class="text-indigo-600 focus:ring-indigo-500">
-                        <span class="text-sm font-medium text-slate-800">WhatsApp</span>
+                        <span class="text-sm font-medium text-slate-800">WhatsApp (manual)</span>
                     </label>
                     <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
                         <input type="radio" name="medio_envio" value="SMS" class="text-indigo-600 focus:ring-indigo-500">
-                        <span class="text-sm font-medium text-slate-800">SMS</span>
+                        <span class="text-sm font-medium text-slate-800">SMS (manual)</span>
                     </label>
                 </div>
+                <p class="mt-2 text-xs text-slate-500">El aviso automático se envía por correo al profesional o a la clínica. El contacto con el tutor debe realizarse y confirmarse manualmente.</p>
             </div>
 
             <!-- Mensaje / Notas Clínicas -->

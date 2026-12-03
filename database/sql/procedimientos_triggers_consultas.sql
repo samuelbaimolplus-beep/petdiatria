@@ -395,11 +395,7 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS tr_actualizar_stock_venta ON detalle_ventas;
-CREATE TRIGGER tr_actualizar_stock_venta
-AFTER INSERT ON detalle_ventas
-FOR EACH ROW
-EXECUTE FUNCTION fn_actualizar_stock_venta();
+-- tr_actualizar_stock_venta: retirado; la aplicación registra el movimiento transaccionalmente.
 
 
 -- TRIGGER 4: Al insertar uso de producto en atención, descontar inventario
@@ -422,11 +418,7 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS tr_descontar_inventario_atencion ON uso_producto_atencions;
-CREATE TRIGGER tr_descontar_inventario_atencion
-AFTER INSERT ON uso_producto_atencions
-FOR EACH ROW
-EXECUTE FUNCTION fn_descontar_inventario_atencion();
+-- tr_descontar_inventario_atencion: retirado; la aplicación registra el movimiento transaccionalmente.
 
 
 -- TRIGGER 5: Al insertar detalle de compra, sumar inventario
@@ -449,11 +441,7 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS tr_agregar_inventario_compra ON detalle_compras;
-CREATE TRIGGER tr_agregar_inventario_compra
-AFTER INSERT ON detalle_compras
-FOR EACH ROW
-EXECUTE FUNCTION fn_agregar_inventario_compra();
+-- tr_agregar_inventario_compra: retirado; la aplicación registra el movimiento transaccionalmente.
 
 
 -- TRIGGER 6: Validar que el pago no supere el saldo del cargo

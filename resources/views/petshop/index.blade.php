@@ -3,14 +3,16 @@
 @section('title', 'Pet Shop — La Petdiatría')
 
 @section('content')
+@include('catalogos.mensajes')
+<div class="flex flex-wrap gap-3 mb-4"><a href="{{ route('petshop.movimientos') }}">Movimientos</a><a href="{{ route('inventario.lotes.index',['ambito'=>'petshop']) }}">Lotes y vencimientos</a></div>
 <div class="space-y-6" x-data="{
     vista: 'grid',
-    carritoOpen: false,
-    carrito: [],
-    idCliente: '',
-    idMetodoPago: '{{ $metodosPago->first()?->id_metodo_pago ?? 1 }}',
-    descuentoGeneral: 0,
-    observaciones: '',
+    carritoOpen: @js(request()->boolean('venta') && auth()->user()->canAccessModule('petshop', 'write') && auth()->user()->canAccessModule('caja', 'write')),
+    carrito: {{ Js::from($carritoAnterior ?? []) }},
+    idCliente: {{ Js::from((string)old('id_propietario','')) }},
+    idMetodoPago: {{ Js::from((string)old('id_metodo_pago',$metodosPago->first()?->id_metodo_pago ?? '')) }},
+    descuentoGeneral: {{ Js::from(old('descuento_general',0)) }},
+    observaciones: {{ Js::from(old('observaciones','')) }},
     codigoBarraInput: '',
     barcodeStatus: '',
     barcodeError: '',
@@ -93,7 +95,7 @@
     <!-- Encabezado de la página -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Pet Shop</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Pet Shop <x-cu-marker code="CU19" /></h1>
             <p class="text-sm text-slate-500 mt-1">Catálogo de productos, control de stock y ventas de mostrador.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
@@ -104,7 +106,7 @@
                 class="relative inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
             >
                 <i data-lucide="shopping-cart" class="size-4 text-primary-600"></i>
-                <span>Carrito</span>
+                <span x-text="cantidadItems ? 'Ver carrito' : 'Nueva venta'"></span>
                 <span
                     x-show="cantidadItems > 0"
                     x-text="cantidadItems"
@@ -122,13 +124,13 @@
             </a>
 
             <!-- Nuevo Producto -->
-            <a
+            @if(\App\Modulos\InventarioProductos\Services\AccesoInventario::esAdmin() && auth()->user()->canAccessModule('petshop','write'))<a
                 href="{{ route('petshop.create') }}"
                 class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-primary-700 transition-colors"
             >
                 <i data-lucide="plus" class="size-4"></i>
-                <span>Nuevo Producto</span>
-            </a>
+                <span>Nuevo Producto <x-cu-marker code="CU19" /></span>
+            </a>@endif
         </div>
     </div>
 
@@ -166,7 +168,7 @@
                     <i data-lucide="dollar-sign" class="size-5"></i>
                 </div>
             </div>
-            <p class="mt-3 text-3xl font-bold tracking-tight text-slate-900">${{ number_format($ingresosVentasHoy, 2) }}</p>
+            <p class="mt-3 text-3xl font-bold tracking-tight text-slate-900">Bs {{ number_format($ingresosVentasHoy, 2) }}</p>
             <p class="mt-1 text-xs text-slate-500">Recaudación en tienda</p>
         </div>
 
@@ -332,7 +334,7 @@
                 $stock = (float) ($prod->stock_calculado ?? 0);
                 $minimo = (float) ($prod->stock_minimo ?? 5);
                 $sinStock = ($stock <= 0);
-                $bajoStock = ($stock > 0 && $stock <= $minimo);
+                $bajoStock = ((float)($prod->stock_registrado ?? 0) <= $minimo);
             @endphp
             <div class="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all">
                 <div>
@@ -352,7 +354,7 @@
                             </span>
                         @else
                             <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                                Stock: {{ $stock }}
+                                Apto: {{ $stock }}
                             </span>
                         @endif
                     </div>
@@ -365,7 +367,7 @@
                     <!-- Título y Marca -->
                     <div class="text-center">
                         <h3 class="font-bold text-slate-900 text-sm leading-tight line-clamp-2" title="{{ $prod->nombre }}">
-                            {{ $prod->nombre }}
+                            <a href="{{ route('petshop.productos.show',$prod->id_producto) }}">{{ $prod->nombre }}</a>
                         </h3>
                         @if ($prod->marca)
                             <p class="text-xs text-slate-400 mt-0.5">{{ $prod->marca }}</p>
@@ -377,17 +379,17 @@
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                     <div>
                         <span class="text-[10px] text-slate-400 uppercase">Precio</span>
-                        <p class="font-mono text-base font-bold text-slate-900">${{ number_format((float)$prod->precio_venta, 2) }}</p>
+                        <p class="font-mono text-base font-bold text-slate-900">Bs {{ number_format((float)$prod->precio_venta, 2) }}</p>
                     </div>
 
                     <div class="flex items-center gap-1.5">
-                        <a
+                        @if(\App\Modulos\InventarioProductos\Services\AccesoInventario::esAdmin() && auth()->user()->canAccessModule('petshop','write'))<a
                             href="{{ route('petshop.edit', $prod->id_producto) }}"
                             class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
                             title="Editar producto"
                         >
                             <i data-lucide="edit-3" class="size-4"></i>
-                        </a>
+                        </a>@endif
 
                         @php
                             $datosProd = [
@@ -432,7 +434,7 @@
                         <th class="px-5 py-3.5">Producto</th>
                         <th class="px-4 py-3.5">Categoría</th>
                         <th class="px-4 py-3.5">Marca</th>
-                        <th class="px-4 py-3.5 text-center">Stock Actual</th>
+                        <th class="px-4 py-3.5 text-center">Existencia apta</th>
                         <th class="px-4 py-3.5 text-right">Precio Venta</th>
                         <th class="px-5 py-3.5 text-right">Acciones</th>
                     </tr>
@@ -443,11 +445,11 @@
                             $stock = (float) ($prod->stock_calculado ?? 0);
                             $minimo = (float) ($prod->stock_minimo ?? 5);
                             $sinStock = ($stock <= 0);
-                            $bajoStock = ($stock > 0 && $stock <= $minimo);
+                            $bajoStock = ((float)($prod->stock_registrado ?? 0) <= $minimo);
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <td class="px-5 py-3.5">
-                                <div class="font-bold text-slate-900 text-xs">{{ $prod->nombre }}</div>
+                                <div class="font-bold text-slate-900 text-xs"><a href="{{ route('petshop.productos.show',$prod->id_producto) }}">{{ $prod->nombre }}</a></div>
                                 <div class="text-[11px] text-slate-400">{{ $prod->unidad_medida ?? 'Unidad' }}</div>
                             </td>
                             <td class="px-4 py-3.5 text-xs">
@@ -472,17 +474,17 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3.5 text-right font-mono font-bold text-slate-900 text-xs">
-                                ${{ number_format((float)$prod->precio_venta, 2) }}
+                                Bs {{ number_format((float)$prod->precio_venta, 2) }}
                             </td>
                             <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <a
+                                    @if(\App\Modulos\InventarioProductos\Services\AccesoInventario::esAdmin() && auth()->user()->canAccessModule('petshop','write'))<a
                                         href="{{ route('petshop.edit', $prod->id_producto) }}"
                                         class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                                         title="Editar"
                                     >
                                         <i data-lucide="edit-3" class="size-4"></i>
-                                    </a>
+                                    </a>@endif
                                     @php
                                         $datosProdTab = [
                                             'id_producto' => $prod->id_producto,
@@ -587,7 +589,7 @@
                         <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50 text-xs">
                             <div class="min-w-0 pr-2">
                                 <p class="font-bold text-slate-800 truncate" x-text="item.nombre"></p>
-                                <p class="font-mono text-slate-500 mt-0.5" x-text="'$' + item.precio_unitario.toFixed(2) + ' c/u'"></p>
+                                <p class="font-mono text-slate-500 mt-0.5" x-text="'Bs ' + item.precio_unitario.toFixed(2) + ' c/u'"></p>
                             </div>
 
                             <div class="flex items-center gap-3 shrink-0">
@@ -598,7 +600,7 @@
                                         @click="modificarCantidad(item.id_producto, -1)"
                                         class="px-2 py-1 text-slate-500 hover:bg-slate-50"
                                     >-</button>
-                                    <span class="px-2 font-mono font-bold text-slate-800" x-text="item.cantidad"></span>
+                                    <input aria-label="Cantidad a vender" type="number" min="0.01" step="0.01" x-model.number="item.cantidad" class="w-20 px-2 py-1 font-mono" required>
                                     <button
                                         type="button"
                                         @click="modificarCantidad(item.id_producto, 1)"
@@ -607,7 +609,7 @@
                                 </div>
 
                                 <!-- Subtotal Ítem -->
-                                <span class="font-mono font-bold text-slate-900 w-16 text-right" x-text="'$' + (item.cantidad * item.precio_unitario).toFixed(2)"></span>
+                                <span class="font-mono font-bold text-slate-900 w-16 text-right" x-text="'Bs ' + (item.cantidad * item.precio_unitario).toFixed(2)"></span>
 
                                 <!-- Quitar -->
                                 <button
@@ -625,6 +627,7 @@
                 <!-- Formulario y Pie del Carrito -->
                 <form action="{{ route('petshop.venta.store') }}" method="POST" class="p-6 border-t border-slate-100 bg-slate-50/40 space-y-4">
                     @csrf
+                    <input type="hidden" name="clave_operacion" value="{{ old('clave_operacion',(string)\Illuminate\Support\Str::uuid()) }}">
 
                     <!-- Inputs ocultos para los ítems -->
                     <template x-for="(item, idx) in carrito" :key="item.id_producto">
@@ -670,7 +673,7 @@
 
                     <!-- Descuento General Opcional -->
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Descuento Global ($)</label>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Descuento Global (Bs)</label>
                         <input
                             type="number"
                             step="0.01"
@@ -685,7 +688,7 @@
                     <!-- Total y Liquidación -->
                     <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between">
                         <span class="text-sm font-bold text-slate-900 uppercase">Total a Cobrar:</span>
-                        <span class="font-mono text-2xl font-bold text-primary-600" x-text="'$' + totalCarrito.toFixed(2)"></span>
+                        <span class="font-mono text-2xl font-bold text-primary-600" x-text="'Bs ' + totalCarrito.toFixed(2)"></span>
                     </div>
 
                     <!-- Botón Cobrar -->

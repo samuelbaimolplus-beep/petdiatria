@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Modulos\AdministracionSeguridad\Models\Permiso;
+use App\Modulos\AdministracionSeguridad\Services\PermisosSistema;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -11,6 +13,10 @@ class VeterinariaSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->environment('production')) {
+            throw new \RuntimeException('VeterinariaSeeder contiene cuentas y datos de demostración; no se permite ejecutarlo en producción.');
+        }
+
         $this->seedCatalogos();
         $this->seedGestionPersonas();
         $this->seedPacientesAgenda();
@@ -52,14 +58,18 @@ class VeterinariaSeeder extends Seeder
             ['id_rol' => 6, 'nombre' => 'TRANSPORTE', 'descripcion' => 'Conductor de servicio a domicilio'],
         ]);
 
-        DB::table('permisos')->insert([
+        $permisosIniciales = [
             ['id_permiso' => 1, 'nombre' => 'CREAR_CITA', 'descripcion' => 'Permite crear citas'],
             ['id_permiso' => 2, 'nombre' => 'EDITAR_CITA', 'descripcion' => 'Permite editar citas'],
             ['id_permiso' => 3, 'nombre' => 'ELIMINAR_CITA', 'descripcion' => 'Permite eliminar citas'],
             ['id_permiso' => 4, 'nombre' => 'VER_HISTORIAL', 'descripcion' => 'Permite ver historial clinico'],
             ['id_permiso' => 5, 'nombre' => 'CREAR_USUARIO', 'descripcion' => 'Permite crear usuarios'],
             ['id_permiso' => 6, 'nombre' => 'GESTIONAR_INVENTARIO', 'descripcion' => 'Permite gestionar inventario'],
-        ]);
+        ];
+        foreach ($permisosIniciales as $permisoInicial) {
+            unset($permisoInicial['id_permiso']);
+            Permiso::firstOrCreate(['nombre' => $permisoInicial['nombre']], $permisoInicial);
+        }
 
         DB::table('especies')->insert([
             ['id_especie' => 1, 'nombre' => 'Perro'],
@@ -148,7 +158,7 @@ class VeterinariaSeeder extends Seeder
             ['id_usuario' => 11, 'id_rol' => 3], // spa -> ESTETICO/SPA
         ]);
 
-        DB::table('rol_permiso')->insert([
+        $asignacionesIniciales = [
             ['id_rol' => 1, 'id_permiso' => 1],
             ['id_rol' => 1, 'id_permiso' => 2],
             ['id_rol' => 1, 'id_permiso' => 3],
@@ -161,7 +171,13 @@ class VeterinariaSeeder extends Seeder
             ['id_rol' => 3, 'id_permiso' => 1],
             ['id_rol' => 3, 'id_permiso' => 2],
             ['id_rol' => 4, 'id_permiso' => 1],
-        ]);
+        ];
+        $nombresPermisos = [1 => 'CREAR_CITA', 2 => 'EDITAR_CITA', 3 => 'ELIMINAR_CITA', 4 => 'VER_HISTORIAL', 5 => 'CREAR_USUARIO', 6 => 'GESTIONAR_INVENTARIO'];
+        foreach ($asignacionesIniciales as $asignacion) {
+            $asignacion['id_permiso'] = DB::table('permisos')->where('nombre', $nombresPermisos[$asignacion['id_permiso']])->value('id_permiso');
+            DB::table('rol_permiso')->insertOrIgnore($asignacion);
+        }
+        PermisosSistema::inicializar();
     }
 
     private function seedPacientesAgenda(): void
@@ -452,6 +468,9 @@ class VeterinariaSeeder extends Seeder
 
     private function resetSequence(): void
     {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            return;
+        }
         $tables = [
             'personas' => 'id_persona',
             'roles' => 'id_rol',
@@ -501,17 +520,11 @@ class VeterinariaSeeder extends Seeder
         ];
 
         foreach ($tables as $table => $column) {
-            if (! Schema::hasTable($table)) {
-                continue;
+            if (Schema::hasTable($table)) {
+                DB::statement(<<<SQL
+                    SELECT setval(pg_get_serial_sequence('{$table}', '{$column}'), COALESCE((SELECT MAX({$column}) FROM {$table}), 1))
+                SQL);
             }
-
-            if (DB::getDriverName() !== 'pgsql') {
-                continue;
-            }
-
-            DB::statement(<<<SQL
-                SELECT setval(pg_get_serial_sequence('{$table}', '{$column}'), COALESCE((SELECT MAX({$column}) FROM {$table}), 1))
-            SQL);
         }
     }
 

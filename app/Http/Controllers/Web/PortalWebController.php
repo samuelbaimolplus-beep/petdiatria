@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Cita;
-use App\Models\DetalleCita;
-use App\Models\Paciente;
-use App\Models\Profesional;
-use App\Models\Propietario;
-use App\Models\Receta;
-use App\Models\Servicio;
-use App\Models\Usuario;
-use App\Services\AuditService;
+use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Services\AuditService;
+use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\AgendaAtencion\Models\DetalleCita;
+use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ClientesMascotas\Models\Propietario;
+use App\Modulos\GestionClinica\Models\Receta;
+use App\Modulos\ServiciosProfesionales\Models\Profesional;
+use App\Modulos\ServiciosProfesionales\Models\Servicio;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +37,12 @@ class PortalWebController extends Controller
             ->where('estado', 'ACTIVO')
             ->orderBy('nombre')
             ->get();
+
+        // Si es staff administrativo/veterinario probando el portal y no tiene mascotas asignadas,
+        // cargar mascotas demo para previsualizar la experiencia
+        if ($pacientes->isEmpty() && $currentUser->hasRole(['SUPER_ADMIN', 'ADMIN', 'VETERINARIO'])) {
+            $pacientes = Paciente::with(['raza.especie'])->where('estado', 'ACTIVO')->take(3)->get();
+        }
 
         $pacienteIds = $pacientes->pluck('id_paciente')->toArray();
 
@@ -179,13 +185,13 @@ class PortalWebController extends Controller
 
         $inicio = Carbon::parse($validated['fecha_hora_inicio']);
         $servicio = Servicio::findOrFail($validated['id_servicio']);
-        $duracion = $servicio->duracion_estimada_minutos ?: 30;
+        $duracion = app(\App\Modulos\AgendaAtencion\Services\DuracionCita::class)->calcular((int) $paciente->id_paciente, [(int) $servicio->id_servicio])[$servicio->id_servicio];
         $fin = $inicio->copy()->addMinutes($duracion);
 
         // Asignar al primer veterinario activo disponible por defecto
         $profesional = Profesional::first();
 
-        DB::transaction(function () use ($paciente, $profesional, $inicio, $fin, $servicio, $duracion) {
+        app(\App\Modulos\AgendaAtencion\Services\AgendaCitas::class)->reservar($profesional?->id_persona, $inicio, $fin, null, function () use ($paciente, $profesional, $inicio, $fin, $servicio, $duracion) {
             $cita = Cita::create([
                 'id_paciente' => $paciente->id_paciente,
                 'id_profesional' => $profesional?->id_persona,
@@ -211,6 +217,6 @@ class PortalWebController extends Controller
         });
 
         return redirect()->route('portal.index')
-            ->with('success', "¡Solicitud de cita para {$paciente->nombre} enviada exitosamente! El equipo de recepción revisará tu reserva.");
+            ->with('success', "¡Solicitud de cita para {$paciente->nombre} enviada exitosamente! Duración: {$duracion} minutos. El equipo de recepción revisará tu reserva.");
     }
 }

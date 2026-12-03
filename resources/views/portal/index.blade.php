@@ -20,6 +20,7 @@
                         Bienvenido a tu espacio personal. Consulta la salud de tus consentidos, descarga sus carnets de vacunación y recetas médicas, o agenda tu próxima visita veterinaria en un instante.
                     </p>
                 </div>
+                @if (Route::has('portal.solicitar-cita'))
                 <div class="flex flex-wrap items-center gap-3">
                     <button
                         type="button"
@@ -30,11 +31,14 @@
                         <span>Solicitar Cita Online</span>
                     </button>
                 </div>
+                @endif
             </div>
             <!-- Círculos decorativos de fondo -->
             <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
             <div class="absolute right-48 -top-12 w-48 h-48 bg-teal-400/20 rounded-full blur-xl pointer-events-none"></div>
         </div>
+
+        <x-section-links label="Mi portal" :links="['Mis mascotas' => '#mis-mascotas', 'Mis citas' => '#mis-citas', 'Recetas médicas' => '#mis-recetas']" />
 
         @if(session('success'))
             <div class="flex items-center gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
@@ -65,7 +69,7 @@
                         <i data-lucide="paw-print" class="size-5"></i>
                     </div>
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900">Mis Mascotas</h2>
+                        <h2 id="mis-mascotas" class="scroll-mt-24 text-lg font-bold text-slate-900">Mis mascotas</h2>
                         <p class="text-xs text-slate-500">Historial de salud y carnet digital de tus compañeros</p>
                     </div>
                 </div>
@@ -149,6 +153,7 @@
                                 >
                                     <i data-lucide="file-badge" class="size-4 text-primary-600"></i>
                                 </a>
+<x-formatos-descarga ruta="mascotas.carnet.pdf" :parametros="$paciente->id_paciente" />
                             </div>
                         </div>
                     @endforeach
@@ -166,7 +171,7 @@
                             <i data-lucide="calendar" class="size-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-base font-bold text-slate-900">Mis Próximas Citas</h2>
+                            <h2 id="mis-citas" class="scroll-mt-24 text-base font-bold text-slate-900">Mis próximas citas</h2>
                             <p class="text-xs text-slate-500">Horarios y estados de tus visitas veterinarias</p>
                         </div>
                     </div>
@@ -176,6 +181,7 @@
                     <div class="p-6 text-center rounded-3xl border border-slate-200 bg-white">
                         <i data-lucide="calendar-check-2" class="size-8 mx-auto text-slate-300 mb-2"></i>
                         <p class="text-xs font-semibold text-slate-600">No tienes citas agendadas próximamente</p>
+                        @if (Route::has('portal.solicitar-cita'))
                         <button
                             type="button"
                             @click="modalSolicitarCita = true"
@@ -183,6 +189,7 @@
                         >
                             <span>+ Agendar una cita ahora</span>
                         </button>
+                        @endif
                     </div>
                 @else
                     <div class="space-y-3">
@@ -231,7 +238,7 @@
                             <i data-lucide="file-text" class="size-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-base font-bold text-slate-900">Recetas Médicas Emitidas</h2>
+                            <h2 id="mis-recetas" class="scroll-mt-24 text-base font-bold text-slate-900">Recetas médicas</h2>
                             <p class="text-xs text-slate-500">Tratamientos farmacológicos y dosis prescritas</p>
                         </div>
                     </div>
@@ -274,6 +281,7 @@
                                     <i data-lucide="download" class="size-3.5"></i>
                                     <span>Descargar PDF</span>
                                 </a>
+<x-formatos-descarga ruta="historial.receta.pdf" :parametros="$receta->id_receta" />
                             </div>
                         @endforeach
                     </div>
@@ -281,6 +289,7 @@
             </div>
         </div>
 
+        @if (Route::has('portal.solicitar-cita'))
         <!-- MODAL: SOLICITAR CITA ONLINE -->
         <div
             x-show="modalSolicitarCita"
@@ -397,5 +406,6 @@
                 </form>
             </div>
         </div>
+        @endif
     </div>
 </x-layout>

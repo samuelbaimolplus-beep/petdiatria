@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Cita;
-use App\Models\Paciente;
-use App\Models\Propietario;
-use App\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ClientesMascotas\Models\Propietario;
+use App\Modulos\InventarioProductos\Models\Producto;
+use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,10 +22,10 @@ class BuscadorWebController extends Controller
     {
         /** @var Usuario $currentUser */
         $currentUser = Auth::user();
-        $termino = trim($request->input('q', ''));
+        $termino = trim($request->validate(['q' => 'nullable|string|max:1200'])['q'] ?? '');
 
         if (strlen($termino) < 2) {
-            return response()->json(['clientes' => [], 'mascotas' => [], 'citas' => []]);
+            return response()->json(['clientes' => [], 'mascotas' => [], 'citas' => [], 'profesionales' => [], 'productos' => []]);
         }
 
         $resultados = [];
@@ -32,10 +34,10 @@ class BuscadorWebController extends Controller
         if ($currentUser->canAccessModule('clientes')) {
             $clientes = Propietario::with('persona')
                 ->whereHas('persona', function ($q) use ($termino) {
-                    $q->where('nombre', 'ilike', "%{$termino}%")
-                        ->orWhere('apellido1', 'ilike', "%{$termino}%")
-                        ->orWhere('apellido2', 'ilike', "%{$termino}%")
-                        ->orWhere('documento', 'ilike', "%{$termino}%");
+                    $q->whereLike('nombre', "%{$termino}%")
+                        ->orWhereLike('apellido1', "%{$termino}%")
+                        ->orWhereLike('apellido2', "%{$termino}%")
+                        ->orWhereLike('documento', "%{$termino}%");
                 })
                 ->limit(5)
                 ->get()
@@ -55,31 +57,43 @@ class BuscadorWebController extends Controller
         }
         $resultados['clientes'] = $clientes;
 
-        // Buscar Mascotas / Pacientes
-        $mascotas = Paciente::with(['raza.especie', 'propietario.persona'])
-            ->where(function ($q) use ($termino) {
-                $q->where('nombre', 'ilike', "%{$termino}%")
-                    ->orWhere('microchip', 'ilike', "%{$termino}%")
-                    ->orWhereHas('raza', function ($qr) use ($termino) {
-                        $qr->where('nombre', 'ilike', "%{$termino}%");
-                    });
-            })
-            ->limit(5)
-            ->get()
-            ->map(function ($pac) {
-                $persona = $pac->propietario?->persona;
+        // SEC-21: Buscar Mascotas / Pacientes solo si tiene acceso a clientes o historial clínico
+        $canClientes = $currentUser->canAccessModule('clientes');
+        $canHistorial = $currentUser->canAccessModule('historial_clinico');
 
-                return [
-                    'id' => $pac->id_paciente,
-                    'nombre' => $pac->nombre,
-                    'especie' => $pac->raza?->especie?->nombre ?? 'S/D',
-                    'raza' => $pac->raza?->nombre ?? 'Mestizo',
-                    'propietario' => $persona ? trim("{$persona->nombre} {$persona->apellido1}") : 'Sin propietario',
-                    'estado' => $pac->estado,
-                    'foto' => $pac->foto ? asset('storage/'.$pac->foto) : null,
-                    'url' => route('mascotas.show', $pac->id_paciente),
-                ];
-            });
+        if ($canClientes || $canHistorial) {
+            $mascotas = Paciente::with(['raza.especie', 'propietario.persona'])
+                ->where(function ($q) use ($termino) {
+                    $q->whereLike('nombre', "%{$termino}%")
+                        ->orWhereLike('microchip', "%{$termino}%")
+                        ->orWhereHas('raza', function ($qr) use ($termino) {
+                            $qr->whereLike('nombre', "%{$termino}%");
+                        });
+                })
+                ->limit(5)
+                ->get()
+                ->map(function ($pac) use ($canClientes, $canHistorial) {
+                    $persona = $pac->propietario?->persona;
+                    $url = $canClientes
+                        ? route('mascotas.show', $pac->id_paciente)
+                        : route('historial.show', $pac->id_paciente);
+
+                    return [
+                        'id' => $pac->id_paciente,
+                        'nombre' => $pac->nombre,
+                        'especie' => $pac->raza?->especie?->nombre ?? 'S/D',
+                        'raza' => $pac->raza?->nombre ?? 'Mestizo',
+                        'propietario' => $persona ? trim("{$persona->nombre} {$persona->apellido1}") : 'Sin propietario',
+                        'estado' => $pac->estado,
+                        'foto' => $pac->foto ? asset('storage/'.$pac->foto) : null,
+                        'url' => $url,
+                        'historial_url' => $canHistorial ? route('historial.show', $pac->id_paciente) : null,
+                        'vacunas_url' => $canClientes ? route('mascotas.carnet.pdf', $pac->id_paciente) : null,
+                    ];
+                });
+        } else {
+            $mascotas = collect();
+        }
         $resultados['mascotas'] = $mascotas;
 
         // Buscar Citas (por fecha o nombre de paciente)
@@ -87,11 +101,11 @@ class BuscadorWebController extends Controller
             $citas = Cita::with(['paciente.propietario.persona', 'profesional.persona'])
                 ->where(function ($q) use ($termino) {
                     $q->whereHas('paciente', function ($qp) use ($termino) {
-                        $qp->where('nombre', 'ilike', "%{$termino}%");
+                        $qp->whereLike('nombre', "%{$termino}%");
                     })
                         ->orWhereHas('paciente.propietario.persona', function ($qpr) use ($termino) {
-                            $qpr->where('nombre', 'ilike', "%{$termino}%")
-                                ->orWhere('apellido1', 'ilike', "%{$termino}%");
+                            $qpr->whereLike('nombre', "%{$termino}%")
+                                ->orWhereLike('apellido1', "%{$termino}%");
                         });
                 })
                 ->orderBy('fecha_hora_inicio', 'desc')
@@ -114,12 +128,31 @@ class BuscadorWebController extends Controller
             $resultados['citas'] = [];
         }
 
+        $extra = [];
+        if ($request->boolean('ampliado')) {
+            $extra['profesionales'] = $currentUser->canAccessModule('profesionales')
+                ? Profesional::with('persona')->whereHas('persona', fn ($q) => $q->whereLike('nombre', "%{$termino}%")->orWhereLike('apellido1', "%{$termino}%"))
+                    ->limit(5)->get()->map(fn ($profesional) => [
+                        'nombre' => trim($profesional->persona->nombre.' '.$profesional->persona->apellido1),
+                        'url' => route('profesionales.show', $profesional->getKey()),
+                    ])->all() : [];
+            $puedeInventario = $currentUser->canAccessModule('inventario');
+            $puedePetshop = $currentUser->canAccessModule('petshop');
+            $catalogos = array_merge($puedeInventario ? ['MEDICO', 'AMBOS'] : [], $puedePetshop ? ['PETSHOP', 'AMBOS'] : []);
+            $extra['productos'] = $catalogos
+                ? Producto::whereIn('uso_catalogo', $catalogos)->whereLike('nombre', "%{$termino}%")->limit(5)->get()
+                    ->map(fn ($producto) => [
+                        'nombre' => $producto->nombre,
+                        'url' => route($puedeInventario && $producto->uso_catalogo !== 'PETSHOP' ? 'inventario.productos.show' : 'petshop.productos.show', $producto->getKey()),
+                    ])->all() : [];
+        }
+
         return response()->json([
             'query' => $termino,
             'total' => count($clientes) + count($mascotas) + count($citas),
             'clientes' => $clientes,
             'mascotas' => $mascotas,
             'citas' => $citas,
-        ]);
+        ] + $extra);
     }
 }

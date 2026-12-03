@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Compra;
-use App\Models\Proveedor;
+use App\Modulos\ComprasProveedores\Models\Compra;
+use App\Modulos\ComprasProveedores\Models\Proveedor;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

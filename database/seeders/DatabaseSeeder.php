@@ -11,9 +11,10 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $this->call([
-            VeterinariaSeeder::class,
-            VehiculoSeeder::class,
-        ]);
+        if (app()->environment('production')) {
+            throw new \RuntimeException('Los datos de demostración no se pueden cargar en producción.');
+        }
+
+        $this->call(VeterinariaSeeder::class);
     }
 }

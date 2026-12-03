@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Models\DetalleCompra;
-use App\Models\Lote;
-use App\Models\MovimientoInventario;
-use App\Models\Producto;
-use App\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\ComprasProveedores\Models\DetalleCompra;
+use App\Modulos\InventarioProductos\Models\Lote;
+use App\Modulos\InventarioProductos\Models\MovimientoInventario;
+use App\Modulos\InventarioProductos\Models\Producto;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

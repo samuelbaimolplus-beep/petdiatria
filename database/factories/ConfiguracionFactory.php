@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Configuracion;
+use App\Modulos\AdministracionSeguridad\Models\Configuracion;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

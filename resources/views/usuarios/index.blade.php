@@ -1,10 +1,15 @@
-<x-layout title="Gestión de Usuarios y Roles — La Petdiatría">
+@php
+    $showRoles = ($activeTab ?? 'usuarios') === 'roles';
+    $pageTitle = $showRoles ? 'Roles y permisos' : 'Usuarios';
+@endphp
+<x-layout :title="$pageTitle . ' — La Petdiatría'">
+    @if($errors->any())<div role="alert" class="rounded-lg bg-rose-50 p-4 text-rose-800">{{ $errors->first() }}</div>@endif
     @php
-        /** @var \App\Models\Usuario $currentUser */
+        /** @var \App\Modulos\AdministracionSeguridad\Models\Usuario $currentUser */
         $currentUser = Auth::user();
-        $totalUsuarios = \App\Models\Usuario::count();
-        $activosCount = \App\Models\Usuario::where('estado', 'ACTIVO')->count();
-        $inactivosCount = \App\Models\Usuario::where('estado', 'INACTIVO')->count();
+        $totalUsuarios = \App\Modulos\AdministracionSeguridad\Models\Usuario::count();
+        $activosCount = \App\Modulos\AdministracionSeguridad\Models\Usuario::where('estado', 'ACTIVO')->count();
+        $inactivosCount = \App\Modulos\AdministracionSeguridad\Models\Usuario::where('estado', 'INACTIVO')->count();
         $rolesCount = $roles->count();
     @endphp
 
@@ -74,6 +79,11 @@
             roleModalOpen: false,
             isEditingRole: false,
             roleModalTitle: 'Nuevo Rol Institucional',
+            toggleRole(id) {
+                const form = document.getElementById('toggleRoleForm');
+                form.action = @js(url('/roles')) + '/' + id + '/toggle-estado';
+                form.submit();
+            },
             roleFormAction: '{{ route('roles.store') }}',
             roleFormData: {
                 id_rol: '',
@@ -115,19 +125,24 @@
                     <span>Administración · Seguridad del Sistema</span>
                 </div>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                    Usuarios, Roles y Permisos
+                    {{ $pageTitle }}
                 </h1>
                 <p class="mt-1 text-sm text-slate-500 max-w-2xl">
-                    Gestiona los accesos del personal de la clínica veterinaria, asignación de roles y la matriz de privilegios RBAC.
+                    {{ $showRoles ? 'Configura qué módulos puede usar cada rol.' : 'Administra las cuentas del personal y los roles que tienen asignados.' }}
                 </p>
             </div>
 
-            <div class="flex items-center gap-3">
-                <x-button variant="primary" @click="openCreate()">
-                    <i data-lucide="user-plus" class="size-4 mr-2"></i>
-                    <span>Nuevo Usuario</span>
+            @if ($showRoles)
+                <x-button variant="primary" type="button" @click="openCreateRole()">
+                    <i data-lucide="shield-plus" class="size-4 mr-2"></i>
+                    <span>Crear rol <x-cu-marker code="CU04" /></span>
                 </x-button>
-            </div>
+            @else
+                <x-button variant="primary" type="button" @click="openCreate()">
+                    <i data-lucide="user-plus" class="size-4 mr-2"></i>
+                    <span>Crear usuario <x-cu-marker code="CU03" /></span>
+                </x-button>
+            @endif
         </div>
 
         <!-- Fila de métricas rápidas del módulo -->
@@ -177,44 +192,9 @@
             </div>
         </div>
 
-        <!-- Contenedor con Tabs: Usuarios vs Roles y Matriz -->
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card" x-data="{ currentTab: @js($activeTab ?? 'usuarios') }">
-            <div class="border-b border-slate-200 pb-3">
-                <nav class="flex space-x-4 sm:space-x-8" aria-label="Pestañas de usuarios y roles">
-                    <button
-                        type="button"
-                        @click="currentTab = 'usuarios'"
-                        class="inline-flex items-center gap-2 border-b-2 py-2 px-1 text-sm font-semibold transition-colors whitespace-nowrap"
-                        :class="currentTab === 'usuarios'
-                            ? 'border-primary-600 text-primary-600'
-                            : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'"
-                    >
-                        <i data-lucide="users" class="size-4"></i>
-                        <span>Listado de Usuarios</span>
-                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                            {{ $usuarios->total() }}
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        @click="currentTab = 'roles'"
-                        class="inline-flex items-center gap-2 border-b-2 py-2 px-1 text-sm font-semibold transition-colors whitespace-nowrap"
-                        :class="currentTab === 'roles'
-                            ? 'border-primary-600 text-primary-600'
-                            : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'"
-                    >
-                        <i data-lucide="shield-check" class="size-4"></i>
-                        <span>Roles y Matriz de Permisos</span>
-                        <span class="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-700">
-                            {{ $rolesConPermisos->count() }} roles
-                        </span>
-                    </button>
-                </nav>
-            </div>
-
-            <!-- PESTAÑA 1: LISTADO DE USUARIOS -->
-            <div x-show="currentTab === 'usuarios'" class="mt-6 space-y-5">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-6">
+            @unless ($showRoles)
+            <div class="space-y-5">
                 <!-- Barra de Búsqueda y Filtros reactivos -->
                 <form action="{{ route('usuarios.index') }}" method="GET" class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <input type="hidden" name="tab" value="usuarios">
@@ -403,16 +383,16 @@
                                                     @if ($usuario->estado === 'ACTIVO')
                                                         <button
                                                             type="button"
-                                                            @click="$dispatch('open-confirm-modal', {
-                                                                url: '{{ route('usuarios.toggle-estado', $usuario->id_usuario) }}',
-                                                                name: '{{ $usuario->nombre_usuario }} ({{ $usuario->persona?->nombre }})',
-                                                                details: 'Baja lógica: El usuario no podrá iniciar sesión pero todos sus datos e historiales clínicos se preservarán intactos.',
-                                                                title: '¿Desactivar usuario del sistema?',
-                                                                description: 'Esta acción aplica una baja lógica para deshabilitar el acceso.',
-                                                                confirmText: 'Desactivar Usuario',
-                                                                variant: 'danger',
-                                                                method: 'POST'
-                                                            })"
+                                                            @click="$dispatch('open-confirm-modal', {{ Js::from([
+                                                                'url' => route('usuarios.toggle-estado', $usuario->id_usuario),
+                                                                'name' => $usuario->nombre_usuario . ' (' . ($usuario->persona?->nombre ?? '') . ')',
+                                                                'details' => 'Baja lógica: El usuario no podrá iniciar sesión pero todos sus datos e historiales clínicos se preservarán intactos.',
+                                                                'title' => '¿Desactivar usuario del sistema?',
+                                                                'description' => 'Esta acción aplica una baja lógica para deshabilitar el acceso.',
+                                                                'confirmText' => 'Desactivar Usuario',
+                                                                'variant' => 'danger',
+                                                                'method' => 'POST'
+                                                            ]) }})"
                                                             class="inline-flex size-8 items-center justify-center rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors"
                                                             title="Dar de baja lógica"
                                                         >
@@ -421,24 +401,45 @@
                                                     @else
                                                         <button
                                                             type="button"
-                                                            @click="$dispatch('open-confirm-modal', {
-                                                                url: '{{ route('usuarios.toggle-estado', $usuario->id_usuario) }}',
-                                                                name: '{{ $usuario->nombre_usuario }} ({{ $usuario->persona?->nombre }})',
-                                                                details: 'Reactivación: El usuario recuperará de inmediato el acceso con su contraseña y rol vigentes.',
-                                                                title: '¿Reactivar usuario en el sistema?',
-                                                                description: 'Se restablecerán las credenciales de acceso para esta cuenta.',
-                                                                confirmText: 'Reactivar Usuario',
-                                                                variant: 'primary',
-                                                                method: 'POST'
-                                                            })"
+                                                            @click="$dispatch('open-confirm-modal', {{ Js::from([
+                                                                'url' => route('usuarios.toggle-estado', $usuario->id_usuario),
+                                                                'name' => $usuario->nombre_usuario . ' (' . ($usuario->persona?->nombre ?? '') . ')',
+                                                                'details' => 'Reactivación: El usuario recuperará de inmediato el acceso con su contraseña y rol vigentes.',
+                                                                'title' => '¿Reactivar usuario en el sistema?',
+                                                                'description' => 'Se restablecerán las credenciales de acceso para esta cuenta.',
+                                                                'confirmText' => 'Reactivar Usuario',
+                                                                'variant' => 'primary',
+                                                                'method' => 'POST'
+                                                            ]) }})"
                                                             class="inline-flex size-8 items-center justify-center rounded-lg border border-emerald-200 text-emerald-600 hover:bg-emerald-50 transition-colors"
                                                             title="Reactivar usuario"
                                                         >
                                                             <i data-lucide="user-check" class="size-4"></i>
                                                         </button>
                                                     @endif
+
+                                                    <!-- Botón Eliminar Permanente (Exclusivo Super-Admin) -->
+                                                    @if ($currentUser->hasRole('SUPER_ADMIN'))
+                                                        <button
+                                                            type="button"
+                                                            @click="$dispatch('open-confirm-modal', {{ Js::from([
+                                                                'url' => route('usuarios.destroy', $usuario->id_usuario),
+                                                                'name' => $usuario->nombre_usuario . ' (' . ($usuario->persona?->nombre ?? '') . ')',
+                                                                'details' => 'Eliminación permanente: Se borrarán definitivamente las credenciales y la cuenta de usuario del sistema. Esta acción no se puede deshacer.',
+                                                                'title' => '¿Eliminar usuario permanentemente?',
+                                                                'description' => 'Esta acción removerá la cuenta por completo del sistema.',
+                                                                'confirmText' => 'Eliminar Usuario',
+                                                                'variant' => 'danger',
+                                                                'method' => 'DELETE'
+                                                            ]) }})"
+                                                            class="inline-flex size-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/50 text-red-600 hover:bg-red-100 hover:text-red-700 transition-colors"
+                                                            title="Eliminar usuario permanentemente"
+                                                        >
+                                                            <i data-lucide="trash-2" class="size-4"></i>
+                                                        </button>
+                                                    @endif
                                                 @else
-                                                    <span class="inline-block size-8 text-center text-xs text-slate-300 py-1.5" title="No puedes desactivar tu propia cuenta">
+                                                    <span class="inline-block size-8 text-center text-xs text-slate-300 py-1.5" title="No puedes desactivar o eliminar tu propia cuenta">
                                                         —
                                                     </span>
                                                 @endif
@@ -468,32 +469,16 @@
                 </div>
             </div>
 
-            <!-- PESTAÑA 2: GESTIÓN DE ROLES Y MATRIZ DE PERMISOS -->
-            <div x-show="currentTab === 'roles'" class="mt-6 space-y-6">
-                <!-- Tarjeta de Información y Explicación de Seguridad con botón Nuevo Rol -->
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
-                    <div class="flex items-start gap-4">
-                        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-700">
-                            <i data-lucide="shield-alert" class="size-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-slate-900">Matriz de Control de Acceso (RBAC)</h3>
-                            <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">
-                                Administra los roles institucionales y sus privilegios operativos. Marca o desmarca permisos y presiona <strong>"Guardar Matriz de Permisos"</strong>.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="shrink-0">
-                        <x-button variant="primary" type="button" @click="openCreateRole()">
-                            <i data-lucide="shield-plus" class="size-4 mr-1.5"></i>
-                            <span>Nuevo Rol</span>
-                        </x-button>
-                    </div>
-                </div>
-
+            @else
+            <div class="space-y-6">
+                <h2 class="text-base font-semibold text-slate-900">Matriz de permisos <x-cu-marker code="CU04" /></h2>
+                <form id="toggleRoleForm" method="POST">@csrf</form>
                 <!-- Formulario de la Matriz de Permisos -->
                 <form action="{{ route('roles.update-permisos') }}" method="POST" class="space-y-6">
                     @csrf
+                    @foreach ($rolesConPermisos as $rolIncluido)
+                        <input type="hidden" name="roles_incluidos[]" value="{{ $rolIncluido->id_rol }}">
+                    @endforeach
 
                     <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-card">
                         <div class="overflow-x-auto">
@@ -531,16 +516,16 @@
                                                         {{ $rol->nombre }}
                                                     </x-badge>
                                                     @if (!$isSuperAdminRole)
-                                                        <form action="{{ route('roles.toggle-estado', $rol->id_rol) }}" method="POST" class="inline">
-                                                            @csrf
+                                                        <div action="{{ route('roles.toggle-estado', $rol->id_rol) }}" method="POST" class="inline">
+                                                            
                                                             <button
-                                                                type="submit"
+                                                                type="button" @click="toggleRole({{ $rol->id_rol }})"
                                                                 class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors {{ ($rol->estado ?? 'ACTIVO') === 'ACTIVO' ? 'border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100' : 'border-slate-300 text-slate-500 bg-slate-100 hover:bg-slate-200' }}"
                                                                 title="Clic para cambiar estado activo/inactivo del grupo"
                                                             >
                                                                 {{ $rol->estado ?? 'ACTIVO' }}
                                                             </button>
-                                                        </form>
+                                                        </div>
                                                     @else
                                                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-indigo-200 text-indigo-700 bg-indigo-50">
                                                             ACTIVO (Protegido)
@@ -570,6 +555,7 @@
                                                         <input
                                                             type="checkbox"
                                                             name="permisos[{{ $rol->id_rol }}][]"
+                                                            @disabled($isSuperAdminRole)
                                                             value="{{ $permiso->id_permiso }}"
                                                             {{ $tienePermiso ? 'checked' : '' }}
                                                             class="size-4.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
@@ -586,17 +572,18 @@
                         <div class="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/50 px-6 py-4">
                             <span class="text-xs text-slate-500">
                                 <i data-lucide="info" class="inline size-3.5 mr-1 text-slate-400"></i>
-                                Los cambios en los permisos se registran en la tabla pivote de seguridad inmediatamente.
+                                Los permisos se aplican al guardar. Desmarcar todas las casillas retira los accesos configurables. SUPER_ADMIN está protegido; la escritura clínica sigue reservada al personal veterinario autorizado.
                             </span>
 
                             <x-button variant="primary" type="submit">
                                 <i data-lucide="save" class="size-4 mr-2"></i>
-                                <span>Guardar Matriz de Permisos</span>
+                                <span>Guardar permisos</span>
                             </x-button>
                         </div>
                     </div>
                 </form>
             </div>
+            @endunless
         </div>
 
         <!-- MODAL DE ALTA / EDICIÓN DE USUARIO -->
@@ -775,60 +762,84 @@
                                             Deja los campos de contraseña vacíos si deseas mantener la contraseña actual del usuario.
                                         </div>
 
-                                        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 mb-3 text-xs text-amber-800" x-show="!isEditing">
+                                        <div class="rounded-xl border border-sky-200 bg-sky-50/80 p-3.5 mb-2 text-xs text-sky-900" x-show="!isEditing">
                                             <div class="flex items-start gap-2.5">
-                                                <i data-lucide="shield-alert" class="size-4 shrink-0 text-amber-600 mt-0.5"></i>
+                                                <i data-lucide="mail-check" class="size-4 shrink-0 text-sky-600 mt-0.5"></i>
                                                 <div>
-                                                    <p class="font-bold text-amber-900">Seguridad: Verificación Obligatoria de Correo (24h)</p>
-                                                    <p class="mt-0.5 leading-relaxed text-amber-800">
-                                                        Al registrar al usuario, su cuenta quedará <strong>Pendiente de Activación</strong>. Se generará un enlace expirable de 24 horas y <strong>el usuario NO podrá ingresar en /login</strong> hasta abrir dicho enlace para verificar su cuenta.
+                                                    <p class="font-bold text-sky-950">Activación Segura por Correo (Código OTP)</p>
+                                                    <p class="mt-0.5 leading-relaxed text-sky-800">
+                                                        No necesitas definir una contraseña. Al registrar al usuario, se enviará automáticamente un código OTP de activación de 6 dígitos a su correo. <strong>El propio usuario definirá su contraseña personal</strong> al activar su cuenta con dicho código.
                                                     </p>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <x-field
-                                        label="Contraseña"
-                                        :error="$errors->first('password')"
-                                        ::required="!isEditing"
-                                        hint="Mínimo 6 caracteres"
-                                    >
-                                        <x-input
-                                            type="password"
-                                            name="password"
-                                            placeholder="••••••••"
-                                            ::required="!isEditing"
-                                            :invalid="$errors->has('password')"
-                                        />
-                                    </x-field>
+                                    <template x-if="isEditing">
+                                        <div class="contents">
+                                            <x-field
+                                                label="Nueva Contraseña"
+                                                :error="$errors->first('password')"
+                                                hint="Dejar vacío para no cambiarla"
+                                            >
+                                                <x-input
+                                                    type="password"
+                                                    name="password"
+                                                    placeholder="••••••••"
+                                                    :invalid="$errors->has('password')"
+                                                />
+                                            </x-field>
 
-                                    <x-field
-                                        label="Confirmar Contraseña"
-                                        :error="$errors->first('password_confirmation')"
-                                        ::required="!isEditing"
-                                    >
-                                        <x-input
-                                            type="password"
-                                            name="password_confirmation"
-                                            placeholder="••••••••"
-                                            ::required="!isEditing"
-                                            :invalid="$errors->has('password_confirmation')"
-                                        />
-                                    </x-field>
+                                            <x-field
+                                                label="Confirmar Nueva Contraseña"
+                                                :error="$errors->first('password_confirmation')"
+                                            >
+                                                <x-input
+                                                    type="password"
+                                                    name="password_confirmation"
+                                                    placeholder="••••••••"
+                                                    :invalid="$errors->has('password_confirmation')"
+                                                />
+                                            </x-field>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Pie del Modal con Botones -->
-                        <div class="flex items-center justify-end gap-3 border-t border-slate-100 px-6 py-4 bg-slate-50/50">
-                            <x-button variant="secondary" type="button" @click="closeModal()">
-                                Cancelar
-                            </x-button>
+                        <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4 bg-slate-50/50">
+                            <div>
+                                <template x-if="isEditing && {{ $currentUser->hasRole('SUPER_ADMIN') ? 'true' : 'false' }} && formData.id_usuario != {{ $currentUser->id_usuario }}">
+                                    <button
+                                        type="button"
+                                        @click="const uid = formData.id_usuario; const uname = formData.nombre_usuario; closeModal(); $dispatch('open-confirm-modal', {
+                                            url: '/usuarios/' + uid,
+                                            name: '@' + uname,
+                                            details: 'Eliminación permanente: Se borrarán de forma definitiva la cuenta y credenciales de este usuario. Esta acción es irreversible.',
+                                            title: '¿Eliminar usuario permanentemente?',
+                                            description: 'Esta acción removerá la cuenta por completo del sistema.',
+                                            confirmText: 'Eliminar Usuario',
+                                            variant: 'danger',
+                                            method: 'DELETE'
+                                        })"
+                                        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+                                    >
+                                        <i data-lucide="trash-2" class="size-4"></i>
+                                        <span>Eliminar Usuario</span>
+                                    </button>
+                                </template>
+                            </div>
 
-                            <x-button variant="primary" type="submit">
-                                <span x-text="isEditing ? 'Guardar Cambios' : 'Crear Usuario'"></span>
-                            </x-button>
+                            <div class="flex items-center gap-3">
+                                <x-button variant="secondary" type="button" @click="closeModal()">
+                                    Cancelar
+                                </x-button>
+
+                                <x-button variant="primary" type="submit">
+                                    <span x-text="isEditing ? 'Guardar Cambios' : 'Crear Usuario'"></span>
+                                </x-button>
+                            </div>
                         </div>
                     </form>
                 </div>

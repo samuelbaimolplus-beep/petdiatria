@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Atencion;
-use App\Models\Pago;
-use App\Models\PagoAtencion;
+use App\Modulos\AgendaAtencion\Models\Atencion;
+use App\Modulos\CajaPagos\Models\Pago;
+use App\Modulos\CajaPagos\Models\PagoAtencion;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

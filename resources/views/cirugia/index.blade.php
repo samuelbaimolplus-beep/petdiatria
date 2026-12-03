@@ -30,7 +30,7 @@
                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold shadow-xs transition-all hover:scale-[1.01] active:scale-[0.99]"
             >
                 <i data-lucide="plus-circle" class="size-4"></i>
-                <span>Programar Cirugía</span>
+                <span>Programar Cirugía <x-cu-marker code="CU11" /></span>
             </button>
         </div>
 
@@ -274,13 +274,13 @@
                                     <div class="flex items-center justify-end gap-1.5">
                                         <a
                                             href="{{ route('cirugias.consentimiento.pdf', $cir->id_procedimiento) }}"
-                                            target="_blank"
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:text-rose-700 hover:border-rose-200 text-xs font-medium shadow-2xs transition-colors"
                                             title="Descargar Consentimiento Informado en PDF"
                                         >
                                             <i data-lucide="file-text" class="size-3.5 text-rose-500"></i>
                                             <span class="hidden sm:inline">PDF</span>
                                         </a>
+<x-formatos-descarga ruta="cirugias.consentimiento.pdf" :parametros="$cir->id_procedimiento" />
 
                                         <a
                                             href="{{ route('cirugias.show', $cir->id_procedimiento) }}"
@@ -346,6 +346,10 @@
 
                     <form action="{{ route('cirugias.store') }}" method="POST" class="space-y-4 mt-5">
                         @csrf
+                    <label class="block text-sm">Medicamentos administrados<textarea name="medicamentos_administrados" maxlength="5000" class="block w-full rounded border p-2"></textarea></label>
+                    <details class="rounded border p-3"><summary>Consultar antecedentes del paciente antes de programar</summary>
+                    @foreach($pacientes as $pac)<div class="mt-3 border-t p-2"><strong>{{ $pac->nombre }}</strong><p>{{ $pac->fichaMedica?->antecedentes ?: 'Sin antecedentes registrados.' }}</p><p>Alergias: {{ $pac->fichaMedica?->alergias ?: 'No registradas' }}</p><a class="text-indigo-700" href="{{ route('historial.show',$pac->id_paciente) }}" rel="noopener">Abrir expediente</a></div>@endforeach
+                    </details>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <!-- Paciente -->
@@ -432,7 +436,7 @@
                                     Cirujano Principal
                                 </label>
                                 <select
-                                    name="id_cirujano"
+                                    name="id_cirujano" required
                                     class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/20"
                                 >
                                     <option value="">Selecciona cirujano...</option>

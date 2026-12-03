@@ -3,23 +3,16 @@
 @section('title', 'Registrar Compra — La Petdiatría')
 
 @section('content')
+@include('catalogos.mensajes')
 <div class="max-w-4xl mx-auto space-y-6" x-data="{
     productosDisponibles: {{ Js::from($productos->map(fn($p) => [
         'id_producto' => $p->id_producto,
         'nombre' => $p->nombre,
-        'precio_referencial' => (float) $p->precio_venta,
+        'precio_referencial' => (float) ($p->precio_compra ?? 0),
         'stock_actual' => (float) ($p->stock_actual ?? 0),
-        'control_lotes' => (bool) $p->control_lotes
+        'control_lotes' => \App\Modulos\InventarioProductos\Services\Existencias::requiereLote($p)
     ])) }},
-    items: [
-        {
-            id_producto: '{{ $productos->first()?->id_producto ?? "" }}',
-            cantidad: 1,
-            precio_unitario: 0,
-            lote: '',
-            fecha_vencimiento: ''
-        }
-    ],
+    items: {{ Js::from(old('items', [['id_producto'=>(string)($productos->first()?->id_producto ?? ''),'cantidad'=>1,'precio_unitario'=>0,'lote'=>'','fecha_vencimiento'=>'']])) }},
 
     agregarItem() {
         this.items.push({
@@ -43,7 +36,7 @@
     },
 
     get totalCompra() {
-        return this.items.reduce((sum, i) => sum + ((parseFloat(i.cantidad) || 0) * (parseFloat(i.precio_unitario) || 0)), 0);
+        return this.items.reduce((sum, i) => sum + Math.round(((parseFloat(i.cantidad) || 0) * (parseFloat(i.precio_unitario) || 0) + Number.EPSILON)*100)/100, 0);
     }
 }">
 
@@ -55,7 +48,7 @@
                 <span>/</span>
                 <span class="text-slate-600 font-medium">Registrar Compra</span>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">Registrar Compra a Proveedor</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">Registrar Compra a Proveedor <x-cu-marker code="CU24" /></h1>
             <p class="text-sm text-slate-500">Ingreso de mercadería, insumos o medicamentos con actualización directa de stock.</p>
         </div>
         <a
@@ -70,6 +63,7 @@
     <!-- Formulario de Compra -->
     <form action="{{ route('compras.store') }}" method="POST" class="space-y-6">
         @csrf
+                    <input type="hidden" name="clave_operacion" value="{{ old('clave_operacion',(string)\Illuminate\Support\Str::uuid()) }}">
 
         <!-- Datos Principales de la Orden -->
         <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">
@@ -86,7 +80,7 @@
                     >
                         <option value="">-- Selecciona el proveedor --</option>
                         @foreach ($proveedores as $prov)
-                            <option value="{{ $prov->id_proveedor }}" {{ old('id_proveedor') == $prov->id_proveedor ? 'selected' : '' }}>
+                            <option value="{{ $prov->id_proveedor }}" {{ old('id_proveedor', request()->integer('id_proveedor')) == $prov->id_proveedor ? 'selected' : '' }}>
                                 {{ $prov->nombre }} (NIT: {{ $prov->nit ?? 'S/N' }})
                             </option>
                         @endforeach
@@ -173,8 +167,8 @@
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Cantidad <span class="text-rose-500">*</span></label>
                                 <input
                                     type="number"
-                                    step="1"
-                                    min="1"
+                                    step="0.01"
+                                    min="0.01"
                                     :name="'items[' + index + '][cantidad]'"
                                     x-model="item.cantidad"
                                     required
@@ -184,7 +178,7 @@
 
                             <!-- Precio Costo Unitario -->
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Precio Unitario ($) <span class="text-rose-500">*</span></label>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Precio Unitario (Bs) <span class="text-rose-500">*</span></label>
                                 <input
                                     type="number"
                                     step="0.01"
@@ -212,7 +206,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Fecha de Vencimiento (opcional)</label>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Fecha de vencimiento (si corresponde)</label>
                                 <input
                                     type="date"
                                     :name="'items[' + index + '][fecha_vencimiento]'"
@@ -230,7 +224,7 @@
                                 <span class="text-emerald-700 font-bold">Nuevo stock: <span class="font-mono" x-text="getStockPrevio(item.id_producto) + (parseFloat(item.cantidad) || 0)"></span></span>
                             </div>
                             <div class="font-mono text-xs font-bold text-slate-900">
-                                Subtotal: $<span x-text="((parseFloat(item.cantidad) || 0) * (parseFloat(item.precio_unitario) || 0)).toFixed(2)"></span>
+                                Subtotal: Bs <span x-text="((parseFloat(item.cantidad) || 0) * (parseFloat(item.precio_unitario) || 0)).toFixed(2)"></span>
                             </div>
                         </div>
                     </div>
@@ -240,12 +234,12 @@
             <!-- Total de la Orden -->
             <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
                 <div>
-                    <span class="text-xs text-slate-500 font-medium">Condición de Pago:</span>
-                    <span class="ml-1 text-xs font-bold text-slate-800">Contado / Ingreso Directo</span>
+                    <span class="text-xs text-slate-500 font-medium">Confirmación:</span>
+                    <span class="ml-1 text-xs font-bold text-slate-800">Recepción de inventario</span>
                 </div>
                 <div class="text-right">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Orden de Compra:</span>
-                    <p class="font-mono text-2xl font-bold text-primary-600" x-text="'$' + totalCompra.toFixed(2)"></p>
+                    <p class="font-mono text-2xl font-bold text-primary-600" x-text="'Bs ' + totalCompra.toFixed(2)"></p>
                 </div>
             </div>
         </div>
@@ -260,7 +254,7 @@
             </a>
             <button
                 type="submit"
-                :disabled="totalCompra <= 0"
+                :disabled="items.length === 0"
                 class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors shadow-xs"
             >
                 <i data-lucide="check-circle" class="size-4"></i>

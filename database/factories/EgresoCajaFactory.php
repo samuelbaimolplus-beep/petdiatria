@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\EgresoCaja;
-use App\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\CajaPagos\Models\EgresoCaja;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class EgresoCajaFactory extends Factory
 {
+    protected $model = \App\Modulos\CajaPagos\Models\EgresoCaja::class;
+
     /**
      * Define the model's default state.
      *

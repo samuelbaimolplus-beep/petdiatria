@@ -47,7 +47,7 @@
                 class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
             >
                 <i data-lucide="arrow-left" class="size-4 text-slate-400"></i>
-                <span>Volver a Caniles</span>
+                <span>Volver a Internación</span>
             </a>
 
             @if ($paciente)
@@ -242,8 +242,9 @@
         </div>
     </div>
 
+    <x-section-links label="Seguimiento de internación" :links="['Evolución clínica por turnos' => '#evolucion']" />
     <!-- LÍNEA DE TIEMPO DE EVOLUCIÓN CLÍNICA Y TURNOS MÉDICOS -->
-    <div class="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+    <div id="evolucion" class="scroll-mt-24 rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
         <div class="flex items-center justify-between border-b border-slate-100 p-5">
             <div>
                 <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">

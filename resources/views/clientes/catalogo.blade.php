@@ -63,7 +63,7 @@
                         <span>Taxonomía Veterinaria</span>
                     </div>
                     <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                        Especies y Razas
+                        Especies y Razas <x-cu-marker code="CU06" />
                     </h1>
                 </div>
             </div>

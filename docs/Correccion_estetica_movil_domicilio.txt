@@ -1,0 +1,145 @@
+CORRECCIÓN DE ESTÉTICA MÓVIL A DOMICILIO — PETDIATRÍA
+Fecha: 23/11/2026
+
+1. Resultado y flujo implementado
+
+PENDIENTE -> EN_RUTA -> EN_DOMICILIO -> EN_ATENCION -> COMPLETADO
+Desde cualquiera de los cuatro estados activos se permite CANCELADO.
+No se admiten saltos, retrocesos, repeticiones ni reapertura de solicitudes cerradas.
+La llegada conserva la cita abierta. Iniciar el servicio coloca la cita en EN_ATENCION.
+Solo finalizar el servicio coloca la cita en COMPLETADA. Cancelar coloca la cita en
+CANCELADA. Estas operaciones usan una transacción y bloquean la cita y la solicitud.
+La finalización no consulta ni modifica pagos.
+
+2. Archivos de aplicación modificados
+
+app/Modulos/ServiciosEspeciales/Models/ServicioDomicilio.php
+  Centraliza estados activos, transiciones, acciones y visibilidad por asignación.
+  Conserva el rol TRANSPORTE y limita al personal operativo a las citas cuyo
+  id_profesional coincide con el id_persona de su usuario. No crea roles ni permisos.
+  Los estados nulos históricos se interpretan como pendientes sin actualización masiva.
+  Las citas cerradas, incluido el estado histórico ATENDIDA, bloquean nuevas acciones.
+
+app/Modulos/ServiciosEspeciales/Http/Controllers/Web/ServicioDomicilioWebController.php
+  Corrige el cambio de estado, filtra listado e indicadores por asignación y comparte
+  el registro completo con la API. Valida paciente y profesional activos y servicios
+  estéticos activos habilitados a domicilio; reutiliza AgendaCitas y DuracionCita.
+
+app/Modulos/ServiciosEspeciales/Http/Controllers/Api/ServicioDomicilioController.php
+  Aplica el mismo registro y las mismas transiciones. Restringe consulta y escritura
+  a asignaciones autorizadas. DELETE cancela y conserva el registro histórico.
+
+app/Modulos/ServiciosEspeciales/Http/Controllers/Web/VehiculoWebController.php
+  Incluye llegada, atención y estados nulos entre las reservas activas al validar
+  cambios de disponibilidad de las unidades.
+
+app/Modulos/ServiciosProfesionales/Models/Servicio.php
+  Añade el filtro reutilizable de categoría ESTETICA, estado ACTIVO y modalidad
+  disponible_domicilio; no altera el catálogo ni los servicios presenciales.
+
+app/Modulos/AgendaAtencion/Services/AgendaCitas.php
+  Mantiene ocupado el vehículo durante llegada y atención, además de pendiente
+  y desplazamiento, al comprobar superposiciones en el intervalo reservado.
+
+app/Modulos/AgendaAtencion/Services/CancelarCita.php
+  Sincroniza la cancelación desde la agenda con los nuevos estados operativos,
+  usa bloqueo transaccional y protege los domicilios finalizados o cancelados.
+
+app/Modulos/AgendaAtencion/Http/Controllers/Web/CitaWebController.php
+  Exige estética habilitada también al registrar domicilios desde la agenda.
+  Conserva su origen DOMICILIO. Impide cambiar directamente su estado desde citas.
+  Permite reprogramar solo domicilios pendientes con autorización y profesional
+  habilitado, conservando duración y comprobaciones de disponibilidad.
+
+app/Modulos/AgendaAtencion/Http/Controllers/Api/CitaController.php
+  Impide actualizar por el CRUD genérico una cita vinculada a domicilio y eludir
+  el flujo operativo. La cancelación sigue usando CancelarCita.
+
+app/Modulos/AgendaAtencion/Http/Controllers/Web/AtencionWebController.php
+  Crear una atención asociada a un domicilio ya no marca su cita como ATENDIDA.
+  El cierre queda a cargo de la finalización real del servicio a domicilio.
+
+resources/views/domicilios/index.blade.php
+  Sustituye textos de transporte por estética móvil, añade los dos estados nuevos
+  a los filtros y muestra las acciones correspondientes al estado actual.
+
+resources/views/domicilios/create.blade.php
+  Corrige horario, profesional y costo; elimina referencias a recogida y traslado.
+  Usa referencia para indicaciones de acceso y atención, con límite de 255 caracteres.
+  Elimina el campo observaciones que anteriormente se aceptaba pero no se guardaba.
+  Muestra errores y conserva la selección de servicios cuando falla la validación.
+
+resources/views/domicilios/acciones.blade.php (nuevo)
+  Formularios compartidos para desplazamiento, llegada, inicio, finalización y
+  cancelación; usan POST, CSRF y los permisos existentes de Laravel.
+
+3. Archivos de pruebas y configuración
+
+tests/Feature/EsteticaDomicilioTest.php (nuevo)
+  17 pruebas del registro, duración, disponibilidad, estados, cancelación,
+  autorización, solo lectura, históricos, API, reprogramación, citas presenciales,
+  atención asociada y reversión transaccional ante un fallo real de PostgreSQL.
+
+tests/UsesIsolatedPostgresSchema.php (nuevo)
+  Crea esquemas de prueba transaccionales para los fixtures parciales existentes,
+  incluida la tabla de auditoría; revierte su DDL y sus datos al terminar.
+
+tests/Feature/AgendaCorreccionesTest.php
+tests/Feature/AtencionCitaPacienteTest.php
+tests/Feature/ServiciosProfesionalTest.php
+tests/Feature/ServiciosActivosAtencionTest.php
+tests/Feature/HorariosProfesionalTest.php
+  Sustituyen la conexión SQLite fija por los esquemas de prueba PostgreSQL.
+  Si se ejecutan con otra conexión, se omiten expresamente; no acreditan PostgreSQL.
+
+phpunit.pgsql.xml (nuevo)
+  Configuración separada para la base de pruebas petdiatria_domicilios_test.
+  Instancia local: 127.0.0.1:5441, usuario postgres, clúster storage/pgsql-domicilios.
+
+.gitignore
+  Excluye el clúster y su log de pruebas locales.
+
+4. PostgreSQL e históricos
+
+No se añadieron ni alteraron migraciones, tablas o restricciones de aplicación.
+Se inspeccionaron las migraciones y el catálogo pg_constraint de la base de prueba
+creada con ellas. servicio_domicilios.estado es varchar(20); no tiene CHECK ni enum.
+Las restricciones existentes son la clave primaria, la unicidad de id_cita y las
+claves foráneas hacia citas y vehiculos. Admiten EN_DOMICILIO y EN_ATENCION.
+No se actualizaron registros históricos ni se eliminaron registros de aplicación.
+La validación se realizó en una instancia aislada, no contra una base desplegada.
+
+5. Pruebas ejecutadas y resultados
+
+Comando ejecutado:
+php vendor/bin/phpunit -c phpunit.pgsql.xml --filter 'EsteticaDomicilioTest|AgendaCorreccionesTest|AtencionCitaPacienteTest|ServiciosProfesionalTest|ServiciosActivosAtencionTest|HorariosProfesionalTest|CasosCicloTresTest' --log-junit storage/app/pruebas-domicilios.xml
+
+Resultado final: OK (34 tests, 299 assertions), PHP 8.4.27, PostgreSQL 17.
+Incluye 17 pruebas nuevas y 17 pruebas existentes. No se usó SQLite en estas ejecuciones.
+Evidencia: storage/app/pruebas-domicilios.xml.
+Laravel Pint: aprobado en los 17 archivos PHP modificados o nuevos.
+Las vistas create/index se renderizaron durante las pruebas HTTP de Laravel.
+No se ejecutó una prueba visual en navegador ni la suite completa de módulos ajenos.
+
+Para reiniciar la instancia aislada y repetir las pruebas desde PowerShell:
+& 'C:/Program Files/PostgreSQL/17/bin/pg_ctl.exe' -D storage/pgsql-domicilios -l storage/pgsql-domicilios.log -o '-h 127.0.0.1 -p 5441' -w start
+Después ejecutar el comando PHPUnit indicado arriba.
+Para detenerla:
+& 'C:/Program Files/PostgreSQL/17/bin/pg_ctl.exe' -D storage/pgsql-domicilios -m fast -w stop
+
+6. Compatibilidad operativa y pendientes
+
+Las rutas existentes se conservan. Los registros históricos no se convierten.
+El personal operativo necesita que el id_persona de su usuario corresponda al
+profesional asignado; no se inventó una asignación de conductor ni una entidad nueva.
+Las solicitudes antiguas sin profesional no se atribuyen a un usuario arbitrario.
+
+Cambio del contrato de escritura de la API:
+POST /api/v1/servicio_domicilios utiliza los mismos campos de programación que el
+formulario web (id_paciente, id_profesional, id_vehiculo, fecha, hora, direccion,
+servicios y los campos opcionales existentes). Un id_cita aislado ya no basta.
+PUT/PATCH admite el cambio de estado operativo; no permite reasignar la cita,
+vehículo, dirección o importes por el CRUD genérico. DELETE cancela sin borrar.
+
+Sin fallos conocidos pendientes en las comprobaciones ejecutadas. No se realizó
+despliegue. No se verificaron restricciones personalizadas de una base externa.

@@ -44,7 +44,7 @@
                 <div class="inline-flex size-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600 mb-2.5">
                     <i data-lucide="key-round" class="size-5"></i>
                 </div>
-                <h2 class="text-lg font-bold text-slate-900 tracking-tight">Configura tu Contraseña</h2>
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900">Configurar contraseña</h2>
                 <p class="mt-1 text-sm text-slate-500 leading-relaxed">
                     Elige una contraseña segura que usarás para acceder al sistema. La contraseña temporal asignada por el administrador será reemplazada.
                 </p>

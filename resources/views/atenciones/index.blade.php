@@ -11,12 +11,12 @@
             <p class="text-sm text-slate-500 mt-1">Control de pacientes en consulta médica, procedimientos y estética canina/felina.</p>
         </div>
         @if (! $isReadOnly)
-            <div class="flex items-center gap-3">
-                <a href="{{ route('atenciones.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors">
+            <div class="flex flex-wrap items-center gap-3"><a href="{{ route('atenciones.create-urgente') }}" class="rounded-lg bg-rose-600 px-4 py-2 text-white">Registrar urgencia <x-cu-marker code="CU15" /></a>
+                <a href="{{ route('atenciones.create') }}" data-modal class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
-                    <span>Iniciar Atención</span>
+                    <span>Nueva atención <x-cu-marker code="CU31, 35" /></span>
                 </a>
             </div>
         @endif
@@ -65,7 +65,7 @@
 
         <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Grooming / Spa</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Estética y baño</span>
                 <p class="text-3xl font-bold text-violet-600 mt-1">{{ $metrics['esteticas_hoy'] }}</p>
                 <p class="text-xs text-slate-500 mt-1">Servicios estéticos hoy</p>
             </div>
@@ -95,7 +95,8 @@
                 <select name="tipo" id="tipo" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                     <option value="">Todos los tipos</option>
                     <option value="VETERINARIA" @selected($filters['tipo'] === 'VETERINARIA')>Veterinaria</option>
-                    <option value="ESTETICA" @selected($filters['tipo'] === 'ESTETICA')>Estética / Spa</option>
+                    <option value="URGENCIA" @selected($filters['tipo'] === 'URGENCIA')>Urgencias</option>
+                    <option value="ESTETICA" @selected($filters['tipo'] === 'ESTETICA')>Estética y baño</option>
                 </select>
             </div>
 
@@ -103,6 +104,7 @@
                 <label for="estado" class="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
                 <select name="estado" id="estado" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                     <option value="">Todos</option>
+                    <option value="PENDIENTE" @selected($filters['estado'] === 'PENDIENTE')>En espera</option>
                     <option value="EN_CURSO" @selected($filters['estado'] === 'EN_CURSO')>En Curso</option>
                     <option value="FINALIZADA" @selected($filters['estado'] === 'FINALIZADA')>Finalizada</option>
                     <option value="CANCELADA" @selected($filters['estado'] === 'CANCELADA')>Cancelada</option>
@@ -131,6 +133,13 @@
 
     {{-- Tabla de Atenciones --}}
     <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <x-section-links label="Filtrar atenciones por estado" :links="[
+            'Todas' => route('atenciones.index', array_filter(array_merge($filters, ['estado' => null]))),
+            'En espera' => route('atenciones.index', array_filter(array_merge($filters, ['estado' => 'PENDIENTE']))),
+            'En curso' => route('atenciones.index', array_filter(array_merge($filters, ['estado' => 'EN_CURSO']))),
+            'Finalizadas' => route('atenciones.index', array_filter(array_merge($filters, ['estado' => 'FINALIZADA']))),
+        ]" :current="route('atenciones.index', array_filter($filters))" />
+
         @if ($atenciones->isEmpty())
             <div class="p-8">
                 <x-empty-state
@@ -139,8 +148,8 @@
                 >
                     @if (! $isReadOnly)
                         <x-slot:action>
-                            <a href="{{ route('atenciones.create') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors">
-                                Iniciar Nueva Atención
+                            <a href="{{ route('atenciones.create') }}" data-modal class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors">
+                                Registrar Nueva Atención
                             </a>
                         </x-slot:action>
                     @endif
@@ -183,7 +192,7 @@
                                     </p>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    @if ($isVet)
+                                    @if($atn->es_urgencia)<span class="rounded bg-rose-100 px-2 py-1 text-xs text-rose-800">Urgencia</span>@elseif ($isVet)
                                         <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
                                             <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
@@ -220,14 +229,14 @@
                                     @endif
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <x-state-badge :status="$atn->estado" />
+                                    <x-state-badge :status="$atn->estado === 'PENDIENTE' ? 'EN_ESPERA' : $atn->estado" />
                                 </td>
                                 <td class="py-3.5 px-4 font-mono font-semibold text-slate-900">
                                     Bs. {{ number_format($atn->total_final, 2) }}
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a href="{{ route('atenciones.show', $atn->id_atencion) }}" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-slate-100 transition-colors" title="Ver detalle de atención">
+                                        <a href="{{ route('atenciones.show', $atn->id_atencion) }}" data-drawer class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-slate-100 transition-colors" title="Ver detalle de atención">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />

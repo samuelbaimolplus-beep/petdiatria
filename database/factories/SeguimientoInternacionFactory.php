@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Internacion;
-use App\Models\Profesional;
-use App\Models\SeguimientoInternacion;
+use App\Modulos\ServiciosEspeciales\Models\Internacion;
+use App\Modulos\ServiciosEspeciales\Models\SeguimientoInternacion;
+use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

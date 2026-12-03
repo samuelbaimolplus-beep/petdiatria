@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Compra;
-use App\Models\DetalleCompra;
-use App\Models\Producto;
+use App\Modulos\ComprasProveedores\Models\Compra;
+use App\Modulos\ComprasProveedores\Models\DetalleCompra;
+use App\Modulos\InventarioProductos\Models\Producto;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

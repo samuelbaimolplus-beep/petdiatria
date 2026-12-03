@@ -76,12 +76,12 @@
                 <!-- Descargar Consentimiento PDF -->
                 <a
                     href="{{ route('cirugias.consentimiento.pdf', $cirugia->id_procedimiento) }}"
-                    target="_blank"
                     class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-rose-700 hover:border-rose-200 text-xs font-semibold shadow-2xs transition-colors"
                 >
                     <i data-lucide="file-text" class="size-4 text-rose-500"></i>
                     <span>Consentimiento PDF</span>
                 </a>
+<x-formatos-descarga ruta="cirugias.consentimiento.pdf" :parametros="$cirugia->id_procedimiento" />
 
                 @if ($cirugia->estado === 'PROGRAMADA')
                     <form action="{{ route('cirugias.cambiar-estado', $cirugia->id_procedimiento) }}" method="POST">
@@ -173,6 +173,8 @@
             </div>
         </div>
 
+        <x-section-links label="Secciones de la cirugía" :links="['Consentimiento informado' => '#consentimiento', 'Controles postquirúrgicos' => '#controles']" />
+
         <!-- Fila de Tarjetas: Valoración Preoperatoria & Consentimiento Informado -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- 1. VALORACIÓN PRE-QUIRÚRGICA Y ANESTÉSICA -->
@@ -233,11 +235,11 @@
             </div>
 
             <!-- 2. ESTADO DEL CONSENTIMIENTO INFORMADO -->
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
+            <div id="consentimiento" class="scroll-mt-24 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                         <i data-lucide="shield-alert" class="size-4 text-emerald-600"></i>
-                        <span>Consentimiento Informado Médico-Legal</span>
+                        <span>Consentimiento Informado Médico-Legal <x-cu-marker code="CU11" /></span>
                     </h3>
                     @if ($cirugia->autorizacion_firmada)
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20">
@@ -294,12 +296,12 @@
                         </div>
                         <a
                             href="{{ route('cirugias.consentimiento.pdf', $cirugia->id_procedimiento) }}"
-                            target="_blank"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 font-medium shadow-2xs transition-colors"
                         >
                             <i data-lucide="printer" class="size-4 text-slate-600"></i>
                             <span>Imprimir</span>
                         </a>
+<x-formatos-descarga ruta="cirugias.consentimiento.pdf" :parametros="$cirugia->id_procedimiento" />
                     </div>
                 </div>
             </div>
@@ -344,12 +346,12 @@
         </div>
 
         <!-- 4. CONTROLES POSTOPERATORIOS Y EVOLUCIÓN (CU11) -->
-        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
+        <div id="controles" class="scroll-mt-24 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                         <i data-lucide="stethoscope" class="size-4 text-primary-600"></i>
-                        <span>Controles Postoperatorios y Evolución (CU11)</span>
+                        <span>Controles postquirúrgicos <x-cu-marker code="CU11" /></span>
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Seguimiento de cicatrización, evolución clínica y retiro de puntos.</p>
                 </div>
@@ -367,6 +369,7 @@
             </div>
 
             @if ($cirugia->controles && $cirugia->controles->isNotEmpty())
+                <p class="text-xs text-slate-500 sm:hidden">Desliza la tabla para consultar responsable, evolución, observaciones y medicación.</p>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
@@ -395,9 +398,9 @@
                                         <span class="font-bold text-slate-800">
                                             {{ \Carbon\Carbon::parse($ctrl->fecha_control)->translatedFormat('d M Y, H:i') }}
                                         </span>
-                                        @if ($ctrl->dias_postoperatorio !== null)
+                                        @if ($cirugia->procedimiento?->fecha_hora !== null)
                                             <div class="text-[11px] font-semibold text-primary-600">
-                                                Día +{{ $ctrl->dias_postoperatorio }} postquirúrgico
+                                                Días desde la fecha quirúrgica registrada: {{ (int) \Carbon\Carbon::parse($cirugia->procedimiento->fecha_hora)->startOfDay()->diffInDays(\Carbon\Carbon::parse($ctrl->fecha_control)->startOfDay(), false) }} postquirúrgico
                                             </div>
                                         @endif
                                     </td>
@@ -424,9 +427,11 @@
                                         @if ($ctrl->indicaciones)
                                             <p class="text-slate-500 text-[10px] mt-0.5"><span class="font-semibold text-slate-600">Indicaciones:</span> {{ $ctrl->indicaciones }}</p>
                                         @endif
+                                        @if($ctrl->medicamentos_administrados)<p class="text-xs">Medicación: {{ $ctrl->medicamentos_administrados }}</p>@endif
+                                        @if($ctrl->proximo_control)<p class="text-xs">Próximo control: {{ $ctrl->proximo_control->format('d/m/Y') }}</p>@endif
                                     </td>
                                     <td class="py-3 px-3 text-right whitespace-nowrap">
-                                        <form action="{{ route('cirugias.controles.delete', [$cirugia->id_procedimiento, $ctrl->id_control]) }}" method="POST" onsubmit="return confirm('¿Eliminar este control postoperatorio?')">
+                                        <form action="{{ route('cirugias.controles.destroy', [$cirugia->id_procedimiento, $ctrl->id_control]) }}" method="POST" onsubmit="return confirm('¿Eliminar este control postoperatorio?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-1 text-slate-400 hover:text-rose-600 transition-colors" title="Eliminar control">
@@ -487,18 +492,7 @@
                                 />
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                                    Día Postquirúrgico
-                                </label>
-                                <input
-                                    type="number"
-                                    name="dias_postoperatorio"
-                                    placeholder="Ej. 3, 7, 10..."
-                                    min="0"
-                                    class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden"
-                                />
-                            </div>
+                            <p class="text-xs text-slate-500">El día posoperatorio se calcula con la fecha quirúrgica registrada.</p>
                         </div>
 
                         <div>
@@ -512,7 +506,7 @@
                             >
                                 <option value="">Selecciona el profesional...</option>
                                 @foreach ($profesionales as $prof)
-                                    <option value="{{ $prof->id_profesional }}" {{ ($cirugia->id_veterinario == $prof->id_persona) ? 'selected' : '' }}>
+                                    <option value="{{ $prof->id_persona }}" {{ ($cirugia->id_cirujano == $prof->id_persona) ? 'selected' : '' }}>
                                         {{ $prof->persona?->nombre }} {{ $prof->persona?->apellido1 }} ({{ $prof->especialidad }})
                                     </option>
                                 @endforeach
@@ -602,6 +596,8 @@
                             ></textarea>
                         </div>
 
+                        <label class="block">Medicamentos administrados<textarea name="medicamentos_administrados" maxlength="5000" class="block w-full rounded border p-2"></textarea></label>
+                        <label class="block">Próximo control<input type="date" name="proximo_control" class="block w-full rounded border p-2"></label>
                         <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                             <button type="button" @click="modalControlOpen = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
                                 Cancelar

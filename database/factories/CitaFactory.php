@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Cita;
-use App\Models\Paciente;
-use App\Models\Profesional;
+use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

@@ -3,30 +3,51 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Iniciar Sesión — {{ \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') }}</title>
+    <title>Iniciar sesión — {{ \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         [x-cloak] { display: none !important; }
+        .login-page {
+            background:
+                radial-gradient(ellipse at 14% 12%, rgba(99, 102, 241, .12), transparent 35%),
+                radial-gradient(ellipse at 88% 88%, rgba(16, 185, 129, .10), transparent 32%),
+                #f8fafc;
+        }
+        .login-shell { animation: login-enter .38s ease-out both; }
+        .login-brand-mark { box-shadow: 0 12px 28px -12px rgba(79, 70, 229, .72); }
+        .login-card { border-radius: 1.5rem; box-shadow: 0 24px 64px -38px rgba(15, 23, 42, .36); }
+        .login-card input:not([type="checkbox"]), .login-card select { min-height: 2.9rem; }
+        .login-page a:focus-visible, .login-page button:focus-visible, .login-page input:focus-visible {
+            outline: 3px solid rgba(99, 102, 241, .42);
+            outline-offset: 2px;
+        }
+        @keyframes login-enter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .login-shell { animation: none; }
+        }
     </style>
 </head>
-<body class="h-full bg-slate-50/50 flex min-h-full items-center justify-center p-4 sm:p-6 lg:p-8 font-sans antialiased text-slate-900" x-data="{ username: @js(old('nombre_usuario', '')), password: '', showPassword: false }">
+<body class="login-page h-full bg-slate-50/50 flex min-h-full items-center justify-center p-4 sm:p-6 lg:p-8 font-sans antialiased text-slate-900" x-data="{ username: @js(old('nombre_usuario', '')), password: '', showPassword: false }">
 
     @php
-        $clinicaNombre = \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
-        $clinicaLogo = \App\Models\Configuracion::get('clinica_logo');
+        $clinicaNombre = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
+        $clinicaLogo = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_logo');
     @endphp
 
-    <div class="w-full max-w-md space-y-6">
+    <main class="login-shell w-full max-w-md space-y-6">
 
         <!-- Logo e Identidad -->
         <div class="text-center">
             @if($clinicaLogo && file_exists(public_path('storage/' . $clinicaLogo)))
                 <img src="{{ asset('storage/' . $clinicaLogo) }}" alt="{{ $clinicaNombre }}" class="mx-auto h-14 w-auto object-contain">
             @else
-                <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary-600 text-white shadow-soft ring-1 ring-primary-500/30">
-                    <i data-lucide="paw-print" class="size-6"></i>
+                <div class="login-brand-mark mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary-600 text-white shadow-soft ring-1 ring-primary-500/30">
+                    <i data-lucide="paw-print" class="size-7"></i>
                 </div>
             @endif
             <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900">{{ $clinicaNombre }}</h1>
@@ -34,11 +55,11 @@
         </div>
 
         <!-- Tarjeta de Login -->
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-card">
+        <div class="login-card rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-card">
             
             <div class="mb-6">
-                <h2 class="text-base font-semibold text-slate-900">Acceder al sistema</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Ingresa tus credenciales profesionales para continuar.</p>
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900">Iniciar sesión <x-cu-marker code="CU01" /></h2>
+                <p class="text-sm text-slate-500 mt-1">Ingresa con tu cuenta del equipo de la clínica.</p>
             </div>
 
             <!-- Mensaje de Estado / Éxito (ej. Contraseña restablecida) -->
@@ -168,14 +189,15 @@
                             type="button"
                             @click="showPassword = !showPassword"
                             class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
-                            tabindex="-1"
+                            aria-label="Mostrar u ocultar contraseña"
+                            :aria-pressed="showPassword"
                         >
                             <i :data-lucide="showPassword ? 'eye-off' : 'eye'" class="size-4"></i>
                         </button>
                     </div>
                 </x-field>
 
-                <!-- Recordarme y Olvidé mi contraseña -->
+                <!-- Preferencia de sesión -->
                 <div class="flex items-center justify-between text-xs pt-1">
                     <label class="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
                         <input
@@ -185,33 +207,37 @@
                         />
                         <span>Recordar sesión</span>
                     </label>
-                    <a href="{{ route('password.request') }}" class="font-medium text-primary-600 hover:text-primary-700 hover:underline transition-colors">
-                        ¿Olvidaste tu contraseña?
-                    </a>
                 </div>
 
                 <!-- Botón de Envío -->
                 <div class="pt-2">
                     <x-button type="submit" variant="primary" class="w-full py-2.5 text-sm shadow-sm" icon="log-in">
-                        Iniciar Sesión
+                        Iniciar sesión <x-cu-marker code="CU01" />
                     </x-button>
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-slate-100 text-center">
-                    <a href="{{ route('activacion.form') }}" class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline transition-colors inline-flex items-center gap-1">
-                        <i data-lucide="key" class="size-3.5"></i>
-                        <span>¿Tienes un código de activación? Activar cuenta</span>
-                    </a>
-                </div>
             </form>
+
+            <nav aria-label="Ayuda para acceder" class="mt-5 grid gap-2 border-t border-slate-200 pt-4 sm:grid-cols-2">
+                <a href="{{ route('password.request') }}" class="focus-ring flex min-h-11 items-center justify-center rounded-lg px-2 py-2 text-center text-sm font-semibold text-primary-700 hover:bg-primary-50">
+                    Recuperar contraseña
+                </a>
+                <a href="{{ route('activacion.form') }}" class="focus-ring flex min-h-11 items-center justify-center rounded-lg px-2 py-2 text-center text-sm font-semibold text-primary-700 hover:bg-primary-50">
+                    Activar cuenta
+                </a>
+            </nav>
 
         </div>
 
-        <p class="text-center text-xs text-slate-400">
-            © 2026 La Petdiatría · Sistema Clínico Veterinario Integrado
+        <p class="flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">
+            <i data-lucide="shield-check" class="size-3.5 text-emerald-600"></i>
+            <span>Acceso seguro para personal autorizado</span>
+        </p>
+        <p class="text-center text-[11px] text-slate-400">
+            © {{ now()->year }} {{ $clinicaNombre }} · Sistema de gestión veterinaria
         </p>
 
-    </div>
+    </main>
 
 </body>
 </html>

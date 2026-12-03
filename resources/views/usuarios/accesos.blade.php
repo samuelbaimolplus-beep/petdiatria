@@ -9,7 +9,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Auditoría de Seguridad</span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Sesiones de usuario</span>
                         <x-badge tone="primary">Ciclo 1</x-badge>
                     </div>
                     <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
@@ -96,7 +96,7 @@
                         <option value="ADMIN" {{ ($filters['rol'] ?? '') === 'ADMIN' ? 'selected' : '' }}>Administrador</option>
                         <option value="RECEPCION" {{ ($filters['rol'] ?? '') === 'RECEPCION' ? 'selected' : '' }}>Recepcionista</option>
                         <option value="VETERINARIO" {{ ($filters['rol'] ?? '') === 'VETERINARIO' ? 'selected' : '' }}>Veterinario</option>
-                        <option value="SPA" {{ ($filters['rol'] ?? '') === 'SPA' ? 'selected' : '' }}>SPA / Peluquería</option>
+                        <option value="SPA" {{ ($filters['rol'] ?? '') === 'SPA' ? 'selected' : '' }}>Estética</option>
                         <option value="TRANSPORTE" {{ ($filters['rol'] ?? '') === 'TRANSPORTE' ? 'selected' : '' }}>Transporte / Servicio</option>
                     </select>
                 </div>
@@ -188,7 +188,7 @@
                                     @elseif(str_contains($r, 'SPA') || str_contains($r, 'ESTET'))
                                         <span class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold bg-pink-50 text-pink-700 border border-pink-200/80 dark:bg-pink-900/30 dark:text-pink-300 dark:border-pink-800">
                                             <i data-lucide="sparkles" class="size-3"></i>
-                                            SPA / Peluquería
+                                            Estética
                                         </span>
                                     @elseif(str_contains($r, 'TRANS'))
                                         <span class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200/80 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800">

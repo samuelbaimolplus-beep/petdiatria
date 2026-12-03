@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Usuario;
-use App\Services\AuditService;
+use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Services\AuditService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +18,7 @@ class CheckModuleAccess
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $module): Response
+    public function handle(Request $request, Closure $next, string $module, ?string $operation = null): Response
     {
         /** @var Usuario|null $user */
         $user = $request->user();
@@ -32,8 +32,9 @@ class CheckModuleAccess
             abort(403, 'Tu cuenta de usuario se encuentra inactiva. Comunícate con un administrador.');
         }
 
-        // Verificación estricta en servidor del módulo solicitado
-        if (! $user->canAccessModule($module)) {
+        // Verificación estricta en servidor del módulo solicitado distinguiendo lectura y escritura (SEC-06)
+        $action = $operation !== 'view' && in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true) ? 'write' : 'view';
+        if (! $user->canAccessModule($module, $action)) {
             AuditService::log(
                 'ACCESO_DENEGADO',
                 strtoupper($module),

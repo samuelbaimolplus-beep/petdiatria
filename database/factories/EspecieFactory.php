@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Especie;
+use App\Modulos\ClientesMascotas\Models\Especie;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

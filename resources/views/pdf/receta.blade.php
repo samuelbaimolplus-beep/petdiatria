@@ -156,7 +156,7 @@
                 <strong>RUC:</strong> 80012345-6<br>
                 <strong>Tel:</strong> +595 21 600 700 / 0981 123 456<br>
                 <strong>Dir:</strong> Av. Santa Teresa c/ Denis Roa, Asunción<br>
-                <strong>Email:</strong> contacto@lapetdiatria.com.py
+                <strong>Correo electrónico:</strong> contacto@lapetdiatria.com.py
             </td>
         </tr>
     </table>

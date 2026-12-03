@@ -24,14 +24,37 @@ class SecurityHeadersMiddleware
         // SEC: Prevenir MIME Sniffing
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 
+        // SEC: Protección XSS para navegadores legacy
+        $response->headers->set('X-XSS-Protection', '1; mode=block');
+
         // SEC: Control de cabecera Referer
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        if ($response->headers->get('Referrer-Policy') !== 'no-referrer') {
+            $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        }
 
         // SEC: Restricción de permisos y APIs del navegador
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $microfono = $request->user() ? '(self)' : '()';
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone='.$microfono.', geolocation=()');
 
-        // SEC: Content Security Policy (CWE-79 / XSS mitigation)
-        $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' ws:;");
+        // SEC-10: Strict-Transport-Security (HSTS)
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+
+        // SEC-24: Content Security Policy robusta y restringida
+        $connectSrc = app()->isLocal() ? "'self' ws:" : "'self'";
+        $csp = "default-src 'self'; "
+            ."script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; "
+            ."style-src 'self' 'unsafe-inline'; "
+            ."font-src 'self' data:; "
+            ."img-src 'self' data: blob:; "
+            ."connect-src {$connectSrc}; "
+            .($request->user() ? "worker-src 'self' blob:; " : '')
+            ."object-src 'none'; "
+            ."base-uri 'self'; "
+            ."form-action 'self'; "
+            ."frame-ancestors 'self';";
+        $response->headers->set('Content-Security-Policy', $csp);
 
         return $response;
     }

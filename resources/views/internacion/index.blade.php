@@ -12,7 +12,7 @@
     <!-- Encabezado de la página -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Hospitalización e Internación</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Internación</h1>
             <p class="text-sm text-slate-500 mt-1">Monitoreo de pacientes hospitalizados, asignación de caniles y bitácora de evolución clínica.</p>
         </div>
         <div class="flex items-center gap-3">
@@ -209,7 +209,7 @@
 
                         <button
                             type="button"
-                            @click="canilSeleccionado = '{{ $canil['nombre'] }}'; ingresoModalOpen = true"
+                            @click="canilSeleccionado = {{ Js::from($canil['nombre']) }}; ingresoModalOpen = true"
                             class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors"
                         >
                             <i data-lucide="plus" class="size-3.5"></i>

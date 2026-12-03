@@ -120,7 +120,7 @@
                         :class="activeTab === 'diagnosticos' ? 'border-primary-600 text-primary-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
                     >
                         <i data-lucide="file-check" class="size-4"></i>
-                        <span>Diagnósticos</span>
+                        <span>Diagnósticos <x-cu-marker code="CU09" /></span>
                         <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
                             {{ $diagnosticos->count() }}
                         </span>
@@ -133,7 +133,7 @@
                         :class="activeTab === 'tratamientos' ? 'border-primary-600 text-primary-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
                     >
                         <i data-lucide="pill" class="size-4"></i>
-                        <span>Tratamientos</span>
+                        <span>Tratamientos <x-cu-marker code="CU09" /></span>
                         <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
                             {{ $tratamientos->count() }}
                         </span>
@@ -146,7 +146,7 @@
                         :class="activeTab === 'estudios' ? 'border-primary-600 text-primary-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
                     >
                         <i data-lucide="microscope" class="size-4"></i>
-                        <span>Estudios y Lab</span>
+                        <span>Estudios y Lab <x-cu-marker code="CU10" /></span>
                         <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
                             {{ $estudios->count() }}
                         </span>
@@ -194,6 +194,7 @@
             </div>
 
             <!-- CONTENIDO DE LAS PESTAÑAS -->
+            <div class="p-4 sm:p-6">
                  <!-- 1. LÍNEA DE TIEMPO CRONOLÓGICA GENERAL (Mejora 6.1: Scroll Infinito) -->
                 <div x-show="activeTab === 'timeline'" class="space-y-6">
                     <div id="timeline-items-container" class="space-y-6">
@@ -267,7 +268,12 @@
                 </div>
 
                 <!-- 4. PESTAÑA: ESTUDIOS Y PROCEDIMIENTOS -->
-                <div x-show="activeTab === 'estudios'" class="space-y-6">
+                <div x-show="activeTab === 'estudios'" class="space-y-6" data-study-panel
+                    @if ($canWrite)
+                        @dragover.prevent
+                        @drop.prevent.stop="modalEstudioOpen = true; handleFileDrop($event)"
+                    @endif
+                >
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
                         <div>
                             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -346,7 +352,7 @@
                                 {{-- Archivo Adjunto (Preview o Link) --}}
                                 @if ($hasFile)
                                     @if ($isImg)
-                                        <div class="relative group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 cursor-pointer" @click="openLightbox('{{ $fileUrl }}', '{{ $lab->tipo_estudio }}')">
+                                        <div class="relative group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 cursor-pointer" @click="openLightbox({{ Js::from($fileUrl) }}, {{ Js::from($lab->tipo_estudio) }})">
                                             <img
                                                 src="{{ $fileUrl }}"
                                                 alt="{{ $lab->tipo_estudio }}"
@@ -373,7 +379,6 @@
                                             </div>
                                             <a
                                                 href="{{ $fileUrl }}"
-                                                target="_blank"
                                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-primary-700 hover:border-primary-200 text-xs font-medium shadow-2xs shrink-0 transition-colors"
                                             >
                                                 <i data-lucide="external-link" class="size-3.5"></i>
@@ -510,13 +515,13 @@
                                         @if(Auth::user()->hasRole(['SUPER_ADMIN', 'ADMIN', 'VETERINARIO']))
                                             <a
                                                 href="{{ route('historial.receta.pdf', $receta->id_receta) }}"
-                                                target="_blank"
                                                 class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors"
                                                 title="Descargar o imprimir receta"
                                             >
                                                 <i data-lucide="printer" class="size-3.5"></i>
                                                 <span>Imprimir Receta</span>
                                             </a>
+<x-formatos-descarga ruta="historial.receta.pdf" :parametros="$receta->id_receta" />
                                         @endif
                                     </div>
                                 </div>
@@ -559,7 +564,7 @@
                                     <i data-lucide="stethoscope" class="size-5"></i>
                                 </div>
                                 <div>
-                                    <h3 class="text-base font-bold text-slate-900">Nueva Entrada Clínica</h3>
+                                    <h3 class="text-base font-bold text-slate-900">Nueva Entrada Clínica <x-cu-marker code="CU08" /></h3>
                                     <p class="text-xs text-slate-500">Expediente de {{ $paciente->nombre }} · Dr(a). {{ Auth::user()->nombre_completo }}</p>
                                 </div>
                             </div>
@@ -738,8 +743,12 @@
 
         {{-- MODAL PARA SUBIR ESTUDIO O IMAGEN MÉDICA --}}
         @if ($canWrite)
+            <template x-teleport="body">
             <div
                 x-show="modalEstudioOpen"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Adjuntar Estudio o Imagen Médica"
                 x-cloak
                 class="fixed inset-0 z-50 overflow-y-auto"
                 style="display: none;"
@@ -772,8 +781,17 @@
                             method="POST"
                             enctype="multipart/form-data"
                             class="space-y-4 mt-5"
+                            @submit="if (!validateStudyFile()) $event.preventDefault()"
                         >
                             @csrf
+                            @if ($errors->any())
+                                <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                                    @foreach ($errors->all() as $error)
+                                        <p>{{ $error }}</p>
+                                    @endforeach
+                                    <p>Si debes volver a enviar, selecciona el archivo nuevamente.</p>
+                                </div>
+                            @endif
                             
                             {{-- Tipo de estudio --}}
                             <div>
@@ -783,6 +801,8 @@
                                 <input
                                     type="text"
                                     name="tipo_estudio"
+                                    value="{{ old('tipo_estudio') }}"
+                                    maxlength="50"
                                     list="tipos_estudio_list"
                                     required
                                     placeholder="Ej: Hemograma Completo, Radiografía de Tórax..."
@@ -798,7 +818,7 @@
                                     <option value="Citología / Frotis">
                                     <option value="Biopsia / Histopatología">
                                     <option value="Electrocardiograma">
-                                    <option value="Test Rápido Infeccioso (Ehrlichia, Parvovirus, FelV/FIV)">
+                                    <option value="Test Rápido Infeccioso">
                                 </datalist>
                             </div>
 
@@ -810,7 +830,7 @@
                                 <input
                                     type="date"
                                     name="fecha_resultado"
-                                    value="{{ date('Y-m-d') }}"
+                                    value="{{ old('fecha_resultado', now()->toDateString()) }}"
                                     class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/20"
                                 />
                             </div>
@@ -822,7 +842,17 @@
                                 </label>
                                 <div
                                     class="relative border-2 border-dashed border-slate-300 hover:border-primary-500 rounded-2xl p-4 text-center cursor-pointer transition-colors bg-slate-50/50 hover:bg-primary-50/20"
+                                    data-study-dropzone
+                                    role="button"
+                                    tabindex="0"
+                                    aria-label="Seleccionar o arrastrar archivo del estudio"
+                                    :class="studyDragActive ? 'border-primary-500 bg-primary-50' : ''"
                                     @click="$refs.estudioFileInput.click()"
+                                    @keydown.enter.prevent="$refs.estudioFileInput.click()"
+                                    @keydown.space.prevent="$refs.estudioFileInput.click()"
+                                    @dragover.prevent.stop="studyDragActive = true"
+                                    @dragleave.prevent.stop="if (!$el.contains($event.relatedTarget)) studyDragActive = false"
+                                    @drop.prevent.stop="handleFileDrop($event)"
                                 >
                                     <input
                                         type="file"
@@ -830,7 +860,9 @@
                                         name="archivo"
                                         required
                                         accept=".pdf,.jpg,.jpeg,.png,.webp"
-                                        class="hidden"
+                                        class="sr-only"
+                                        tabindex="-1"
+                                        @click.stop
                                         @change="handleFileSelect($event)"
                                     />
                                     
@@ -858,6 +890,7 @@
                                         <p class="text-[11px] text-slate-400">Haz clic para cambiar el archivo</p>
                                     </div>
                                 </div>
+                                <p x-show="studyFileError" x-text="studyFileError" role="alert" class="mt-2 text-xs text-rose-700"></p>
                             </div>
 
                             {{-- Resumen de resultado --}}
@@ -868,6 +901,8 @@
                                 <input
                                     type="text"
                                     name="resultado"
+                                    value="{{ old('resultado') }}"
+                                    maxlength="500"
                                     placeholder="Ej: Dentro de parámetros normales, Leucocitosis leve, Fractura de fémur..."
                                     class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/20"
                                 />
@@ -883,7 +918,7 @@
                                     rows="3"
                                     placeholder="Comentarios clínicos veterinarios, correlación con la patología o recomendaciones de seguimiento..."
                                     class="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/20"
-                                ></textarea>
+                                >{{ old('interpretacion') }}</textarea>
                             </div>
 
                             <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
@@ -906,6 +941,7 @@
                     </div>
                 </div>
             </div>
+            </template>
         @endif
 
         {{-- LIGHTBOX PARA IMÁGENES COMPLETAS --}}
@@ -922,7 +958,6 @@
                     <div class="flex items-center gap-3">
                         <a
                             :href="lightboxImageUrl"
-                            target="_blank"
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-medium transition-colors"
                         >
                             <i data-lucide="external-link" class="size-3.5"></i>
@@ -951,13 +986,15 @@
     function historialManager() {
         return {
             newEntryModalOpen: {{ $errors->has('motivo_consulta') || $errors->has('anamnesis') ? 'true' : 'false' }},
-            modalEstudioOpen: {{ $errors->has('archivo') || $errors->has('tipo_estudio') ? 'true' : 'false' }},
+            modalEstudioOpen: @js($errors->hasAny(['archivo', 'tipo_estudio', 'fecha_resultado', 'resultado', 'interpretacion', 'id_atencion'])),
             lightboxModalOpen: false,
             lightboxImageUrl: '',
             lightboxImageTitle: '',
             selectedFileName: '',
             selectedFileSize: '',
             previewImageUrl: null,
+            studyDragActive: false,
+            studyFileError: '',
             activeTab: @js($activeTab ?? 'timeline'),
             timelinePage: 1,
             hasMoreEntries: true,
@@ -969,6 +1006,44 @@
             handleFileSelect(event) {
                 const file = event.target.files[0];
                 if (!file) return;
+                this.setStudyFile(file);
+            },
+            handleFileDrop(event) {
+                this.studyDragActive = false;
+                const files = event.dataTransfer?.files;
+                if (!files?.length) return;
+                if (files.length !== 1) {
+                    this.clearStudyFile();
+                    this.studyFileError = 'Adjunta un solo archivo por estudio.';
+                    return;
+                }
+                this.setStudyFile(files[0], true);
+            },
+            clearStudyFile() {
+                if (this.previewImageUrl) URL.revokeObjectURL(this.previewImageUrl);
+                this.previewImageUrl = null;
+                this.selectedFileName = '';
+                this.selectedFileSize = '';
+                this.$refs.estudioFileInput.value = '';
+            },
+            setStudyFile(file, dropped = false) {
+                this.studyFileError = '';
+                this.clearPreview();
+                if (!/\.(pdf|jpe?g|png|webp)$/i.test(file.name)) {
+                    this.clearStudyFile();
+                    this.studyFileError = 'El formato debe ser PDF, JPG, PNG o WEBP.';
+                    return;
+                }
+                if (file.size > 10 * 1024 * 1024) {
+                    this.clearStudyFile();
+                    this.studyFileError = 'El archivo no debe pesar más de 10 MB.';
+                    return;
+                }
+                if (dropped) {
+                    const transfer = new DataTransfer();
+                    transfer.items.add(file);
+                    this.$refs.estudioFileInput.files = transfer.files;
+                }
                 this.selectedFileName = file.name;
                 const sizeKb = file.size / 1024;
                 this.selectedFileSize = sizeKb > 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : Math.round(sizeKb) + ' KB';
@@ -977,6 +1052,17 @@
                 } else {
                     this.previewImageUrl = null;
                 }
+            },
+            clearPreview() {
+                if (this.previewImageUrl) URL.revokeObjectURL(this.previewImageUrl);
+                this.previewImageUrl = null;
+            },
+            validateStudyFile() {
+                if (!this.$refs.estudioFileInput.files.length) {
+                    this.studyFileError = 'Selecciona o arrastra un archivo antes de guardar.';
+                    return false;
+                }
+                return !this.studyFileError;
             },
             openLightbox(url, title) {
                 this.lightboxImageUrl = url;

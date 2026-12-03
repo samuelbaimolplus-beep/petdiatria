@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Cirugia;
-use App\Models\Procedimiento;
+use App\Modulos\ServiciosEspeciales\Models\Cirugia;
+use App\Modulos\ServiciosEspeciales\Models\Procedimiento;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

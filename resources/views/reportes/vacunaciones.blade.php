@@ -4,6 +4,8 @@
 
 @section('content')
 <div class="space-y-6">
+    <x-errores-formulario />
+
     <!-- Header de navegación y acciones -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
         <div>
@@ -12,14 +14,11 @@
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 <span class="text-slate-800 font-medium">Vacunaciones</span>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Reporte de Vacunaciones e Inmunizaciones</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Reporte de Vacunaciones e Inmunizaciones <x-cu-marker code="CU41" /></h1>
             <p class="text-sm text-slate-500">Historial de vacunas aplicadas, seguimiento de refuerzos y control de lotes</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('reportes.exportar', array_merge(['tipo' => 'vacunaciones'], request()->query())) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-xs">
-                <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Exportar CSV
-            </a>
+            <x-formatos-descarga ruta="reportes.exportar" :parametros="['tipo' => 'vacunaciones'] + request()->except('page')" reporte etiqueta="Descargar vacunaciones" />
             <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-xs">
                 <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 Imprimir

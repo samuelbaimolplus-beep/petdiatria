@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\AjusteTiempoRaza;
-use App\Models\Raza;
-use App\Models\TiempoEstimado;
+use App\Modulos\ClientesMascotas\Models\Raza;
+use App\Modulos\ServiciosProfesionales\Models\AjusteTiempoRaza;
+use App\Modulos\ServiciosProfesionales\Models\TiempoEstimado;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

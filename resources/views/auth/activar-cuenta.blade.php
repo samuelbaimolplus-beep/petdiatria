@@ -29,7 +29,7 @@
                 <div class="inline-flex size-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 mb-2.5">
                     <i data-lucide="key" class="size-5"></i>
                 </div>
-                <h2 class="text-lg font-bold text-slate-900 tracking-tight">Ingresa tu Código de Activación</h2>
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900">Activar cuenta</h2>
                 <p class="mt-1 text-sm text-slate-500 leading-relaxed">
                     Tu cuenta está pendiente de activación. Ingresa tu usuario y el código de 6 dígitos (OTP) que se envió a tu correo electrónico.
                 </p>
@@ -125,7 +125,7 @@
                     class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 transition-colors mt-2"
                 >
                     <i data-lucide="check" class="size-4"></i>
-                    <span>Verificar y Activar Cuenta</span>
+                    <span>Verificar y activar cuenta</span>
                 </button>
             </form>
 

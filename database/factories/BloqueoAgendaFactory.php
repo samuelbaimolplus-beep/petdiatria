@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\BloqueoAgenda;
-use App\Models\Profesional;
+use App\Modulos\AgendaAtencion\Models\BloqueoAgenda;
+use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

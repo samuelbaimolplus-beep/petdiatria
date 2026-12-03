@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Cita;
-use App\Models\ServicioDomicilio;
+use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

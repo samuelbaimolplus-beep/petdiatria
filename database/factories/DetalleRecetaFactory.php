@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\DetalleReceta;
-use App\Models\Medicamento;
-use App\Models\Receta;
+use App\Modulos\GestionClinica\Models\DetalleReceta;
+use App\Modulos\GestionClinica\Models\Medicamento;
+use App\Modulos\GestionClinica\Models\Receta;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

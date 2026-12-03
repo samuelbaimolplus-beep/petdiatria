@@ -174,8 +174,8 @@
                 @forelse ($lotesAlertas as $lote)
                     @php
                         $expDate = \Carbon\Carbon::parse($lote->fecha_vencimiento);
-                        $isPast = $expDate->isPast();
-                        $daysDiff = (int) now()->diffInDays($expDate, false);
+                        $isPast = $lote->clasificacionVencimiento() === 'VENCIDO';
+                        $daysDiff = (int) \Carbon\Carbon::today()->diffInDays($expDate->copy()->startOfDay(), false);
                     @endphp
                     <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                         <div class="min-w-0">

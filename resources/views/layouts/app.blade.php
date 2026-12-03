@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ isset($title) ? $title . ' — ' . \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') : \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') . ' — Sistema Veterinario' }}</title>
+    <title>{{ isset($title) ? $title . ' — ' . \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') : \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') . ' — Sistema Veterinario' }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
@@ -26,20 +26,87 @@
 
     <style>
         [x-cloak] { display: none !important; }
+
+        /* Paleta oscura semántica global: iconos, etiquetas, avisos y enlaces. */
+        html.dark :is([class~="bg-primary-50"], [class~="bg-primary-100"], [class*="bg-primary-50/"], [class*="bg-primary-100/"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class*="bg-indigo-50/"], [class*="bg-indigo-100/"]) { background-color: rgba(99, 102, 241, .18) !important; }
+        html.dark :is([class~="text-primary-500"], [class~="text-primary-600"], [class~="text-primary-700"], [class~="text-primary-800"], [class~="text-primary-900"], [class~="text-primary-950"], [class~="text-indigo-500"], [class~="text-indigo-600"], [class~="text-indigo-700"], [class~="text-indigo-800"], [class~="text-indigo-900"], [class~="text-indigo-950"]) { color: #c7d2fe !important; }
+        html.dark :is([class~="border-primary-100"], [class~="border-primary-200"], [class~="border-primary-300"], [class~="border-indigo-100"], [class~="border-indigo-200"], [class~="border-indigo-300"]) { border-color: rgba(99, 102, 241, .34) !important; }
+        html.dark svg:is(.text-primary-400, .text-primary-500, .text-primary-600, .text-primary-700, .text-indigo-400, .text-indigo-500, .text-indigo-600, .text-indigo-700) { color: #c7d2fe !important; }
+
+        html.dark :is([class~="bg-emerald-50"], [class~="bg-emerald-100"], [class*="bg-emerald-50/"], [class*="bg-emerald-100/"], [class~="bg-teal-50"], [class~="bg-teal-100"], [class*="bg-teal-50/"], [class*="bg-teal-100/"]) { background-color: rgba(16, 185, 129, .16) !important; }
+        html.dark :is([class~="text-emerald-500"], [class~="text-emerald-600"], [class~="text-emerald-700"], [class~="text-emerald-800"], [class~="text-emerald-900"], [class~="text-teal-500"], [class~="text-teal-600"], [class~="text-teal-700"], [class~="text-teal-800"], [class~="text-teal-900"]) { color: #6ee7b7 !important; }
+        html.dark :is([class~="border-emerald-100"], [class~="border-emerald-200"], [class~="border-emerald-300"], [class~="border-teal-100"], [class~="border-teal-200"], [class~="border-teal-300"]) { border-color: rgba(16, 185, 129, .34) !important; }
+        html.dark svg:is(.text-emerald-400, .text-emerald-500, .text-emerald-600, .text-emerald-700, .text-teal-400, .text-teal-500, .text-teal-600, .text-teal-700) { color: #6ee7b7 !important; }
+
+        html.dark :is([class~="bg-amber-50"], [class~="bg-amber-100"], [class*="bg-amber-50/"], [class*="bg-amber-100/"]) { background-color: rgba(245, 158, 11, .16) !important; }
+        html.dark :is([class~="text-amber-500"], [class~="text-amber-600"], [class~="text-amber-700"], [class~="text-amber-800"], [class~="text-amber-900"]) { color: #fcd34d !important; }
+        html.dark :is([class~="border-amber-100"], [class~="border-amber-200"], [class~="border-amber-300"]) { border-color: rgba(245, 158, 11, .34) !important; }
+        html.dark svg:is(.text-amber-400, .text-amber-500, .text-amber-600, .text-amber-700) { color: #fcd34d !important; }
+
+        html.dark :is([class~="bg-rose-50"], [class~="bg-rose-100"], [class*="bg-rose-50/"], [class*="bg-rose-100/"], [class~="bg-pink-50"], [class~="bg-pink-100"], [class*="bg-pink-50/"], [class*="bg-pink-100/"]) { background-color: rgba(244, 63, 94, .16) !important; }
+        html.dark :is([class~="text-rose-500"], [class~="text-rose-600"], [class~="text-rose-700"], [class~="text-rose-800"], [class~="text-rose-900"], [class~="text-pink-500"], [class~="text-pink-600"], [class~="text-pink-700"], [class~="text-pink-800"], [class~="text-pink-900"]) { color: #fda4af !important; }
+        html.dark :is([class~="border-rose-100"], [class~="border-rose-200"], [class~="border-rose-300"], [class~="border-pink-100"], [class~="border-pink-200"], [class~="border-pink-300"]) { border-color: rgba(244, 63, 94, .34) !important; }
+        html.dark svg:is(.text-rose-400, .text-rose-500, .text-rose-600, .text-rose-700, .text-pink-400, .text-pink-500, .text-pink-600, .text-pink-700) { color: #fda4af !important; }
+
+        html.dark :is([class~="bg-violet-50"], [class~="bg-violet-100"], [class*="bg-violet-50/"], [class*="bg-violet-100/"], [class~="bg-purple-50"], [class~="bg-purple-100"], [class*="bg-purple-50/"], [class*="bg-purple-100/"]) { background-color: rgba(139, 92, 246, .17) !important; }
+        html.dark :is([class~="text-violet-500"], [class~="text-violet-600"], [class~="text-violet-700"], [class~="text-violet-800"], [class~="text-violet-900"], [class~="text-purple-500"], [class~="text-purple-600"], [class~="text-purple-700"], [class~="text-purple-800"], [class~="text-purple-900"]) { color: #c4b5fd !important; }
+        html.dark :is([class~="border-violet-100"], [class~="border-violet-200"], [class~="border-violet-300"], [class~="border-purple-100"], [class~="border-purple-200"], [class~="border-purple-300"]) { border-color: rgba(139, 92, 246, .34) !important; }
+        html.dark svg:is(.text-violet-400, .text-violet-500, .text-violet-600, .text-violet-700, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700) { color: #c4b5fd !important; }
+
+        html.dark :is([class~="bg-sky-50"], [class~="bg-sky-100"], [class*="bg-sky-50/"], [class*="bg-sky-100/"], [class~="bg-blue-50"], [class~="bg-blue-100"], [class*="bg-blue-50/"], [class*="bg-blue-100/"], [class~="bg-cyan-50"], [class~="bg-cyan-100"], [class*="bg-cyan-50/"], [class*="bg-cyan-100/"]) { background-color: rgba(14, 165, 233, .16) !important; }
+        html.dark :is([class~="text-sky-500"], [class~="text-sky-600"], [class~="text-sky-700"], [class~="text-sky-800"], [class~="text-sky-900"], [class~="text-blue-500"], [class~="text-blue-600"], [class~="text-blue-700"], [class~="text-blue-800"], [class~="text-blue-900"], [class~="text-cyan-500"], [class~="text-cyan-600"], [class~="text-cyan-700"], [class~="text-cyan-800"], [class~="text-cyan-900"]) { color: #7dd3fc !important; }
+        html.dark :is([class~="border-sky-100"], [class~="border-sky-200"], [class~="border-sky-300"], [class~="border-blue-100"], [class~="border-blue-200"], [class~="border-blue-300"], [class~="border-cyan-100"], [class~="border-cyan-200"], [class~="border-cyan-300"]) { border-color: rgba(14, 165, 233, .34) !important; }
+        html.dark svg:is(.text-sky-400, .text-sky-500, .text-sky-600, .text-sky-700, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700, .text-cyan-400, .text-cyan-500, .text-cyan-600, .text-cyan-700) { color: #7dd3fc !important; }
+
+        /* Superficies neutras compactas, chips y controles sin acento de color. */
+        html.dark :is([class~="bg-slate-50"], [class~="bg-slate-100"], [class*="bg-slate-50/"], [class*="bg-slate-100/"]) { background-color: #1e293b !important; }
+        html.dark :is([class~="border-slate-50"], [class~="border-slate-100"], [class~="border-slate-200"], [class~="border-slate-300"], [class*="border-slate-100/"], [class*="border-slate-200/"], [class*="border-slate-300/"]) { border-color: #334155 !important; }
+        html.dark :is([class~="divide-slate-50"], [class~="divide-slate-100"], [class~="divide-slate-200"], [class*="divide-slate-100/"], [class*="divide-slate-200/"]) > :not(:last-child) { border-color: #334155 !important; }
+        html.dark table tbody tr + tr { border-top-color: #334155 !important; }
+        html.dark hr { border-color: #334155 !important; }
+        html.dark svg:is(.text-slate-300, .text-slate-400, .text-slate-500, .text-slate-600) { color: #94a3b8 !important; }
+        html.dark .dark-owner-avatar { background-color: #312e81 !important; color: #e0e7ff !important; box-shadow: 0 0 0 2px rgba(129, 140, 248, .28); }
+        html.dark .dark-pet-chip { background-color: #1e293b !important; border-color: #475569 !important; color: #e2e8f0 !important; }
+        html.dark .dark-pet-chip svg { color: #a5b4fc !important; }
+        html.dark .dark-pet-chip .pet-chip-breed { color: #94a3b8 !important; }
+
+        /* Fuerza una superficie uniforme para divisores con y sin opacidad. */
+        html.dark [class*="divide-slate-"] > :not(:last-child) { border-color: #334155 !important; }
+        html.dark [class*="border-white"], html.dark [class*="divide-white"] > :not(:last-child) { border-color: #334155 !important; }
+        html.dark table :is(th, td), html.dark .divide-y > :not(:last-child) { border-color: #334155 !important; }
+        html.dark :is(svg, i).text-orange-400, html.dark :is(svg, i).text-orange-500, html.dark :is(svg, i).text-orange-600,
+        html.dark :is(svg, i).text-yellow-400, html.dark :is(svg, i).text-yellow-500, html.dark :is(svg, i).text-yellow-600,
+        html.dark :is(svg, i).text-lime-400, html.dark :is(svg, i).text-lime-500, html.dark :is(svg, i).text-lime-600,
+        html.dark :is(svg, i).text-fuchsia-400, html.dark :is(svg, i).text-fuchsia-500, html.dark :is(svg, i).text-fuchsia-600 { color: #cbd5e1 !important; }
+        html.dark :is([class~="bg-orange-50"], [class~="bg-orange-100"], [class*="bg-orange-50/"], [class*="bg-orange-100/"], [class~="bg-yellow-50"], [class~="bg-yellow-100"], [class*="bg-yellow-50/"], [class*="bg-yellow-100/"], [class~="bg-lime-50"], [class~="bg-lime-100"], [class*="bg-lime-50/"], [class*="bg-lime-100/"], [class~="bg-fuchsia-50"], [class~="bg-fuchsia-100"], [class*="bg-fuchsia-50/"], [class*="bg-fuchsia-100/"]) { background-color: #334155 !important; }
+        html.dark :is([class~="text-orange-500"], [class~="text-orange-600"], [class~="text-orange-700"], [class~="text-yellow-500"], [class~="text-yellow-600"], [class~="text-yellow-700"], [class~="text-lime-500"], [class~="text-lime-600"], [class~="text-lime-700"], [class~="text-fuchsia-500"], [class~="text-fuchsia-600"], [class~="text-fuchsia-700"]) { color: #cbd5e1 !important; }
     </style>
 </head>
-<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-150" x-data="{ mobileNavOpen: false, searchOpen: false, searchInput: '', searchResults: { clientes: [], mascotas: [], citas: [] }, searchLoading: false, darkMode: document.documentElement.classList.contains('dark') }" @keydown.slash.window="if ($event.target.tagName !== 'INPUT' && $event.target.tagName !== 'TEXTAREA') { $event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus()); }" @keydown.cmd.k.window="$event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus());" @keydown.ctrl.k.window="$event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus());">
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-150" x-data="{ mobileNavOpen: false, mobileNavTrigger: null, openModules(trigger) { this.mobileNavTrigger = trigger; this.mobileNavOpen = true; this.$nextTick(() => this.$refs.closeModules.focus()); }, closeModules() { this.mobileNavOpen = false; this.mobileNavTrigger?.focus(); }, searchOpen: false, searchInput: '', searchResults: { clientes: [], mascotas: [], citas: [] }, searchLoading: false, darkMode: document.documentElement.classList.contains('dark') }" @keydown.slash.window="if ($event.target.tagName !== 'INPUT' && $event.target.tagName !== 'TEXTAREA') { $event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus()); }" @keydown.cmd.k.window="$event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus());" @keydown.ctrl.k.window="$event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus());">
 
     <x-toast />
+    @auth
+        <x-asistente-voz />
+    @endauth
+    <dialog id="clinic-action-dialog" aria-labelledby="clinic-action-title" class="m-auto max-h-[90dvh] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto rounded-2xl bg-white p-4 text-slate-900 shadow-xl backdrop:bg-slate-900/50 sm:p-6 dark:bg-slate-900 dark:text-slate-100 [&.clinic-drawer]:mr-0 [&.clinic-drawer]:max-h-dvh [&.clinic-drawer]:min-h-dvh [&.clinic-drawer]:max-w-2xl">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 id="clinic-action-title" class="sr-only">Acciones de la clínica</h2>
+            <p role="status" class="text-sm text-slate-700 dark:text-slate-200"></p>
+            <button type="button" data-dialog-close class="shrink-0 rounded-lg border px-3 py-2 text-sm font-medium">Cerrar</button>
+        </div>
+        <div data-dialog-content></div>
+    </dialog>
     <x-confirm-modal />
 
     @php
-        /** @var \App\Models\Usuario|null $currentUser */
+        /** @var \App\Modulos\AdministracionSeguridad\Models\Usuario|null $currentUser */
         $currentUser = Auth::user();
         $currentRole = $currentUser ? $currentUser->rol_principal : 'ADMIN';
-        $currentRoute = request()->route() ? request()->route()->getName() : '';
-        $clinicaNombre = \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
-        $clinicaLogo = \App\Models\Configuracion::get('clinica_logo');
+        $navigation = \App\Support\ClinicNavigation::groups($currentUser);
+        $mobileLinks = \App\Support\ClinicNavigation::shortcuts($navigation, $currentUser, 3);
+        $activeModule = \App\Support\ClinicNavigation::activeRoute($navigation);
+        $clinicaNombre = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
+        $clinicaLogo = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_logo');
 
         $normalizeRole = fn ($str) => strtoupper(str_replace(['á', 'é', 'í', 'ó', 'ú', '-', ' '], ['a', 'e', 'i', 'o', 'u', '_', '_'], (string) $str));
         $realRoles = $currentUser ? $currentUser->roles->pluck('nombre')->map($normalizeRole)->all() : [];
@@ -64,15 +131,18 @@
             x-show="mobileNavOpen"
             x-cloak
             class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
-            @click="mobileNavOpen = false"
+            @click="closeModules()"
             x-transition.opacity
         ></div>
 
         <!-- Barra lateral izquierda (Sidebar): translúcida estilo Apple con orbes de luz ambiental -->
         <aside
+            data-clinic-nav="sidebar"
             class="fixed inset-y-0 left-0 z-50 flex w-[280px] sm:w-[260px] max-w-[85vw] sm:max-w-none flex-col border-r border-slate-200/70 dark:border-slate-800 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-2xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:z-auto overflow-hidden"
-            :class="mobileNavOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+            :class="mobileNavOpen ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0'"
+            id="panel-modulos"
             aria-label="Barra lateral"
+            @keydown.escape.window="if (mobileNavOpen) closeModules()"
         >
             <!-- Reflejos de luz ambiental neutra para dar refracción al cristal líquido puro -->
             <div class="pointer-events-none absolute -top-12 -left-12 size-48 rounded-full bg-slate-200/50 dark:bg-slate-700/20 blur-3xl"></div>
@@ -91,14 +161,16 @@
                     @endif
                     <div class="min-w-0 truncate">
                         <span class="block text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-tight truncate">{{ $clinicaNombre }}</span>
-                        <span class="block text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none">Veterinary PMS</span>
+                        <span class="block text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none">Sistema de gestión veterinaria</span>
                     </div>
                 </a>
 
                 <button
                     type="button"
                     class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 lg:hidden"
-                    @click="mobileNavOpen = false"
+                    @click="closeModules()"
+                    x-ref="closeModules"
+                    aria-label="Cerrar panel de módulos"
                 >
                     <i data-lucide="x" class="size-5"></i>
                 </button>
@@ -107,173 +179,34 @@
             <!-- Navegación por secciones -->
             <div class="flex-1 overflow-y-auto px-3.5 py-4 space-y-6 relative z-10">
 
-                <!-- SECCIÓN: RESUMEN -->
-                <div>
-                    <p class="px-2.5 text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">Resumen</p>
-                    <nav class="mt-2 liquid-glass-card p-1.5 space-y-1">
-                        <a
-                            href="{{ route('dashboard') }}"
-                            class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('dashboard*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                        >
-                            <i data-lucide="layout-dashboard" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('dashboard*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                            <span>Dashboard</span>
-                        </a>
-                    </nav>
-                </div>
+                <nav aria-label="Inicio">
+                    <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif
+                        @class(['focus-ring flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium', 'liquid-glass-active font-semibold' => request()->routeIs('dashboard'), 'text-slate-700 dark:text-slate-300' => ! request()->routeIs('dashboard')])>
+                        <i data-lucide="layout-dashboard" class="size-4 shrink-0" aria-hidden="true"></i>
+                        Inicio
+                    </a>
+                </nav>
 
-                <!-- SECCIÓN: GESTIÓN BASE (Clientes & Mascotas) -->
-                @if ($currentUser && $currentUser->canAccessModule('clientes'))
+                @foreach ($navigation as $group => $links)
                     <div>
-                        <p class="px-2.5 text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">Gestión Base</p>
-                        <nav class="mt-2 liquid-glass-card p-1.5 space-y-1">
-                            <a
-                                href="{{ route('clientes.index') }}"
-                                class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ (request()->routeIs('clientes*') || request()->routeIs('mascotas*')) && !request()->routeIs('catalogo*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                            >
-                                <i data-lucide="users" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ (request()->routeIs('clientes*') || request()->routeIs('mascotas*')) && !request()->routeIs('catalogo*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                <span>Clientes y Mascotas</span>
-                            </a>
-
-                            @if ($currentUser->hasRole(['SUPER_ADMIN', 'SUPER-ADMIN', 'ADMIN', 'ADMINISTRADOR']))
-                                <a
-                                    href="{{ route('catalogo.especies-razas') }}"
-                                    class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('catalogo*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                                >
-                                    <i data-lucide="dna" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('catalogo*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                    <span>Especies y Razas</span>
+                        <p class="px-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ $group }}</p>
+                        <nav aria-label="{{ $group }}" class="mt-2 liquid-glass-card space-y-1 p-1.5">
+                            @foreach ($links as $route => $link)
+                                <a href="{{ route($route) }}" @if ($activeModule === $route) aria-current="location" @endif
+                                    @class([
+                                        'focus-ring flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800',
+                                        'liquid-glass-active font-semibold' => $activeModule === $route,
+                                        'text-slate-700 dark:text-slate-300' => $activeModule !== $route,
+                                    ])>
+                                    <i data-lucide="{{ $link['icon'] }}" class="size-4 shrink-0" aria-hidden="true"></i>
+                                    <x-sidebar-module-label :name="$link['label']" :destination="$route" />
                                 </a>
-                            @endif
+                            @endforeach
                         </nav>
                     </div>
-                @endif
+                @endforeach
 
-                <!-- SECCIÓN: AGENDA & CITAS (CU13, CU14, CU29, CU30) -->
-                @if ($currentUser && $currentUser->canAccessModule('citas'))
-                    <div>
-                        <p class="px-2.5 text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">Agenda & Citas</p>
-                        <nav class="mt-2 liquid-glass-card p-1.5 space-y-1">
-                            <a
-                                href="{{ route('citas.index') }}"
-                                class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('citas*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                            >
-                                <i data-lucide="calendar" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('citas*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                <span>Agenda y Citas</span>
-                            </a>
-                        </nav>
-                    </div>
-                @endif
-
-                <!-- SECCIÓN: ÁREA MÉDICA -->
-                @if ($currentUser && ($currentUser->canAccessModule('atenciones') || $currentUser->canAccessModule('cirugias') || $currentUser->canAccessModule('historial_clinico') || $currentUser->canAccessModule('profesionales')))
-                    <div>
-                        <p class="px-2.5 text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">Área Médica</p>
-                        <nav class="mt-2 liquid-glass-card p-1.5 space-y-1">
-                            @if ($currentUser->canAccessModule('atenciones'))
-                                <a
-                                    href="{{ route('atenciones.index') }}"
-                                    class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('atenciones*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                                >
-                                    <i data-lucide="stethoscope" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('atenciones*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                    <span>Atenciones Médicas</span>
-                                </a>
-                            @endif
-
-                            @if ($currentUser->canAccessModule('cirugias'))
-                                <a
-                                    href="{{ route('cirugias.index') }}"
-                                    class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('cirugias*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                                >
-                                    <i data-lucide="scissors" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('cirugias*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                    <span>Quirófano & Cirugías</span>
-                                </a>
-                            @endif
-
-                            @if ($currentUser->canAccessModule('historial_clinico'))
-                                <a
-                                    href="{{ route('historial.index') }}"
-                                    class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('historial*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                                >
-                                    <i data-lucide="clipboard-list" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('historial*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                    <span>Historial Clínico</span>
-                                </a>
-                            @endif
-
-                            @if ($currentUser->canAccessModule('profesionales'))
-                                <a
-                                    href="{{ route('profesionales.index') }}"
-                                    class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('profesionales*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                                >
-                                    <i data-lucide="user-check" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('profesionales*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                    <span>Profesionales</span>
-                                </a>
-                            @endif
-                        </nav>
-                    </div>
-                @endif
-
-                <!-- SECCIÓN: REPORTES & ANALÍTICA -->
-                @if ($currentUser && $currentUser->canAccessModule('reportes'))
-                    <div>
-                        <p class="px-2.5 text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">Reportes & Analítica</p>
-                        <nav class="mt-2 liquid-glass-card p-1.5 space-y-1">
-                            <a
-                                href="{{ route('reportes.index') }}"
-                                class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('reportes.index') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                            >
-                                <i data-lucide="bar-chart-2" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('reportes.index') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                <span>Panel Analítico</span>
-                            </a>
-                            <a
-                                href="{{ route('reportes.vacunaciones') }}"
-                                class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('reportes.vacunaciones*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                            >
-                                <i data-lucide="shield-check" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('reportes.vacunaciones*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                <span>Vacunaciones</span>
-                            </a>
-                            <a
-                                href="{{ route('reportes.pacientes-atendidos') }}"
-                                class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('reportes.pacientes-atendidos*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                            >
-                                <i data-lucide="activity" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('reportes.pacientes-atendidos*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                <span>Pacientes Atendidos</span>
-                            </a>
-                        </nav>
-                    </div>
-                @endif
-
-                <!-- SECCIÓN: ADMINISTRACIÓN & SEGURIDAD -->
-                @if ($currentUser && ($currentUser->canAccessModule('usuarios') || $currentUser->canAccessModule('accesos')))
-                    <div>
-                        <p class="px-2.5 text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">Administración & Seguridad</p>
-                        <nav class="mt-2 liquid-glass-card p-1.5 space-y-1">
-                            <a
-                                href="{{ route('usuarios.index') }}"
-                                class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('usuarios.index') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                            >
-                                <i data-lucide="shield-alert" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('usuarios.index') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                <span>Usuarios y Roles</span>
-                            </a>
-
-                            <a
-                                href="{{ route('usuarios.accesos') }}"
-                                class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('usuarios.accesos') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                            >
-                                <i data-lucide="clock" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('usuarios.accesos') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                <span>Registro de Accesos</span>
-                            </a>
-
-                            @if ($currentUser->hasRole(['SUPER_ADMIN', 'SUPER-ADMIN']))
-                                <a
-                                    href="{{ route('usuarios.auditoria') }}"
-                                    class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium apple-press module-btn-apple {{ request()->routeIs('usuarios.auditoria*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300' }}"
-                                >
-                                    <i data-lucide="file-search" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('usuarios.auditoria*') ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200' }}"></i>
-                                    <span>Bitácora Auditoría</span>
-                                </a>
-                            @endif
-                        </nav>
-                    </div>
-                @endif
+                <x-administracion-nav :usuario="$currentUser" lateral />
 
             </div>
 
@@ -298,7 +231,7 @@
                             <option value="ADMIN" {{ $currentRole === 'ADMIN' ? 'selected' : '' }}>Simular Administrador</option>
                             <option value="RECEPCION" {{ $currentRole === 'RECEPCION' ? 'selected' : '' }}>Simular Recepción</option>
                             <option value="VETERINARIO" {{ $currentRole === 'VETERINARIO' ? 'selected' : '' }}>Simular Veterinario</option>
-                            <option value="SPA" {{ ($currentRole === 'SPA' || $currentRole === 'ESTETICO') ? 'selected' : '' }}>Simular SPA / Estética</option>
+                            <option value="SPA" {{ ($currentRole === 'SPA' || $currentRole === 'ESTETICO') ? 'selected' : '' }}>Simular Estética</option>
                             <option value="TRANSPORTE" {{ $currentRole === 'TRANSPORTE' ? 'selected' : '' }}>Simular Transporte</option>
                         </select>
                     </form>
@@ -318,7 +251,10 @@
                     <button
                         type="button"
                         class="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-300 focus-ring shrink-0"
-                        @click="mobileNavOpen = true"
+                        @click="openModules($el)"
+                        :aria-expanded="mobileNavOpen"
+                        aria-controls="panel-modulos"
+                        aria-label="Abrir panel de módulos"
                     >
                         <i data-lucide="menu" class="size-5"></i>
                     </button>
@@ -393,7 +329,7 @@
                                 } catch (e) {
                                     console.error(e);
                                 }
-                                window.location.href = item.url;
+                                window.dispatchEvent(new CustomEvent('petdiatria:navigate', { detail: item.url }));
                             },
                             async marcarTodas() {
                                 try {
@@ -582,27 +518,20 @@
                             <div class="py-1">
                                 <a href="{{ route('perfil.index') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
                                     <i data-lucide="user" class="size-4 text-slate-400"></i>
-                                    <span>Mi Cuenta & Seguridad</span>
+                                    <span>Mi perfil</span>
                                 </a>
-                                @if($currentUser?->canAccessModule('configuracion') && Route::has('configuracion.index'))
-                                    <a href="{{ route('configuracion.index') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
-                                        <i data-lucide="settings" class="size-4 text-slate-400"></i>
-                                        <span>Configuración</span>
-                                    </a>
-                                @endif
                             </div>
 
                             <div class="pt-1 border-t border-slate-100 dark:border-slate-800">
-                                <form action="{{ route('logout') }}" method="POST">
-                                    @csrf
-                                    <button
-                                        type="submit"
-                                        class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
-                                    >
-                                        <i data-lucide="log-out" class="size-4 text-rose-500"></i>
-                                        <span>Cerrar Sesión</span>
-                                    </button>
-                                </form>
+                                <button
+                                    id="abrir-cierre-sesion"
+                                    type="button"
+                                    @click="document.getElementById('confirmar-cierre-sesion').showModal()"
+                                    class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                                >
+                                    <i data-lucide="log-out" class="size-4 text-rose-500"></i>
+                                    <span>Cerrar sesión <x-cu-marker code="CU02" /></span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -610,8 +539,28 @@
                 </div>
             </header>
 
+            <dialog id="confirmar-cierre-sesion" aria-labelledby="titulo-cierre-sesion" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xl backdrop:bg-slate-900/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                <h2 id="titulo-cierre-sesion" class="text-lg font-bold">¿Cerrar sesión?</h2>
+                <div class="mt-4 flex justify-end gap-2">
+                    <form method="dialog">
+                        <button type="submit" autofocus class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Cancelar</button>
+                    </form>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700">Cerrar sesión</button>
+                    </form>
+                </div>
+            </dialog>
+
             <!-- Contenido dinámico principal -->
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8 apple-page-enter">
+            <main data-clinic-page tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8 apple-page-enter">
+                <div data-page-navigation>
+                    @if (request()->routeIs('usuarios.index', 'usuarios.accesos', 'usuarios.auditoria', 'configuracion.index', 'configuracion.plantillas'))
+                        <x-administracion-nav :usuario="$currentUser" />
+                    @endif
+                    <x-module-sections :user="$currentUser" />
+                </div>
+
                 @isset($slot)
                     {{ $slot }}
                 @else
@@ -623,61 +572,32 @@
     </div>
 
     <!-- Dock Flotante de Cristal Líquido estilo Apple (Móviles / Tablets pequeñas) -->
-    <nav aria-label="Navegación Rápida Móvil" class="fixed bottom-3 inset-x-3 sm:inset-x-6 max-w-lg mx-auto ios-glass-dock rounded-2xl p-1.5 z-30 lg:hidden flex items-center justify-around shadow-2xl">
+    <nav data-clinic-nav="mobile" aria-label="Navegación Rápida Móvil" class="fixed bottom-3 inset-x-3 sm:inset-x-6 max-w-lg mx-auto ios-glass-dock rounded-2xl p-1.5 z-30 lg:hidden flex items-center justify-around shadow-2xl">
         <a
             href="{{ route('dashboard') }}"
-            class="flex flex-1 flex-col items-center gap-1 py-1 px-1 rounded-xl apple-press transition-all duration-200 {{ request()->routeIs('dashboard') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' }}"
+            @if (request()->routeIs('dashboard')) aria-current="page" @endif
+            class="flex min-h-11 flex-1 justify-center flex-col items-center gap-1 py-1 px-1 rounded-xl apple-press transition-all duration-200 {{ request()->routeIs('dashboard') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' }}"
         >
             <i data-lucide="layout-dashboard" class="size-4.5"></i>
             <span class="text-[10px] tracking-tight">Inicio</span>
         </a>
 
-        @if ($currentUser && $currentUser->canAccessModule('citas'))
-            <a
-                href="{{ route('citas.index') }}"
-                class="flex flex-1 flex-col items-center gap-1 py-1 px-1 rounded-xl apple-press transition-all duration-200 {{ request()->routeIs('citas*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' }}"
-            >
-                <i data-lucide="calendar" class="size-4.5"></i>
-                <span class="text-[10px] tracking-tight">Citas</span>
+        @foreach ($mobileLinks as $route => $link)
+            <a href="{{ route($route) }}" @if ($activeModule === $route) aria-current="location" @endif
+                @class([
+                    'focus-ring flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-center',
+                    'liquid-glass-active font-semibold' => $activeModule === $route,
+                    'text-slate-600 dark:text-slate-300' => $activeModule !== $route,
+                ])>
+                <i data-lucide="{{ $link['icon'] }}" class="size-4 shrink-0" aria-hidden="true"></i>
+                <span class="text-[10px] leading-tight">{{ $link['label'] }}</span>
             </a>
-        @endif
+        @endforeach
 
-        @if ($currentUser && $currentUser->canAccessModule('clientes'))
-            <a
-                href="{{ route('clientes.index') }}"
-                class="flex flex-1 flex-col items-center gap-1 py-1 px-1 rounded-xl apple-press transition-all duration-200 {{ (request()->routeIs('clientes*') || request()->routeIs('mascotas*')) && !request()->routeIs('catalogo*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' }}"
-            >
-                <i data-lucide="users" class="size-4.5"></i>
-                <span class="text-[10px] tracking-tight">Pacientes</span>
-            </a>
-        @endif
-
-        @if ($currentUser && $currentUser->canAccessModule('atenciones'))
-            <a
-                href="{{ route('atenciones.index') }}"
-                class="flex flex-1 flex-col items-center gap-1 py-1 px-1 rounded-xl apple-press transition-all duration-200 {{ request()->routeIs('atenciones*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' }}"
-            >
-                <i data-lucide="stethoscope" class="size-4.5"></i>
-                <span class="text-[10px] tracking-tight">Atención</span>
-            </a>
-        @elseif ($currentUser && $currentUser->canAccessModule('caja'))
-            <a
-                href="{{ route('caja.index') }}"
-                class="flex flex-1 flex-col items-center gap-1 py-1 px-1 rounded-xl apple-press transition-all duration-200 {{ request()->routeIs('caja*') ? 'liquid-glass-active font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' }}"
-            >
-                <i data-lucide="receipt" class="size-4.5"></i>
-                <span class="text-[10px] tracking-tight">Caja</span>
-            </a>
-        @endif
-
-        <button
-            type="button"
-            @click="mobileNavOpen = true"
-            class="flex flex-1 flex-col items-center gap-1 py-1 px-1 rounded-xl apple-press text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all duration-200"
-            aria-label="Abrir panel de módulos completo"
-        >
-            <i data-lucide="grid" class="size-4.5"></i>
-            <span class="text-[10px] tracking-tight">Módulos</span>
+        <button type="button" @click="openModules($el)" :aria-expanded="mobileNavOpen" aria-controls="panel-modulos"
+            class="focus-ring flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-slate-600 dark:text-slate-300">
+            <i data-lucide="grid" class="size-4" aria-hidden="true"></i>
+            <span class="text-[10px]">Más</span>
         </button>
     </nav>
 
@@ -851,59 +771,21 @@
         </div>
     </div>
 
-    <!-- Renderizado seguro de iconos Lucide tras cualquier evento -->
+    @auth
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.renderIcons) window.renderIcons();
-
-            // Interacción fluida de navegación estilo Apple al cambiar de módulo
-            const moduleLinks = document.querySelectorAll('.module-btn-apple, nav a[href]');
-            const topLoader = document.getElementById('apple-top-loader');
-            const islandLoader = document.getElementById('apple-dynamic-island-loader');
-            const islandText = document.getElementById('apple-island-text');
-
-            moduleLinks.forEach(link => {
-                link.addEventListener('click', (e) => {
-                    const href = link.getAttribute('href');
-                    if (!href || href === '#' || href.startsWith('javascript:') || link.target === '_blank') return;
-                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-
-                    // Iniciar barra de carga superior Apple
-                    if (topLoader) {
-                        topLoader.style.opacity = '1';
-                        topLoader.style.width = '35%';
-                        setTimeout(() => { topLoader.style.width = '78%'; }, 180);
-                    }
-
-                    // Mostrar Dynamic Island con el nombre del módulo seleccionado
-                    if (islandLoader) {
-                        const label = link.querySelector('span')?.textContent?.trim() || 'Módulo';
-                        if (islandText) islandText.textContent = `Cargando ${label}...`;
-                        islandLoader.classList.add('active');
-                    }
-                });
+        (() => {
+            const idleLimit = {{ (int) config('session.lifetime', 30) * 60 * 1000 }};
+            let timer;
+            const expireOnIdle = () => { window.location.assign(@json(route('login'))); };
+            const resetTimer = () => { window.clearTimeout(timer); timer = window.setTimeout(expireOnIdle, idleLimit); };
+            ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach((eventName) => {
+                window.addEventListener(eventName, resetTimer, { passive: true });
             });
-
-            // Al completarse la carga de la vista, ocultar fluidamente los indicadores
-            window.addEventListener('pageshow', () => {
-                if (topLoader) {
-                    topLoader.style.width = '100%';
-                    setTimeout(() => {
-                        topLoader.style.opacity = '0';
-                        setTimeout(() => { topLoader.style.width = '0%'; }, 300);
-                    }, 220);
-                }
-                if (islandLoader) {
-                    setTimeout(() => {
-                        islandLoader.classList.remove('active');
-                    }, 280);
-                }
-            });
-        });
-        window.addEventListener('alpine:initialized', () => {
-            if (window.renderIcons) window.renderIcons();
-        });
+            resetTimer();
+        })();
     </script>
+    @endauth
+
 </body>
 </html>
 

@@ -1,95 +1,15 @@
-<x-layout title="Dashboard — La Petdiatría">
+<x-layout title="Inicio — La Petdiatría">
+    @php
+        $navigation = \App\Support\ClinicNavigation::groups($user);
+        $shortcuts = \App\Support\ClinicNavigation::shortcuts($navigation, $user, 4);
+    @endphp
 
-    <!-- Modal de Nueva Cita Rápida -->
-    <div
-        x-data="{ newAppointmentModal: false }"
-        @open-new-appointment.window="newAppointmentModal = true"
-        x-cloak
-    >
-        <div x-show="newAppointmentModal" class="fixed inset-0 z-50 overflow-y-auto" x-transition.opacity>
-            <div class="flex min-h-full items-center justify-center p-4">
-                <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" @click="newAppointmentModal = false"></div>
-
-                <div
-                    class="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-pop border border-slate-200/80"
-                    x-show="newAppointmentModal"
-                    x-transition:enter="transition ease-out duration-200"
-                    x-transition:enter-start="opacity-0 scale-95 translate-y-2"
-                    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                >
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="flex size-8 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
-                                <i data-lucide="calendar-plus" class="size-4.5"></i>
-                            </div>
-                            <h3 class="text-base font-semibold text-slate-900">Agendar Nueva Cita</h3>
-                        </div>
-                        <button type="button" @click="newAppointmentModal = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
-                            <i data-lucide="x" class="size-4"></i>
-                        </button>
-                    </div>
-
-                    <form class="mt-4 space-y-3.5">
-                        <x-field label="Paciente / Mascota" required>
-                            <x-select>
-                                <option value="1">Max (Pastor Alemán - Juan Perez)</option>
-                                <option value="2">Luna (Persa - Maria Lopez)</option>
-                                <option value="3">Rocky (Labrador - Carlos Mendoza)</option>
-                                <option value="4">Nieve (Holland Lop - Ana Torres)</option>
-                            </x-select>
-                        </x-field>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <x-field label="Servicio principal" required>
-                                <x-select>
-                                    <option value="4">Consulta general</option>
-                                    <option value="5">Vacunación</option>
-                                    <option value="6">Desparasitación</option>
-                                    <option value="1">Baño completo</option>
-                                    <option value="2">Corte estético</option>
-                                </x-select>
-                            </x-field>
-
-                            <x-field label="Profesional" required>
-                                <x-select>
-                                    <option value="1">Dra. Sofia Garcia (Veterinaria)</option>
-                                    <option value="2">Pedro Fernandez (Estética)</option>
-                                    <option value="3">Dra. Laura Gonzales (Especialista)</option>
-                                </x-select>
-                            </x-field>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <x-field label="Fecha" required>
-                                <x-date-input type="date" value="{{ date('Y-m-d') }}" />
-                            </x-field>
-
-                            <x-field label="Hora de inicio" required>
-                                <x-date-input type="time" value="10:00" />
-                            </x-field>
-                        </div>
-
-                        <x-field label="Motivo / Observaciones">
-                            <x-input placeholder="Ej. Control de vacunas, decaimiento..." />
-                        </x-field>
-
-                        <div class="mt-6 flex justify-end gap-2.5 pt-3 border-t border-slate-100">
-                            <x-button variant="secondary" @click="newAppointmentModal = false">
-                                Cancelar
-                            </x-button>
-                            <x-button variant="primary" icon="check" @click="newAppointmentModal = false; $store.toast.success('Cita agendada correctamente.')">
-                                Guardar Cita
-                            </x-button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+    <div class="dashboard-page">
 
         <!-- Encabezado del área principal (Título + Bienvenida + Fecha + Botón Nueva Cita) -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Dashboard</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Inicio</h1>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     Bienvenido de nuevo, <span class="font-medium text-slate-800 dark:text-slate-200">{{ $user->nombre_completo }}</span>.
                 </p>
@@ -102,18 +22,22 @@
                     <span>{{ ucfirst(Carbon\Carbon::now()->locale('es')->isoFormat('ddd, D MMM YYYY')) }}</span>
                 </div>
 
-                <!-- Botón primario azul índigo "+" ("Nueva cita") -->
-                <x-button
-                    type="button"
-                    variant="primary"
-                    icon="plus"
-                    class="shadow-sm"
-                    @click="newAppointmentModal = true"
-                >
-                    Nueva cita
-                </x-button>
             </div>
         </div>
+
+        @if ($shortcuts)
+            <section class="mb-8" aria-labelledby="accesos-rapidos">
+                <h2 id="accesos-rapidos" class="mb-3 text-base font-bold text-slate-900 dark:text-slate-100">Accesos rápidos</h2>
+                <div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 xl:grid-cols-4">
+                    @foreach ($shortcuts as $route => $link)
+                        <a href="{{ route($route) }}" class="focus-ring flex min-h-14 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:border-primary-400 hover:bg-primary-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-400">
+                            <i data-lucide="{{ $link['icon'] }}" class="size-5 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden="true"></i>
+                            <span>{{ $link['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <!-- Fila de Tarjetas KPI (Grid de 4 columnas) -->
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
@@ -128,39 +52,227 @@
             @endforeach
         </div>
 
-        <!-- Gráficas Reales del Dashboard (Chart.js — Mejora 3.1) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8" x-data="dashboardChartsManager(@js($chartData ?? []))">
-            <!-- Card Gráfico Citas (Últimos 7 días) -->
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <!-- Secciones Operativas: Citas del Día y Paneles de Información -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Columna Izquierda (2 cols): Listado de Citas de Hoy -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900">Citas por Estado</h3>
-                        <p class="text-xs text-slate-500">Últimos 7 días de actividad médica</p>
+                        <h2 class="text-base font-bold text-slate-900 tracking-tight">Citas programadas para hoy</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Control de admisiones y atenciones del día</p>
                     </div>
-                    <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">7 días</span>
+
+                    @if ($user->canAccessModule('citas'))
+                        <a href="{{ route('citas.index') }}" class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline">
+                            Ver agenda completa →
+                        </a>
+                    @endif
                 </div>
-                <div class="mt-4 h-64">
-                    <canvas id="dashboardCitasChart"></canvas>
+
+                @if ($citasHoy->isEmpty())
+                    <x-empty-state
+                        icon="calendar"
+                        title="No hay citas registradas para hoy"
+                        description="Los turnos agendados para esta fecha se mostrarán aquí de forma cronológica."
+                    >
+                        <x-slot:action>
+                            @if ($user->canAccessModule('citas'))
+                                <a href="{{ route('citas.index') }}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50 focus-ring">
+                                    <i data-lucide="calendar-plus" class="size-4"></i>
+                                    <span>Ver agenda</span>
+                                </a>
+                            @endif
+                        </x-slot:action>
+                    </x-empty-state>
+                @else
+                    <x-table :headers="['Hora', 'Paciente / Dueño', 'Servicio', 'Profesional', 'Estado', 'Acción']">
+                        @foreach ($citasHoy as $cita)
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="px-5 py-3.5 whitespace-nowrap font-semibold text-slate-900">
+                                    {{ Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('H:i') }}
+                                </td>
+                                <td class="px-5 py-3.5">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">
+                                            {{ strtoupper(substr($cita->paciente?->nombre ?? 'P', 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-slate-900">{{ $cita->paciente?->nombre ?? 'Paciente #' . $cita->id_paciente }}</p>
+                                            <p class="text-xs text-slate-500">{{ $cita->paciente?->propietario?->persona?->nombre ?? 'Propietario' }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3.5 text-xs text-slate-600">
+                                    {{ $cita->detalles->first()?->servicio?->nombre ?? 'Consulta' }}
+                                </td>
+                                <td class="px-5 py-3.5 text-xs text-slate-600">
+                                    {{ $cita->profesional?->persona?->nombre ?? 'Por asignar' }}
+                                </td>
+                                <td class="px-5 py-3.5 whitespace-nowrap">
+                                    <x-state-badge :value="$cita->estado" />
+                                </td>
+                                <td class="px-5 py-3.5 whitespace-nowrap text-right">
+                                    <button
+                                        type="button"
+                                        class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                                        title="Opciones"
+                                    >
+                                        <i data-lucide="more-horizontal" class="size-4"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </x-table>
+                @endif
+
+                <!-- Sala de Espera / Pacientes en curso -->
+                <div class="dashboard-panel rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                                <i data-lucide="clock" class="size-4.5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Sala de Espera y Atenciones en Curso</h3>
+                                <p class="text-xs text-slate-500">Mascotas listas para consultorio o baño</p>
+                            </div>
+                        </div>
+                        <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-600/20">
+                            {{ $salaEsperaCount }} en espera
+                        </span>
+                    </div>
+
+                    @if ($salaEspera->isEmpty())
+                        <div class="py-6 text-center text-slate-400 text-xs">
+                            <i data-lucide="check-circle" class="size-6 mx-auto mb-1 text-slate-300"></i>
+                            <p>No hay pacientes en espera en este momento.</p>
+                        </div>
+                    @else
+                        <div class="divide-y divide-slate-100 mt-2">
+                            @foreach ($salaEspera as $atencion)
+                                <div class="flex items-center justify-between py-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 font-semibold text-xs">
+                                            {{ strtoupper(substr($atencion->paciente?->nombre ?? 'P', 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-slate-900">{{ $atencion->paciente?->nombre }}</p>
+                                            <p class="text-xs text-slate-500">Atendido por: {{ $atencion->profesional?->persona?->nombre ?? 'Personal de turno' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <x-state-badge :value="$atencion->estado === 'PENDIENTE' ? 'EN_ESPERA' : $atencion->estado" />
+                                        <x-button size="sm" variant="secondary">Ver</x-button>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
+
             </div>
 
-            <!-- Card Gráfico Ingresos (Últimos 30 días) -->
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <div>
-                        <h3 class="text-sm font-bold text-slate-900">Ingresos Diarios de Caja</h3>
-                        <p class="text-xs text-slate-500">Comportamiento financiero en los últimos 30 días</p>
+            <!-- Columna Derecha (1 col): Alertas del Sistema y Recordatorios -->
+            <div class="space-y-6">
+
+                <!-- Alertas de Inventario Médico -->
+                <div class="dashboard-panel rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <div class="flex size-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+                                <i data-lucide="alert-triangle" class="size-4.5"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-900">Alertas de Inventario</h3>
+                        </div>
+                        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 ring-1 ring-inset ring-rose-600/20">
+                            {{ $stockBajoCount + $vencimientosCount }} alertas
+                        </span>
                     </div>
-                    <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">30 días</span>
+
+                    <div class="mt-4 space-y-3">
+                        @if ($stockBajoCount > 0)
+                            <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
+                                <p class="text-xs font-bold text-amber-900 uppercase tracking-wider">Stock Mínimo Alcanzado</p>
+                                <p class="text-xs text-amber-700 mt-0.5">Hay {{ $stockBajoCount }} producto(s) con existencia menor o igual al umbral.</p>
+                                <div class="mt-2 space-y-1">
+                                    @foreach ($productosStockBajo as $prod)
+                                        <div class="flex items-center justify-between text-xs text-amber-900 bg-white/80 px-2 py-1 rounded">
+                                            <span class="font-medium truncate">{{ $prod->nombre }}</span>
+                                            <span class="font-bold">{{ $prod->stock_actual }} / {{ $prod->stock_minimo }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        @if ($vencimientosCount > 0)
+                            <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-3">
+                                <p class="text-xs font-bold text-rose-900 uppercase tracking-wider">Medicamentos por Vencer (&le; 30 días)</p>
+                                <p class="text-xs text-rose-700 mt-0.5">Hay {{ $vencimientosCount }} lote(s) próximo(s) a expirar.</p>
+                                <div class="mt-2 space-y-1">
+                                    @foreach ($lotesPorVencer as $lote)
+                                        <div class="flex items-center justify-between text-xs text-rose-900 bg-white/80 px-2 py-1 rounded">
+                                            <span class="font-medium truncate">{{ $lote->producto?->nombre ?? 'Lote #' . $lote->id_lote }}</span>
+                                            <span class="font-semibold">{{ Carbon\Carbon::parse($lote->fecha_vencimiento)->format('d/m/Y') }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        @if ($stockBajoCount === 0 && $vencimientosCount === 0)
+                            <div class="py-6 text-center text-slate-400 text-xs">
+                                <i data-lucide="shield-check" class="size-6 mx-auto mb-1 text-emerald-500"></i>
+                                <p>Inventario al día sin alertas activas.</p>
+                            </div>
+                        @endif
+                    </div>
                 </div>
-                <div class="mt-4 h-64">
-                    <canvas id="dashboardIngresosChart"></canvas>
+
+                <!-- Próximos Recordatorios -->
+                <div class="dashboard-panel rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <div class="flex size-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+                                <i data-lucide="bell" class="size-4.5"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-900">Recordatorios (7 días)</h3>
+                        </div>
+                        <span class="text-xs text-slate-400 font-medium">Controles / Vacunas</span>
+                    </div>
+
+                    @if ($recordatorios->isEmpty())
+                        <div class="py-6 text-center text-slate-400 text-xs">
+                            <i data-lucide="bell-off" class="size-6 mx-auto mb-1 text-slate-300"></i>
+                            <p>No hay recordatorios pendientes para esta semana.</p>
+                        </div>
+                    @else
+                        <div class="mt-3 space-y-2.5">
+                            @foreach ($recordatorios as $rec)
+                                <div class="flex items-start justify-between p-2.5 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-900">{{ $rec->paciente?->nombre }}</p>
+                                        <p class="text-[11px] text-slate-500">{{ $rec->tipo }} · {{ $rec->paciente?->propietario?->persona?->nombre ?? 'Propietario' }}</p>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
+                                        {{ Carbon\Carbon::parse($rec->fecha_hora_programada)->format('d/m H:i') }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
+
             </div>
+
         </div>
 
+
+
         <!-- Panel de Gráfica Ancho: "Carga de trabajo de hoy" -->
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card mb-8">
+        <div class="dashboard-panel rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card mb-8">
             
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-100">
                 <div>
@@ -182,10 +294,12 @@
                         </div>
                     @endif
 
-                    <a href="#agenda" class="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline">
-                        <span>Abrir calendario</span>
-                        <i data-lucide="chevron-right" class="size-3.5"></i>
-                    </a>
+                    @if ($user->canAccessModule('citas'))
+                        <a href="{{ route('citas.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline">
+                            <span>Abrir calendario</span>
+                            <i data-lucide="chevron-right" class="size-3.5"></i>
+                        </a>
+                    @endif
                 </div>
             </div>
 
@@ -260,219 +374,75 @@
             </div>
         </div>
 
-        <!-- Secciones Operativas: Citas del Día y Paneles de Información -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            <!-- Columna Izquierda (2 cols): Listado de Citas de Hoy -->
-            <div class="lg:col-span-2 space-y-6">
-                
-                <div class="flex items-center justify-between">
+
+        <!-- Gráficas Reales del Panel principal (Chart.js — Mejora 3.1) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8" x-data="dashboardChartsManager(@js($chartData ?? []))">
+            <!-- Card Gráfico Citas (Últimos 7 días) -->
+            <div class="dashboard-panel rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900 tracking-tight">Citas programadas para hoy</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Control de admisiones y atenciones del día</p>
+                        <h3 class="text-sm font-bold text-slate-900">Citas por Estado</h3>
+                        <p class="text-xs text-slate-500">Últimos 7 días de actividad médica</p>
                     </div>
-
-                    <a href="#ver-todas" class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline">
-                        Ver agenda completa →
-                    </a>
+                    <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">7 días</span>
                 </div>
-
-                @if ($citasHoy->isEmpty())
-                    <x-empty-state
-                        icon="calendar"
-                        title="No hay citas registradas para hoy"
-                        description="Los turnos agendados para esta fecha se mostrarán aquí de forma cronológica."
-                    >
-                        <x-slot:action>
-                            <x-button variant="secondary" icon="plus" @click="newAppointmentModal = true">
-                                Agendar primera cita
-                            </x-button>
-                        </x-slot:action>
-                    </x-empty-state>
-                @else
-                    <x-table :headers="['Hora', 'Paciente / Dueño', 'Servicio', 'Profesional', 'Estado', 'Acción']">
-                        @foreach ($citasHoy as $cita)
-                            <tr class="hover:bg-slate-50/70 transition-colors">
-                                <td class="px-5 py-3.5 whitespace-nowrap font-semibold text-slate-900">
-                                    {{ Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('H:i') }}
-                                </td>
-                                <td class="px-5 py-3.5">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">
-                                            {{ strtoupper(substr($cita->paciente?->nombre ?? 'P', 0, 1)) }}
-                                        </div>
-                                        <div>
-                                            <p class="font-semibold text-slate-900">{{ $cita->paciente?->nombre ?? 'Paciente #' . $cita->id_paciente }}</p>
-                                            <p class="text-xs text-slate-500">{{ $cita->paciente?->propietario?->persona?->nombre ?? 'Propietario' }}</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-5 py-3.5 text-xs text-slate-600">
-                                    {{ $cita->detalles->first()?->servicio?->nombre ?? 'Consulta' }}
-                                </td>
-                                <td class="px-5 py-3.5 text-xs text-slate-600">
-                                    {{ $cita->profesional?->persona?->nombre ?? 'Por asignar' }}
-                                </td>
-                                <td class="px-5 py-3.5 whitespace-nowrap">
-                                    <x-state-badge :value="$cita->estado" />
-                                </td>
-                                <td class="px-5 py-3.5 whitespace-nowrap text-right">
-                                    <button
-                                        type="button"
-                                        class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                                        title="Opciones"
-                                    >
-                                        <i data-lucide="more-horizontal" class="size-4"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </x-table>
-                @endif
-
-                <!-- Sala de Espera / Pacientes en curso -->
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <div class="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                                <i data-lucide="clock" class="size-4.5"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-bold text-slate-900">Sala de Espera y Atenciones en Curso</h3>
-                                <p class="text-xs text-slate-500">Mascotas listas para consultorio o baño</p>
-                            </div>
-                        </div>
-                        <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-600/20">
-                            {{ $salaEsperaCount }} en espera
-                        </span>
-                    </div>
-
-                    @if ($salaEspera->isEmpty())
-                        <div class="py-6 text-center text-slate-400 text-xs">
-                            <i data-lucide="check-circle" class="size-6 mx-auto mb-1 text-slate-300"></i>
-                            <p>No hay pacientes en espera en este momento.</p>
-                        </div>
-                    @else
-                        <div class="divide-y divide-slate-100 mt-2">
-                            @foreach ($salaEspera as $atencion)
-                                <div class="flex items-center justify-between py-3">
-                                    <div class="flex items-center gap-3">
-                                        <div class="flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 font-semibold text-xs">
-                                            {{ strtoupper(substr($atencion->paciente?->nombre ?? 'P', 0, 1)) }}
-                                        </div>
-                                        <div>
-                                            <p class="text-sm font-semibold text-slate-900">{{ $atencion->paciente?->nombre }}</p>
-                                            <p class="text-xs text-slate-500">Atendido por: {{ $atencion->profesional?->persona?->nombre ?? 'Personal de turno' }}</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-3">
-                                        <x-state-badge :value="$atencion->estado" />
-                                        <x-button size="sm" variant="secondary">Ver</x-button>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
+                <div class="mt-4 h-64">
+                    <canvas id="dashboardCitasChart"></canvas>
                 </div>
-
             </div>
 
-            <!-- Columna Derecha (1 col): Alertas del Sistema y Recordatorios -->
-            <div class="space-y-6">
-
-                <!-- Alertas de Inventario Médico -->
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2">
-                            <div class="flex size-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
-                                <i data-lucide="alert-triangle" class="size-4.5"></i>
-                            </div>
-                            <h3 class="text-sm font-bold text-slate-900">Alertas de Inventario</h3>
-                        </div>
-                        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 ring-1 ring-inset ring-rose-600/20">
-                            {{ $stockBajoCount + $vencimientosCount }} alertas
-                        </span>
+            <!-- Card Gráfico Ingresos (Últimos 30 días) -->
+            <div class="dashboard-panel rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Ingresos Diarios de Caja</h3>
+                        <p class="text-xs text-slate-500">Comportamiento financiero en los últimos 30 días</p>
                     </div>
-
-                    <div class="mt-4 space-y-3">
-                        @if ($stockBajoCount > 0)
-                            <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
-                                <p class="text-xs font-bold text-amber-900 uppercase tracking-wider">Stock Mínimo Alcanzado</p>
-                                <p class="text-xs text-amber-700 mt-0.5">Hay {{ $stockBajoCount }} producto(s) con existencia menor o igual al umbral.</p>
-                                <div class="mt-2 space-y-1">
-                                    @foreach ($productosStockBajo as $prod)
-                                        <div class="flex items-center justify-between text-xs text-amber-900 bg-white/80 px-2 py-1 rounded">
-                                            <span class="font-medium truncate">{{ $prod->nombre }}</span>
-                                            <span class="font-bold">{{ $prod->stock_actual }} / {{ $prod->stock_minimo }}</span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-
-                        @if ($vencimientosCount > 0)
-                            <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-3">
-                                <p class="text-xs font-bold text-rose-900 uppercase tracking-wider">Medicamentos por Vencer (&le; 30 días)</p>
-                                <p class="text-xs text-rose-700 mt-0.5">Hay {{ $vencimientosCount }} lote(s) próximo(s) a expirar.</p>
-                                <div class="mt-2 space-y-1">
-                                    @foreach ($lotesPorVencer as $lote)
-                                        <div class="flex items-center justify-between text-xs text-rose-900 bg-white/80 px-2 py-1 rounded">
-                                            <span class="font-medium truncate">{{ $lote->producto?->nombre ?? 'Lote #' . $lote->id_lote }}</span>
-                                            <span class="font-semibold">{{ Carbon\Carbon::parse($lote->fecha_vencimiento)->format('d/m/Y') }}</span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-
-                        @if ($stockBajoCount === 0 && $vencimientosCount === 0)
-                            <div class="py-6 text-center text-slate-400 text-xs">
-                                <i data-lucide="shield-check" class="size-6 mx-auto mb-1 text-emerald-500"></i>
-                                <p>Inventario al día sin alertas activas.</p>
-                            </div>
-                        @endif
-                    </div>
+                    <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">30 días</span>
                 </div>
-
-                <!-- Próximos Recordatorios -->
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2">
-                            <div class="flex size-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
-                                <i data-lucide="bell" class="size-4.5"></i>
-                            </div>
-                            <h3 class="text-sm font-bold text-slate-900">Recordatorios (7 días)</h3>
-                        </div>
-                        <span class="text-xs text-slate-400 font-medium">Controles / Vacunas</span>
-                    </div>
-
-                    @if ($recordatorios->isEmpty())
-                        <div class="py-6 text-center text-slate-400 text-xs">
-                            <i data-lucide="bell-off" class="size-6 mx-auto mb-1 text-slate-300"></i>
-                            <p>No hay recordatorios pendientes para esta semana.</p>
-                        </div>
-                    @else
-                        <div class="mt-3 space-y-2.5">
-                            @foreach ($recordatorios as $rec)
-                                <div class="flex items-start justify-between p-2.5 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                                    <div>
-                                        <p class="text-xs font-bold text-slate-900">{{ $rec->paciente?->nombre }}</p>
-                                        <p class="text-[11px] text-slate-500">{{ $rec->tipo }} · {{ $rec->paciente?->propietario?->persona?->nombre ?? 'Propietario' }}</p>
-                                    </div>
-                                    <span class="text-[11px] font-semibold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                                        {{ Carbon\Carbon::parse($rec->fecha_hora_programada)->format('d/m H:i') }}
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
+                <div class="mt-4 h-64">
+                    <canvas id="dashboardIngresosChart"></canvas>
                 </div>
-
             </div>
-
         </div>
 
     </div>
+
+    <style>
+        .dashboard-page .dashboard-panel {
+            border-radius: 1rem;
+            transition: border-color .18s ease, box-shadow .18s ease;
+        }
+        .dashboard-page .dashboard-panel:hover {
+            border-color: rgba(99, 102, 241, .24);
+            box-shadow: 0 10px 26px -18px rgba(15, 23, 42, .36);
+        }
+        .dark .dashboard-page .dashboard-panel {
+            background-color: #0f172a;
+            border-color: #273449;
+        }
+        .dark .dashboard-page .dashboard-panel .text-slate-900,
+        .dark .dashboard-page .dashboard-panel .text-slate-800 {
+            color: #f1f5f9;
+        }
+        .dark .dashboard-page .dashboard-panel .text-slate-600,
+        .dark .dashboard-page .dashboard-panel .text-slate-500 {
+            color: #aab8ca;
+        }
+        .dark .dashboard-page .dashboard-panel .border-slate-100 {
+            border-color: #273449;
+        }
+        .dark .dashboard-page .dashboard-panel .bg-white {
+            background-color: #172235;
+        }
+        .dark .dashboard-page .dashboard-panel .bg-slate-50,
+        .dark .dashboard-page .dashboard-panel .bg-slate-50\/50 {
+            background-color: #162133;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .dashboard-page .dashboard-panel { transition: none; }
+        }
+    </style>
 
     <script>
     function dashboardChartsManager(data) {
@@ -533,7 +503,7 @@
                     data: {
                         labels: this.chartData.ingresos?.labels || [],
                         datasets: [{
-                            label: 'Ingresos (Gs.)',
+                            label: 'Ingresos (Bs.)',
                             data: this.chartData.ingresos?.valores || [],
                             borderColor: '#6366f1',
                             backgroundColor: 'rgba(99, 102, 241, 0.12)',
@@ -551,7 +521,7 @@
                             tooltip: {
                                 callbacks: {
                                     label: function(context) {
-                                        return 'Gs. ' + Number(context.raw).toLocaleString('es-PY');
+                                        return 'Bs ' + Number(context.raw).toLocaleString('es-BO');
                                     }
                                 }
                             }
@@ -561,7 +531,7 @@
                                 beginAtZero: true,
                                 ticks: {
                                     font: { size: 10 },
-                                    callback: function(v) { return 'Gs. ' + Number(v).toLocaleString('es-PY'); }
+                                    callback: function(v) { return 'Bs ' + Number(v).toLocaleString('es-BO'); }
                                 }
                             },
                             x: { grid: { display: false }, ticks: { font: { size: 10 }, maxTicksLimit: 10 } }

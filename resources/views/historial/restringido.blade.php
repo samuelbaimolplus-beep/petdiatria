@@ -49,12 +49,12 @@
                 class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors shadow-sm"
             >
                 <i data-lucide="arrow-left" class="size-4 mr-2"></i>
-                <span>Volver al Dashboard</span>
+                <span>Volver al Panel principal</span>
             </a>
 
             @if (isset($paciente))
                 <a
-                    href="{{ route('clientes.show', $paciente->id_propietario) }}"
+                    href="{{ $paciente->id_propietario ? route('clientes.show', $paciente->id_propietario) : route('clientes.index') }}"
                     class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                     <span>Ficha del Propietario</span>

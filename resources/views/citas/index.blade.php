@@ -2,7 +2,7 @@
     <div
         x-data="{
             activeTab: '{{ $vista === 'bloqueos' ? 'bloqueos' : ($vista === 'lista' ? 'lista' : 'agenda') }}',
-            createModalOpen: false,
+            createModalOpen: @js((bool) request('nuevo') || session('error_al_agendar_cita', false)),
             urgentModalOpen: false,
             rescheduleModalOpen: false,
             cancelModalOpen: false,
@@ -48,26 +48,28 @@
                 </p>
             </div>
 
-            @if (! $isReadOnly)
-                <div class="flex items-center gap-2.5">
-                    <!-- Botón Atención Urgente -->
-                    <button
-                        type="button"
-                        @click="urgentModalOpen = true"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition-colors shadow-sm"
-                    >
-                        <i data-lucide="zap" class="size-4 text-rose-600"></i>
-                        <span>Atención Urgente</span>
-                    </button>
+            <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="{{ route('citas.disponibilidad') }}" class="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-700">Consultar disponibilidad <x-cu-marker code="CU14" /></a>
+                @if (! $isReadOnly)
+                    @if (auth()->user()->canAccessModule('atenciones', 'write'))
+                        <a href="{{ route('atenciones.create-urgente') }}" class="rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-700">Registrar urgencia <x-cu-marker code="CU15" /></a>
+                    @endif
 
                     <!-- Botón Nueva Cita -->
                     <x-button variant="primary" @click="createModalOpen = true">
                         <i data-lucide="plus" class="size-4 mr-1.5"></i>
-                        <span>Nueva Cita</span>
+                        <span>Agendar cita <x-cu-marker code="CU13" /></span>
                     </x-button>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
+
+        @if (session('success'))
+            <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">{{ session('success') }}</p>
+        @endif
+        @if ($errors->any() && (! session('error_al_agendar_cita') || $isReadOnly))
+            <p role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{{ $errors->first() }}</p>
+        @endif
 
         <!-- Fila de métricas KPI rápidas -->
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -189,7 +191,7 @@
                         class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors {{ $vista === 'bloqueos' ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}"
                     >
                         <i data-lucide="user-x" class="size-3.5"></i>
-                        <span>Disponibilidad y Bloqueos</span>
+                        <span>Ausencias y bloqueos <x-cu-marker code="CU30" /></span>
                     </a>
                 </div>
             </div>
@@ -267,27 +269,22 @@
             @if ($vista === 'dia')
                 <div class="space-y-4">
                     <div class="flex items-center justify-between text-xs text-slate-500 border-b border-slate-100 pb-2">
-                        <span>Horario de atención: 08:00 a 19:00</span>
+                        <span>Agenda del día</span>
                         <span>{{ $citas->count() }} citas registradas para este día</span>
                     </div>
 
                     @php
-                        // Bloques de horas de 8:00 a 18:00
-                        $horas = [
-                            '08:00', '09:00', '10:00', '11:00', '12:00',
-                            '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'
-                        ];
+                        $citasPorHora = $citas->filter(fn ($cita) => $cita->fecha_hora_inicio)
+                            ->groupBy(fn ($cita) => $cita->fecha_hora_inicio->format('H:00'));
+                        $horas = collect(range(8, 18))
+                            ->map(fn ($hora) => sprintf('%02d:00', $hora))
+                            ->merge($citasPorHora->keys())->unique()->sort();
                     @endphp
 
                     <div class="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white overflow-hidden shadow-sm">
                         @foreach ($horas as $hora)
                             @php
-                                $horaCarbon = \Carbon\Carbon::parse($fecha->format('Y-m-d') . ' ' . $hora);
-                                $citasEnHora = $citas->filter(function ($c) use ($horaCarbon) {
-                                    if (!$c->fecha_hora_inicio) return false;
-                                    $inicio = \Carbon\Carbon::parse($c->fecha_hora_inicio);
-                                    return $inicio->format('H') === $horaCarbon->format('H');
-                                });
+                                $citasEnHora = $citasPorHora->get($hora, collect());
                             @endphp
 
                             <div class="flex flex-col sm:flex-row items-stretch sm:items-start p-4 hover:bg-slate-50/50 transition-colors">
@@ -301,7 +298,7 @@
                                 <div class="flex-1 space-y-2">
                                     @forelse ($citasEnHora as $cita)
                                         @php
-                                            $estado = $cita->estado ?? 'PENDIENTE';
+                                            $estado = $cita->estado === 'NO_ASISTIO' ? 'INASISTENCIA' : ($cita->estado ?? 'PENDIENTE');
                                             $colorClase = match($estado) {
                                                 'CONFIRMADA' => 'border-emerald-200 bg-emerald-50/40 text-emerald-900',
                                                 'EN_ATENCION' => 'border-primary-300 bg-primary-50/50 text-primary-900 ring-2 ring-primary-500/20',
@@ -314,7 +311,7 @@
                                             $finHora = $cita->fecha_hora_fin ? \Carbon\Carbon::parse($cita->fecha_hora_fin)->format('H:i') : '--:--';
                                         @endphp
 
-                                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border p-3.5 transition-shadow hover:shadow-md {{ $colorClase }}">
+                                        <div id="cita-{{ $cita->id_cita }}" class="scroll-mt-24 target:ring-2 target:ring-primary-500 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border p-3.5 transition-shadow hover:shadow-md {{ $colorClase }}">
                                             <!-- Info Paciente y Cita -->
                                             <div class="flex items-start gap-3">
                                                 <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary-700 shadow-sm border border-slate-200/60 font-bold text-sm">
@@ -392,7 +389,7 @@
 
                                             <!-- Acciones sobre la Cita -->
                                             @if (! $isReadOnly && ! in_array($estado, ['COMPLETADA', 'CANCELADA']))
-                                                <div class="flex items-center gap-1.5 self-end md:self-center shrink-0">
+                                                <div class="flex flex-wrap items-center gap-1.5 self-end md:self-center">
                                                     <!-- Pasar a Atención -->
                                                     @if ($estado === 'CONFIRMADA')
                                                         <form action="{{ route('citas.cambiar-estado', $cita->id_cita) }}" method="POST">
@@ -450,23 +447,25 @@
                                                     <button
                                                         type="button"
                                                         @click="openReschedule(@js($cita))"
-                                                        class="inline-flex size-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                                                        class="inline-flex min-h-8 items-center gap-1 px-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                                                         title="Reprogramar fecha u hora"
                                                     >
                                                         <i data-lucide="calendar-clock" class="size-3.5"></i>
+                                                        <span>Reprogramar</span>
                                                     </button>
 
                                                     <!-- Marcar Inasistencia -->
-                                                    @if ($estado !== 'EN_ATENCION')
+                                                    @if ($puedeRegistrarInasistencia && $cita->admiteInasistencia())
                                                         <form action="{{ route('citas.cambiar-estado', $cita->id_cita) }}" method="POST">
                                                             @csrf
                                                             <input type="hidden" name="estado" value="INASISTENCIA">
                                                             <button
                                                                 type="submit"
-                                                                class="inline-flex size-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                                                                class="inline-flex min-h-8 items-center gap-1 px-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
                                                                 title="Marcar inasistencia"
                                                             >
                                                                 <i data-lucide="user-x" class="size-3.5"></i>
+                                                        <span>Marcar inasistencia <x-cu-marker code="CU36" /></span>
                                                             </button>
                                                         </form>
                                                     @endif
@@ -475,10 +474,11 @@
                                                     <button
                                                         type="button"
                                                         @click="openCancel(@js($cita))"
-                                                        class="inline-flex size-8 items-center justify-center rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 transition-colors"
+                                                        class="inline-flex min-h-8 items-center gap-1 px-2 text-xs rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 transition-colors"
                                                         title="Cancelar cita"
                                                     >
                                                         <i data-lucide="x" class="size-3.5"></i>
+                                                        <span>Cancelar</span>
                                                     </button>
                                                 </div>
                                             @endif
@@ -514,7 +514,7 @@
                             <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
                                 @forelse ($citas as $cita)
                                     @php
-                                        $estado = $cita->estado ?? 'PENDIENTE';
+                                        $estado = $cita->estado === 'NO_ASISTIO' ? 'INASISTENCIA' : ($cita->estado ?? 'PENDIENTE');
                                         $inicioHora = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('H:i') : '--:--';
                                         $fechaStr = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('d/m/Y') : '--';
                                     @endphp
@@ -564,7 +564,7 @@
                                             </x-badge>
                                         </td>
                                         <td class="px-5 py-4 whitespace-nowrap text-right">
-                                            <div class="flex items-center justify-end gap-1.5">
+                                            <div class="flex flex-wrap items-center justify-end gap-1.5">
                                                 @if (! $isReadOnly && ! in_array($estado, ['COMPLETADA', 'CANCELADA']))
                                                     @php
                                                         $telCitaList = preg_replace('/[^0-9]/', '', $cita->paciente?->propietario?->persona?->telefono ?? '');
@@ -588,19 +588,32 @@
                                                     <button
                                                         type="button"
                                                         @click="openReschedule(@js($cita))"
-                                                        class="inline-flex size-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
+                                                        class="inline-flex min-h-8 items-center gap-1 px-2 text-xs rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
                                                         title="Reprogramar"
                                                     >
                                                         <i data-lucide="calendar-clock" class="size-3.5"></i>
+                                                        <span>Reprogramar</span>
                                                     </button>
+
+                                                    @if ($puedeRegistrarInasistencia && $cita->admiteInasistencia())
+                                                        <form action="{{ route('citas.cambiar-estado', $cita->id_cita) }}" method="POST">
+                                                            @csrf
+                                                            <input type="hidden" name="estado" value="INASISTENCIA">
+                                                            <button type="submit" class="focus-ring inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-xs text-slate-700 hover:bg-slate-100">
+                                                                <i data-lucide="user-x" class="size-3.5" aria-hidden="true"></i>
+                                                                Marcar inasistencia <x-cu-marker code="CU36" />
+                                                            </button>
+                                                        </form>
+                                                    @endif
 
                                                     <button
                                                         type="button"
                                                         @click="openCancel(@js($cita))"
-                                                        class="inline-flex size-7 items-center justify-center rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50"
+                                                        class="inline-flex min-h-8 items-center gap-1 px-2 text-xs rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50"
                                                         title="Cancelar"
                                                     >
                                                         <i data-lucide="x" class="size-3.5"></i>
+                                                        <span>Cancelar</span>
                                                     </button>
                                                 @endif
                                             </div>
@@ -647,6 +660,7 @@
                         @endif
                     </div>
 
+                    @include('citas._editar_bloqueos', ['bloqueosEditables'=>$bloqueos])
                     <!-- Tabla de Bloqueos de Agenda Registrados -->
                     <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-card">
                         <div class="px-5 py-3.5 border-b border-slate-100 font-bold text-sm text-slate-800">
@@ -726,7 +740,7 @@
                                 <i data-lucide="calendar-plus" class="size-5"></i>
                             </div>
                             <div>
-                                <h3 class="text-base font-bold text-slate-900">Agendar Nueva Cita</h3>
+                                <h3 class="text-base font-bold text-slate-900">Agendar Nueva Cita <x-cu-marker code="CU13" /></h3>
                                 <p class="text-xs text-slate-500">Programación de consulta, vacunación o servicio estético</p>
                             </div>
                         </div>
@@ -735,15 +749,28 @@
                         </button>
                     </div>
 
-                    <form action="{{ route('citas.store') }}" method="POST">
+                    <form
+                        action="{{ route('citas.store') }}"
+                        method="POST"
+                        x-data="horariosReserva"
+                        data-inline-submit
+                        data-disponibilidad-url="{{ route('citas.disponibilidad') }}"
+                        data-hora-inicial="{{ old('hora', request('hora')) }}"
+                        @change="alCambiarDatos($event)"
+                        @submit="if (!hora || cargandoHorarios) $event.preventDefault()"
+                    >
                         @csrf
                         <div class="max-h-[75vh] overflow-y-auto p-6 space-y-4">
+                            <p role="status" data-async-status class="empty:hidden rounded-xl bg-slate-100 p-3 text-sm text-slate-800"></p>
+                            @if (session('error_al_agendar_cita'))
+                                <p role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{{ $errors->first() }}</p>
+                            @endif
                             <!-- Selección de Paciente -->
                             <x-field label="Paciente (Mascota)" :error="$errors->first('id_paciente')" required>
                                 <select name="id_paciente" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione un paciente...</option>
                                     @foreach ($pacientes as $pac)
-                                        <option value="{{ $pac->id_paciente }}">
+                                        <option value="{{ $pac->id_paciente }}" @selected(old('id_paciente', request('id_paciente')) == $pac->id_paciente)>
                                             {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Mestizo' }}) — Dueño: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }} (CI: {{ $pac->propietario?->persona?->documento }})
                                         </option>
                                     @endforeach
@@ -752,10 +779,10 @@
 
                             <!-- Selección de Profesional -->
                             <x-field label="Profesional Asignado" :error="$errors->first('id_profesional')" required>
-                                <select name="id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                <select name="id_profesional" x-profesionales="criteriosProfesionales" data-profesionales-url="{{ route('profesionales.compatibles') }}" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione un profesional...</option>
                                     @foreach ($profesionales as $prof)
-                                        <option value="{{ $prof->id_persona }}">
+                                        <option value="{{ $prof->id_persona }}" @selected(old('id_profesional', request('id_profesional')) == $prof->id_persona)>
                                             Dr(a). {{ $prof->persona?->nombre }} {{ $prof->persona?->apellido1 }} — {{ $prof->especialidad }}
                                         </option>
                                     @endforeach
@@ -767,7 +794,7 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto rounded-xl border border-slate-200 p-3 bg-slate-50/40">
                                     @foreach ($servicios as $serv)
                                         <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer p-1 rounded hover:bg-white">
-                                            <input type="checkbox" name="id_servicio[]" value="{{ $serv->id_servicio }}" class="rounded border-slate-300 text-primary-600 focus:ring-primary-500">
+                                            <input type="checkbox" name="id_servicio[]" value="{{ $serv->id_servicio }}" @checked(in_array($serv->id_servicio, (array) old('id_servicio', request('servicios', [])))) class="rounded border-slate-300 text-primary-600 focus:ring-primary-500">
                                             <span class="font-medium">{{ $serv->nombre }}</span>
                                             <span class="text-slate-400 ml-auto">Bs. {{ number_format($serv->precio_base, 2) }}</span>
                                         </label>
@@ -775,33 +802,13 @@
                                 </div>
                             </x-field>
 
-                            <!-- Fecha y Hora -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <x-field label="Fecha" :error="$errors->first('fecha')" required>
-                                    <x-input type="date" name="fecha" value="{{ $fecha->format('Y-m-d') }}" required />
-                                </x-field>
-
-                                <x-field label="Hora Inicio" :error="$errors->first('hora')" required>
-                                    <x-input type="time" name="hora" value="09:00" required />
-                                </x-field>
-
-                                <x-field label="Duración Estimada" :error="$errors->first('duracion_minutos')">
-                                    <select name="duracion_minutos" class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
-                                        <option value="30">30 minutos</option>
-                                        <option value="45">45 minutos</option>
-                                        <option value="60">1 hora</option>
-                                        <option value="90">1 hora y media</option>
-                                    </select>
-                                </x-field>
-                            </div>
-
                             <!-- Origen y Servicio a Domicilio -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" x-data="{ aDomicilio: false }">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" x-data="{ aDomicilio: @js((bool) old('es_domicilio')) }">
                                 <x-field label="Origen de la Cita">
                                     <select name="origen" class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
-                                        <option value="PRESENCIAL">Presencial en Clínica</option>
-                                        <option value="TELEFONO">Llamada Telefónica</option>
-                                        <option value="WEB">Portal Web / Mensajería</option>
+                                        <option value="PRESENCIAL" @selected(old('origen', 'PRESENCIAL') === 'PRESENCIAL')>Presencial en Clínica</option>
+                                        <option value="TELEFONO" @selected(old('origen') === 'TELEFONO')>Llamada Telefónica</option>
+                                        <option value="WEB" @selected(old('origen') === 'WEB')>Portal Web / Mensajería</option>
                                     </select>
                                 </x-field>
 
@@ -813,16 +820,38 @@
                                 </div>
 
                                 <div class="sm:col-span-2" x-show="aDomicilio" x-cloak>
+                                    <x-field label="Unidad móvil" :error="$errors->first('id_vehiculo')">
+                                        <select name="id_vehiculo" :required="aDomicilio" :disabled="!aDomicilio" class="block w-full rounded border p-2">
+                                            <option value="">Selecciona una unidad...</option>
+                                            @foreach($unidadesDomicilio as $unidad)
+                                                <option value="{{ $unidad->id_vehiculo }}" @selected(old('id_vehiculo') == $unidad->id_vehiculo)>{{ $unidad->placa }} · {{ $unidad->modelo }}</option>
+                                            @endforeach
+                                        </select>
+                                    </x-field>
                                     <x-field label="Dirección para Domicilio">
-                                        <x-input type="text" name="direccion_domicilio" placeholder="Ej. Calle Los Álamos #320, Zona Norte" />
+                                        <x-input type="text" name="direccion_domicilio" value="{{ old('direccion_domicilio') }}" placeholder="Ej. Calle Los Álamos #320, Zona Norte" />
+                                    </x-field>
+                                    <x-field label="Costo de traslado (Bs.)" :error="$errors->first('costo_domicilio')">
+                                        <x-input type="number" name="costo_domicilio" min="0" step="0.01" value="{{ old('costo_domicilio') }}" />
                                     </x-field>
                                 </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <x-field label="Fecha" :error="$errors->first('fecha')" required>
+                                    <x-input type="date" name="fecha" value="{{ old('fecha', $fecha->format('Y-m-d')) }}" required />
+                                </x-field>
+
+                                <x-field :error="$errors->first('hora')">
+                                    <label for="hora-nueva-cita" class="block text-sm font-medium text-slate-700">Horario disponible <span class="text-rose-500">*</span></label>
+                                    <x-horario-reserva id="hora-nueva-cita" class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring disabled:opacity-60" />
+                                </x-field>
                             </div>
                         </div>
 
                         <div class="flex items-center justify-end gap-3 border-t border-slate-100 px-6 py-4 bg-slate-50/50">
                             <x-button variant="secondary" type="button" @click="createModalOpen = false">Cancelar</x-button>
-                            <x-button variant="primary" type="submit">Agendar Cita</x-button>
+                            <x-button variant="primary" type="submit" ::disabled="!hora || cargandoHorarios">Agendar Cita</x-button>
                         </div>
                     </form>
                 </div>
@@ -859,7 +888,7 @@
                                 <select name="id_paciente" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione el paciente que ingresa...</option>
                                     @foreach ($pacientes as $pac)
-                                        <option value="{{ $pac->id_paciente }}">
+                                        <option value="{{ $pac->id_paciente }}" @selected(request('id_paciente') == $pac->id_paciente)>
                                             {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Mestizo' }}) — Dueño: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }}
                                         </option>
                                     @endforeach
@@ -870,7 +899,7 @@
                                 <select name="id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione el profesional...</option>
                                     @foreach ($profesionales as $prof)
-                                        <option value="{{ $prof->id_persona }}">
+                                        <option value="{{ $prof->id_persona }}" @selected(request('id_profesional') == $prof->id_persona)>
                                             Dr(a). {{ $prof->persona?->nombre }} {{ $prof->persona?->apellido1 }} ({{ $prof->especialidad }})
                                         </option>
                                     @endforeach
@@ -910,7 +939,7 @@
                             <div class="flex size-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
                                 <i data-lucide="calendar-clock" class="size-5"></i>
                             </div>
-                            <h3 class="text-base font-bold text-slate-900">Reprogramar Cita</h3>
+                            <h3 class="text-base font-bold text-slate-900">Reprogramar Cita <x-cu-marker code="CU13" /></h3>
                         </div>
                         <button type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100" @click="rescheduleModalOpen = false">
                             <i data-lucide="x" class="size-5"></i>
@@ -924,7 +953,7 @@
                             <x-field label="Profesional Asignado" required>
                                 <select name="id_profesional" x-model="rescheduleData.id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     @foreach ($profesionales as $prof)
-                                        <option value="{{ $prof->id_persona }}">
+                                        <option value="{{ $prof->id_persona }}" @selected(request('id_profesional') == $prof->id_persona)>
                                             Dr(a). {{ $prof->persona?->nombre }} {{ $prof->persona?->apellido1 }}
                                         </option>
                                     @endforeach
@@ -962,7 +991,7 @@
                             <div class="flex size-9 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
                                 <i data-lucide="alert-triangle" class="size-5"></i>
                             </div>
-                            <h3 class="text-base font-bold text-rose-950">Cancelar Cita Médica</h3>
+                            <h3 class="text-base font-bold text-rose-950">Cancelar Cita Médica <x-cu-marker code="CU13" /></h3>
                         </div>
                         <button type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100" @click="cancelModalOpen = false">
                             <i data-lucide="x" class="size-5"></i>
@@ -1010,7 +1039,7 @@
                             <div class="flex size-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
                                 <i data-lucide="user-x" class="size-5"></i>
                             </div>
-                            <h3 class="text-base font-bold text-slate-900">Registrar Bloqueo de Agenda</h3>
+                            <h3 class="text-base font-bold text-slate-900">Registrar Bloqueo de Agenda <x-cu-marker code="CU30" /></h3>
                         </div>
                         <button type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100" @click="blockModalOpen = false">
                             <i data-lucide="x" class="size-5"></i>
@@ -1024,7 +1053,7 @@
                                 <select name="id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione el profesional...</option>
                                     @foreach ($profesionales as $prof)
-                                        <option value="{{ $prof->id_persona }}">
+                                        <option value="{{ $prof->id_persona }}" @selected(request('id_profesional') == $prof->id_persona)>
                                             Dr(a). {{ $prof->persona?->nombre }} {{ $prof->persona?->apellido1 }}
                                         </option>
                                     @endforeach

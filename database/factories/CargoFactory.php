@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Cargo;
-use App\Models\Cuenta;
-use App\Models\Tratamiento;
+use App\Modulos\AdministracionSeguridad\Models\Cargo;
+use App\Modulos\AdministracionSeguridad\Models\Cuenta;
+use App\Modulos\GestionClinica\Models\Tratamiento;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

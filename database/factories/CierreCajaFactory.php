@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\CierreCaja;
-use App\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\CajaPagos\Models\CierreCaja;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

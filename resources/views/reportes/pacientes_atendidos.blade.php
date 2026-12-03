@@ -4,6 +4,8 @@
 
 @section('content')
 <div class="space-y-6">
+    <x-errores-formulario />
+
     <!-- Header de navegación y acciones -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
         <div>
@@ -12,14 +14,11 @@
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 <span class="text-slate-800 font-medium">Pacientes Atendidos</span>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Reporte de Pacientes Atendidos</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Reporte de Pacientes Atendidos <x-cu-marker code="CU41" /></h1>
             <p class="text-sm text-slate-500">Mascotas atendidas en clínica y estética con distinción de atenciones regulares y de urgencia</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('reportes.exportar', array_merge(['tipo' => 'pacientes_atendidos'], request()->query())) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-xs">
-                <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Exportar CSV
-            </a>
+            <x-formatos-descarga ruta="reportes.exportar" :parametros="request()->except('tipo', 'page') + ['tipo' => 'pacientes_atendidos', 'tipo_atencion' => request('tipo')]" reporte etiqueta="Descargar pacientes atendidos" />
             <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-xs">
                 <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 Imprimir
@@ -96,7 +95,7 @@
                     <option value="URGENCIA" {{ ($filters['tipo'] ?? '') === 'URGENCIA' ? 'selected' : '' }}>Solo Urgencias</option>
                     <option value="REGULAR" {{ ($filters['tipo'] ?? '') === 'REGULAR' ? 'selected' : '' }}>Solo Regulares / Consultas</option>
                     <option value="CLINICA" {{ ($filters['tipo'] ?? '') === 'CLINICA' ? 'selected' : '' }}>Clínica Veterinaria</option>
-                    <option value="ESTETICA" {{ ($filters['tipo'] ?? '') === 'ESTETICA' ? 'selected' : '' }}>Peluquería & Spa</option>
+                    <option value="ESTETICA" {{ ($filters['tipo'] ?? '') === 'ESTETICA' ? 'selected' : '' }}>Peluquería y baño</option>
                 </select>
             </div>
             <div>
@@ -188,7 +187,7 @@
                                     </span>
                                 @elseif($at->atencionEstetica)
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-100">
-                                        Estética / Spa
+                                        Estética y baño
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">

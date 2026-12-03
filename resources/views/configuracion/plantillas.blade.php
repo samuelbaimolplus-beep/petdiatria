@@ -59,6 +59,7 @@
 
             <form action="{{ route('configuracion.plantillas.update') }}" method="POST" class="space-y-5">
                 @csrf
+                @method('PUT')
 
                 <!-- Asunto -->
                 <div>

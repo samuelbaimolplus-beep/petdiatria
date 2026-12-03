@@ -330,8 +330,10 @@
                         </p>
 
                         <div class="flex flex-col sm:flex-row items-center gap-6 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                            @if($qrCodeUrl)
-                                <img src="{{ $qrCodeUrl }}" alt="Código QR 2FA" class="size-36 rounded-lg border border-slate-200 bg-white p-1 shadow-xs shrink-0">
+                            @if($otpAuthUri)
+                                <div data-qr-code data-qr-value="{{ $otpAuthUri }}" role="img" aria-label="Código QR para configurar la autenticación en dos pasos" class="size-36 rounded-lg border border-slate-200 bg-white p-1 shadow-xs shrink-0 flex items-center justify-center">
+                                    <span class="text-center text-[10px] text-slate-500">Preparando código QR…</span>
+                                </div>
                             @endif
                             <div class="space-y-2 text-xs text-slate-700">
                                 <p class="font-semibold text-slate-900">Paso 1: Escanea el código o escribe la clave secreta</p>

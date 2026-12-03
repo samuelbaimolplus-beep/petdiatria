@@ -24,7 +24,7 @@
         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-700 transition-colors focus-ring"
     >
         <i data-lucide="layout-dashboard" class="size-4"></i>
-        <span>Volver al Dashboard</span>
+        <span>Volver al Panel principal</span>
     </a>
     <button
         type="button"

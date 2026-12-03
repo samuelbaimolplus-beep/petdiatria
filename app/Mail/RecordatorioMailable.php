@@ -2,8 +2,8 @@
 
 namespace App\Mail;
 
-use App\Models\Configuracion;
-use App\Models\Recordatorio;
+use App\Modulos\AdministracionSeguridad\Models\Configuracion;
+use App\Modulos\AgendaAtencion\Models\Recordatorio;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;

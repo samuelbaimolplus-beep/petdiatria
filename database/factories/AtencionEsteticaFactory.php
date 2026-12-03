@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Atencion;
-use App\Models\AtencionEstetica;
+use App\Modulos\AgendaAtencion\Models\Atencion;
+use App\Modulos\ServiciosEspeciales\Models\AtencionEstetica;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

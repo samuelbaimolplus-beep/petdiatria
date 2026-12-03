@@ -4,6 +4,8 @@
 
 @section('content')
 <div class="space-y-6" x-data="reportesManager(@js($charts ?? []))" x-init="initCharts()">
+    <x-errores-formulario />
+
     <!-- Header de navegación y acciones -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
         <div>
@@ -12,7 +14,7 @@
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 <span class="text-slate-800 font-medium">Reportes</span>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Panel de Reportes y Analítica</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Reportes</h1>
             <p class="text-sm text-slate-500">Métricas operativas, financieras y de rendimiento clínico en tiempo real</p>
         </div>
         <div class="flex items-center gap-3">
@@ -23,9 +25,16 @@
         </div>
     </div>
 
+    @include('reportes.disenador', [
+        'catalogoReportes' => app(\App\Modulos\Reportes\Services\GeneradorReportesService::class)->catalogo(auth()->user()),
+        'formatosDisenador' => \App\Support\Descargas::formatosReporte(navegador: true),
+    ])
+
     <!-- Filtro de Fechas y Acceso Rápido -->
     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
-        <form id="formFiltros" method="GET" action="{{ route('reportes.index') }}" class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <x-section-links label="Informes del período" class="mb-4" :links="['Ingresos' => '#ingresos', 'Ventas del período' => '#ventas', 'Productos con stock crítico' => '#existencias']" />
+
+            <form id="formFiltros" method="GET" action="{{ route('reportes.index') }}" data-clinic-filter class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Rango rápido:</span>
                 <button type="button" @click="setRango('hoy')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 transition-colors text-slate-700">
@@ -115,7 +124,7 @@
                 :class="tab === 'ventas' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700'"
                 class="py-3 px-1 border-b-2 text-sm font-semibold transition-colors"
             >
-                Ingresos y Métodos de Pago
+                Ventas e ingresos
             </button>
             <button 
                 type="button" 
@@ -143,13 +152,10 @@
             <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900">Evolución de Ingresos</h2>
+                        <h2 id="ingresos" class="scroll-mt-24 text-base font-bold text-slate-900">Evolución de Ingresos <x-cu-marker code="CU41" /></h2>
                         <p class="text-xs text-slate-400">Comportamiento financiero en el rango de fechas seleccionado</p>
                     </div>
-                    <a href="{{ route('reportes.exportar', ['tipo' => 'ingresos', 'desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
-                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        Exportar CSV
-                    </a>
+                    <x-formatos-descarga ruta="reportes.exportar" :parametros="['tipo' => 'ingresos', 'desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()]" reporte etiqueta="Descargar ingresos" />
                 </div>
 
                 <div class="h-64 pt-2">
@@ -170,9 +176,28 @@
 
                 <div class="pt-4 border-t border-slate-100 mt-4 flex items-center justify-between">
                     <span class="text-xs text-slate-500">Total Recaudado:</span>
-                    <span class="text-base font-bold font-mono text-slate-900">Gs. {{ number_format($totalIngresos, 0, ',', '.') }}</span>
+                    <span class="text-base font-bold font-mono text-slate-900">Bs. {{ number_format($totalIngresos, 2) }}</span>
                 </div>
             </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 id="ventas" class="scroll-mt-24 text-base font-bold text-slate-900">Ventas del período: Bs. {{ number_format($ventasPeriodo->sum('monto'), 2) }}</h2>
+                    <p class="text-xs text-slate-500">Productos vendidos y servicios de atenciones finalizadas; los pagos se muestran por separado arriba.</p>
+                </div>
+                <x-formatos-descarga ruta="reportes.exportar" :parametros="['tipo' => 'ventas', 'desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()]" reporte etiqueta="Descargar ventas" />
+            </div>
+            <div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-600">
+                <thead><tr><th class="p-2">Tipo</th><th class="p-2">Operación</th><th class="p-2">Fecha</th><th class="p-2">Conceptos</th><th class="p-2 text-right">Monto (Bs.)</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                @forelse ($ventasPeriodo as $venta)
+                    <tr><td class="p-2">{{ $venta['tipo'] }}</td><td class="p-2">#{{ $venta['id'] }}</td><td class="p-2">{{ $venta['fecha'] }}</td><td class="p-2">{{ $venta['conceptos'] }}</td><td class="p-2 text-right">{{ number_format($venta['monto'], 2) }}</td></tr>
+                @empty
+                    <tr><td class="p-2" colspan="5">No hay ventas en el período seleccionado.</td></tr>
+                @endforelse
+                </tbody>
+            </table></div>
         </div>
     </div>
 
@@ -184,12 +209,9 @@
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <h2 class="text-base font-bold text-slate-900">Atenciones por Tipo</h2>
-                        <p class="text-xs text-slate-400">Veterinaria, Estética/Spa, Domicilio y General</p>
+                        <p class="text-xs text-slate-400">Veterinaria, estética, domicilio y general</p>
                     </div>
-                    <a href="{{ route('reportes.exportar', ['tipo' => 'atenciones', 'desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
-                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        Exportar CSV
-                    </a>
+                    <x-formatos-descarga ruta="reportes.exportar" :parametros="['tipo' => 'atenciones', 'desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()]" reporte etiqueta="Descargar atenciones" />
                 </div>
 
                 <div class="h-64 pt-2">
@@ -235,13 +257,10 @@
             <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900">Productos con Stock Crítico</h2>
+                        <h2 id="existencias" class="scroll-mt-24 text-base font-bold text-slate-900">Productos con Stock Crítico <x-cu-marker code="CU41" /></h2>
                         <p class="text-xs text-slate-400">Existencias actuales por debajo o iguales al mínimo de seguridad</p>
                     </div>
-                    <a href="{{ route('reportes.exportar', ['tipo' => 'inventario', 'desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
-                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        Exportar Catálogo
-                    </a>
+                    <x-formatos-descarga ruta="reportes.exportar" :parametros="['tipo' => 'inventario', 'desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()]" reporte etiqueta="Descargar inventario" />
                 </div>
 
                 <div class="overflow-x-auto">
@@ -464,7 +483,7 @@ function reportesManager(charts) {
                 inputDesde.value = formatDate(inicioMes);
                 inputHasta.value = formatDate(hoy);
             }
-            document.getElementById('formFiltros').submit();
+            document.getElementById('formFiltros').requestSubmit();
         }
     };
 }

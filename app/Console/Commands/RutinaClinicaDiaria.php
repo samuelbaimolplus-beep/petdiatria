@@ -2,15 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Mail\RecordatorioMailable;
-use App\Models\Cita;
-use App\Models\Configuracion;
-use App\Models\Producto;
-use App\Models\Recordatorio;
+use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\AgendaAtencion\Models\Recordatorio;
+use App\Modulos\AgendaAtencion\Services\NotificacionInternaRecordatorio;
+use App\Modulos\InventarioProductos\Models\Producto;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class RutinaClinicaDiaria extends Command
 {
@@ -26,7 +23,7 @@ class RutinaClinicaDiaria extends Command
      *
      * @var string
      */
-    protected $description = 'Ejecuta las rutinas diarias de la clínica: actualiza citas vencidas a NO_ASISTIO, procesa recordatorios y verifica alertas de inventario.';
+    protected $description = 'Procesa recordatorios y verifica alertas de inventario.';
 
     /**
      * Execute the console command.
@@ -37,50 +34,12 @@ class RutinaClinicaDiaria extends Command
 
         $this->components->info('Iniciando rutina clínica diaria de La Petdiatría'.($isDryRun ? ' [MODO SIMULACIÓN --dry-run]' : ''));
 
-        $this->procesarCitasVencidas($isDryRun);
         $this->procesarRecordatorios($isDryRun);
         $this->verificarStockMinimo();
 
         $this->components->info('Rutina clínica diaria finalizada con éxito.');
 
         return Command::SUCCESS;
-    }
-
-    /**
-     * Actualiza citas anteriores a hoy que quedaron en estado PROGRAMADA/AGENDADA.
-     */
-    protected function procesarCitasVencidas(bool $isDryRun): void
-    {
-        $hoy = Carbon::today();
-
-        $citasVencidas = Cita::query()
-            ->whereDate('fecha_hora_inicio', '<', $hoy)
-            ->whereIn('estado', ['AGENDADA', 'PROGRAMADA', 'PENDIENTE'])
-            ->get();
-
-        $total = $citasVencidas->count();
-
-        if ($total === 0) {
-            $this->line('  <fg=gray>• Citas:</> No hay citas vencidas pendientes de regularizar.');
-
-            return;
-        }
-
-        if ($isDryRun) {
-            $this->components->warn("[SIMULACIÓN] Se marcarían {$total} citas pasadas como NO_ASISTIO.");
-
-            return;
-        }
-
-        $citasActualizadas = Cita::query()
-            ->whereDate('fecha_hora_inicio', '<', $hoy)
-            ->whereIn('estado', ['AGENDADA', 'PROGRAMADA', 'PENDIENTE'])
-            ->update([
-                'estado' => 'NO_ASISTIO',
-                'motivo_cancelacion' => 'Cita pasada no asistida (regularizada por rutina diaria)',
-            ]);
-
-        $this->components->info("• Citas: {$citasActualizadas} citas pasadas marcadas como NO_ASISTIO.");
     }
 
     /**
@@ -112,36 +71,12 @@ class RutinaClinicaDiaria extends Command
         $enviadosPorCorreo = 0;
 
         foreach ($recordatoriosPendientes as $rec) {
-            $rec->loadMissing([
-                'paciente.propietario.persona',
-                'servicio',
-                'profesional.persona',
-                'cita.profesional.persona',
-            ]);
-            $profesional = $rec->profesional_responsable;
-            $email = $profesional?->persona?->email;
-
-            // Si el profesional no tiene correo personal registrado, fallback al correo de la clínica
-            if (empty($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $email = Configuracion::get('clinica_email', config('mail.from.address'));
+            if (app(NotificacionInternaRecordatorio::class)->enviar($rec)) {
+                $enviadosPorCorreo++;
             }
-
-            if (! empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                try {
-                    Mail::to($email)->send(new RecordatorioMailable($rec));
-                    $enviadosPorCorreo++;
-                } catch (\Throwable $e) {
-                    Log::error("Error al enviar recordatorio ID {$rec->id_recordatorio} por correo en rutina diaria: ".$e->getMessage());
-                }
-            }
-
-            $rec->update([
-                'estado' => 'ENVIADO',
-                'fecha_hora_envio' => $ahora,
-            ]);
         }
 
-        $this->components->info("• Recordatorios: {$total} recordatorios procesados como ENVIADO ({$enviadosPorCorreo} notificados por correo).");
+        $this->components->info("• Recordatorios: {$enviadosPorCorreo} correos internos enviados; ".($total - $enviadosPorCorreo).' pendientes de reintento.');
     }
 
     /**
@@ -152,15 +87,10 @@ class RutinaClinicaDiaria extends Command
         $productosCriticos = Producto::query()
             ->where('estado', 'ACTIVO')
             ->whereNotNull('stock_minimo')
-            ->withSum(['movimientoInventarios as stock_entradas' => function ($q) {
-                $q->where('tipo_movimiento', 'ENTRADA');
-            }], 'cantidad')
-            ->withSum(['movimientoInventarios as stock_salidas' => function ($q) {
-                $q->where('tipo_movimiento', 'SALIDA');
-            }], 'cantidad')
+            ->withSum('movimientoInventarios as stock_calculado', 'cantidad')
             ->get()
             ->each(function ($p) {
-                $p->stock_actual = max(0, (float) (($p->stock_entradas ?? 0) - ($p->stock_salidas ?? 0)));
+                $p->stock_actual = (float) ($p->stock_calculado ?? 0);
             })
             ->filter(function ($p) {
                 return $p->stock_actual <= (float) $p->stock_minimo;

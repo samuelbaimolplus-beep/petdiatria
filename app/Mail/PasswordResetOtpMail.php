@@ -2,7 +2,7 @@
 
 namespace App\Mail;
 
-use App\Models\Configuracion;
+use App\Modulos\AdministracionSeguridad\Models\Configuracion;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;

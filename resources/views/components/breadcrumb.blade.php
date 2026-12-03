@@ -6,7 +6,7 @@
             <li>
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-1 hover:text-primary-600 transition-colors">
                     <i data-lucide="home" class="size-3.5"></i>
-                    <span class="sr-only sm:not-sr-only">Dashboard</span>
+                    <span class="sr-only sm:not-sr-only">Panel principal</span>
                 </a>
             </li>
 

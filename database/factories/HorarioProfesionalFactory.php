@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\HorarioProfesional;
-use App\Models\Profesional;
+use App\Modulos\ServiciosProfesionales\Models\HorarioProfesional;
+use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

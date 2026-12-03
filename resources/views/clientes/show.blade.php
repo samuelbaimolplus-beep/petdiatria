@@ -117,7 +117,7 @@
 
                     <x-button variant="primary" @click="openAddPet()">
                         <i data-lucide="plus" class="size-4 mr-1.5"></i>
-                        <span>Agregar Mascota</span>
+                        <span>Agregar mascota <x-cu-marker code="CU06" /></span>
                     </x-button>
                 </div>
             @endif
@@ -373,7 +373,7 @@
                                 <i data-lucide="paw-print" class="size-5"></i>
                             </div>
                             <div>
-                                <h3 class="text-base font-bold text-slate-900">Registrar Nueva Mascota</h3>
+                                <h3 class="text-base font-bold text-slate-900">Registrar Nueva Mascota <x-cu-marker code="CU06" /></h3>
                                 <p class="text-xs text-slate-500">Asociada al cliente: {{ $nombreCompleto }}</p>
                             </div>
                         </div>
@@ -620,9 +620,10 @@
                         </button>
                     </div>
 
-                    <form action="{{ route('clientes.update', $propietario->id_persona) }}" method="POST">
+                    <form action="{{ route('clientes.update', $propietario->id_persona) }}" method="POST" data-inline-submit>
                         @csrf
                         @method('PUT')
+                        <p role="status" data-async-status class="empty:hidden rounded-xl bg-slate-100 p-3 text-sm text-slate-800"></p>
 
                         <div class="p-6 space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

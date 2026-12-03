@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\AtencionTratamiento;
-use App\Models\AtencionVeterinaria;
-use App\Models\Tratamiento;
+use App\Modulos\GestionClinica\Models\AtencionTratamiento;
+use App\Modulos\GestionClinica\Models\AtencionVeterinaria;
+use App\Modulos\GestionClinica\Models\Tratamiento;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

@@ -4,137 +4,144 @@
     <meta charset="UTF-8">
     <title>Consentimiento Informado Quirúrgico — La Petdiatría</title>
     <style>
-        @page { margin: 20mm 18mm 20mm 18mm; }
+        @page { margin: 17mm 19mm 20mm 19mm; }
         body {
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            color: #0f172a;
-            font-size: 11px;
-            line-height: 1.45;
+            font-family: 'Times New Roman', Times, serif;
+            color: #000;
+            font-size: 10.5pt;
+            line-height: 1.25;
             margin: 0;
             padding: 0;
         }
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #0284c7;
-            padding-bottom: 10px;
-            margin-bottom: 14px;
+            border-collapse: collapse;
+            border-bottom: 0.7pt solid #000;
+            padding-bottom: 3mm;
+            margin-bottom: 5mm;
         }
+        .header-table td { vertical-align: top; padding: 0 0 3mm; }
         .clinic-name {
-            font-size: 20px;
+            font-size: 15pt;
             font-weight: bold;
-            color: #0369a1;
-            margin: 0 0 3px 0;
+            margin: 0 0 1mm;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.7pt;
         }
         .clinic-subtitle {
-            font-size: 10px;
-            color: #64748b;
+            font-size: 9pt;
             margin: 0;
         }
+        .clinic-services { font-size: 8pt; margin-top: 1mm; }
+        .document-meta { text-align: right; font-size: 8pt; line-height: 1.35; }
         .doc-title {
             text-align: center;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
-            font-size: 12px;
+            font-size: 12pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 6px;
-            margin-bottom: 14px;
-            border-radius: 4px;
+            letter-spacing: 0.2pt;
+            line-height: 1.4;
+            margin: 0 0 5mm;
         }
+        .identity-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 5mm; }
+        .identity-table td { vertical-align: top; padding: 1mm 1mm 1mm 0; word-wrap: break-word; }
+        .identity-table .owner-label { padding-left: 3mm; }
+        .identity-heading { text-align: left; font-size: 9pt; text-transform: uppercase; border-bottom: 0.5pt solid #000; padding: 0 0 1.5mm; }
+        .identity-heading.owner { padding-left: 3mm; }
+        .person-name { font-weight: bold; }
         .info-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 12px;
+            margin-bottom: 0;
         }
         .info-table td {
             vertical-align: top;
-            padding: 2px 4px;
+            padding: 0.8mm 1mm 0.8mm 0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
         }
         .box {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 5px;
-            padding: 8px 12px;
-            margin-bottom: 12px;
+            padding: 0;
+            margin-bottom: 3mm;
         }
         .box-title {
-            font-size: 9.5px;
+            font-size: 9pt;
             font-weight: bold;
             text-transform: uppercase;
-            color: #0284c7;
-            margin-bottom: 6px;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 2px;
+            letter-spacing: 0.15pt;
+            margin-bottom: 1.5mm;
+            border-bottom: 0.5pt solid #000;
+            padding-bottom: 1.5mm;
+            page-break-after: avoid;
         }
         .label {
             font-weight: bold;
-            color: #475569;
-            font-size: 10px;
+            font-size: 9.5pt;
         }
         .val {
-            color: #0f172a;
-            font-size: 10.5px;
+            font-size: 10pt;
         }
+        .surgery-name { font-size: 10.5pt; }
+        .asa-description { font-size: 9pt; margin-left: 2mm; }
+        .observations { margin: 1.5mm 0 0; font-size: 10pt; text-align: justify; overflow-wrap: break-word; }
         .clauses {
-            font-size: 9.5px;
-            color: #334155;
+            font-size: 10pt;
             text-align: justify;
-            line-height: 1.4;
-            margin-bottom: 16px;
+            line-height: 1.27;
+            margin-bottom: 2mm;
+            page-break-inside: avoid;
         }
         .clauses ol {
-            margin: 4px 0 0 16px;
-            padding: 0;
+            margin: 2mm 0 0;
+            padding: 0 0 0 5mm;
         }
         .clauses li {
-            margin-bottom: 4px;
+            margin-bottom: 1.5mm;
+            padding-left: 1mm;
+            orphans: 2;
+            widows: 2;
         }
         .signatures {
             width: 100%;
-            margin-top: 30px;
+            margin-top: 3mm;
             border-collapse: collapse;
+            page-break-inside: avoid;
         }
         .signatures td {
             width: 50%;
             text-align: center;
-            vertical-align: bottom;
-            padding: 0 15px;
+            vertical-align: top;
+            padding: 0 5mm;
         }
         .sig-line {
-            border-top: 1px solid #64748b;
-            padding-top: 6px;
-            margin-top: 40px;
+            border-top: 0.6pt solid #000;
+            padding-top: 2mm;
+            margin-top: 12mm;
+            font-size: 10pt;
         }
-        .badge {
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-size: 9px;
-            font-weight: bold;
-        }
-        .badge-asa {
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #fde68a;
-        }
+        .signature-caption { font-size: 9pt; }
+        .footer { position: fixed; bottom: -12mm; left: 0; right: 0; border-top: 0.5pt solid #000; padding-top: 2mm; font-size: 8pt; }
+        .page-number { float: right; }
+        .page-number::after { content: counter(page); }
     </style>
 </head>
 <body>
+
+    <div class="footer">
+        La Petdiatría · Expediente #CQ-{{ str_pad($cirugia->id_procedimiento, 5, '0', STR_PAD_LEFT) }}
+        <span class="page-number">Página </span>
+    </div>
 
     <table class="header-table">
         <tr>
             <td style="width: 65%;">
                 <div class="clinic-name">La Petdiatría</div>
                 <div class="clinic-subtitle">Clínica Veterinaria Especializada y Centro Quirúrgico</div>
-                <div style="font-size: 9px; color: #64748b; margin-top: 2px;">
+                <div class="clinic-services">
                     Cirugía General · Traumatología · Anestesia Inhalatoria · Cuidados Intensivos
                 </div>
             </td>
-            <td style="width: 35%; text-align: right; font-size: 9px; color: #64748b; line-height: 1.3;">
+            <td class="document-meta" style="width: 35%;">
                 <strong>Fecha de Emisión:</strong> {{ date('d/m/Y H:i') }}<br>
                 <strong>Expediente Quirúrgico:</strong> #CQ-{{ str_pad($cirugia->id_procedimiento, 5, '0', STR_PAD_LEFT) }}<br>
                 <strong>Teléfono Urgencias:</strong> +591 (4) 445-5667
@@ -147,68 +154,47 @@
     </div>
 
     <!-- DATOS DEL PACIENTE Y PROPIETARIO -->
-    <table style="width: 100%; margin-bottom: 10px;">
+    <table class="identity-table">
+        <thead>
+            <tr>
+                <th class="identity-heading" colspan="2">I. Datos de la Mascota (Paciente)</th>
+                <th class="identity-heading owner" colspan="2">II. Tutor / Propietario Responsable</th>
+            </tr>
+        </thead>
         <tr>
-            <td style="width: 50%; padding-right: 6px; vertical-align: top;">
-                <div class="box">
-                    <div class="box-title">Datos de la Mascota (Paciente)</div>
-                    <table class="info-table">
-                        <tr>
-                            <td class="label" style="width: 35%;">Nombre:</td>
-                            <td class="val"><strong>{{ $paciente->nombre }}</strong></td>
-                        </tr>
-                        <tr>
-                            <td class="label">Especie / Raza:</td>
-                            <td class="val">{{ $paciente->raza?->especie?->nombre ?? 'Canino' }} · {{ $paciente->raza?->nombre ?? 'Mestizo' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Sexo / Edad:</td>
-                            <td class="val">
-                                {{ $paciente->sexo }} · 
-                                {{ $paciente->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->age . ' años' : 'S/D' }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="label">Microchip / ID:</td>
-                            <td class="val">{{ $paciente->microchip ?: 'No registrado' }}</td>
-                        </tr>
-                    </table>
-                </div>
-            </td>
-            <td style="width: 50%; padding-left: 6px; vertical-align: top;">
-                <div class="box">
-                    <div class="box-title">Datos del Tutor / Propietario Responsable</div>
-                    <table class="info-table">
-                        <tr>
-                            <td class="label" style="width: 35%;">Nombre Tutor:</td>
-                            <td class="val"><strong>{{ $propietario ? trim("{$propietario->nombre} {$propietario->apellido1} {$propietario->apellido2}") : 'Propietario no registrado' }}</strong></td>
-                        </tr>
-                        <tr>
-                            <td class="label">Documento / CI:</td>
-                            <td class="val">{{ $propietario?->documento ?: 'S/D' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Teléfono / Celular:</td>
-                            <td class="val">{{ $propietario?->telefono ?: 'S/D' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Dirección:</td>
-                            <td class="val">{{ $propietario?->direccion ?: 'Domicilio registrado' }}</td>
-                        </tr>
-                    </table>
-                </div>
-            </td>
+            <td class="label" style="width: 17%;">Nombre:</td>
+            <td class="val person-name" style="width: 33%;">{{ $paciente->nombre }}</td>
+            <td class="label owner-label" style="width: 18%;">Nombre Tutor:</td>
+            <td class="val person-name" style="width: 32%;">{{ $propietario ? trim("{$propietario->nombre} {$propietario->apellido1} {$propietario->apellido2}") : 'Propietario no registrado' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Especie / Raza:</td>
+            <td class="val">{{ $paciente->raza?->especie?->nombre ?? 'Canino' }} · {{ $paciente->raza?->nombre ?? 'Mestizo' }}</td>
+            <td class="label owner-label">Documento / CI:</td>
+            <td class="val">{{ $propietario?->documento ?: 'S/D' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Sexo / Edad:</td>
+            <td class="val">{{ $paciente->sexo }} · {{ $paciente->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->age . ' años' : 'S/D' }}</td>
+            <td class="label owner-label">Teléfono / Celular:</td>
+            <td class="val">{{ $propietario?->telefono ?: 'S/D' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Microchip / ID:</td>
+            <td class="val">{{ $paciente->microchip ?: 'No registrado' }}</td>
+            <td class="label owner-label">Dirección:</td>
+            <td class="val">{{ $propietario?->direccion ?: 'Domicilio registrado' }}</td>
         </tr>
     </table>
 
     <!-- DETALLES DE LA INTERVENCIÓN QUIRÚRGICA -->
     <div class="box">
-        <div class="box-title">Plan Quirúrgico y Valoración Pre-Anestésica</div>
+        <div class="box-title">III. Plan Quirúrgico y Valoración Pre-Anestésica</div>
         <table class="info-table">
             <tr>
                 <td class="label" style="width: 25%;">Cirugía Programada:</td>
                 <td class="val" style="width: 75%;">
-                    <strong style="color: #0369a1; font-size: 11px;">{{ $cirugia->tipo_cirugia }}</strong>
+                    <strong class="surgery-name">{{ $cirugia->tipo_cirugia }}</strong>
                 </td>
             </tr>
             <tr>
@@ -227,8 +213,8 @@
             <tr>
                 <td class="label">Riesgo ASA:</td>
                 <td class="val">
-                    <span class="badge badge-asa">{{ $cirugia->riesgo_asa ?: 'ASA II' }}</span>
-                    <span style="font-size: 9.5px; color: #64748b; margin-left: 6px;">
+                    <strong>{{ $cirugia->riesgo_asa ?: 'ASA II' }}</strong>
+                    <span class="asa-description">
                         @switch($cirugia->riesgo_asa)
                             @case('ASA I') Paciente sano sin enfermedad sistémica subyacente. @break
                             @case('ASA II') Enfermedad sistémica leve o localizada. @break
@@ -251,18 +237,15 @@
                     Líquidos: <strong>{{ $cirugia->ayuno_liquidos_horas ?? 2 }} horas</strong>
                 </td>
             </tr>
-            @if ($cirugia->observaciones_prequirurgicas)
-                <tr>
-                    <td class="label">Observaciones:</td>
-                    <td class="val" style="font-style: italic; color: #475569;">{{ $cirugia->observaciones_prequirurgicas }}</td>
-                </tr>
-            @endif
         </table>
+        @if ($cirugia->observaciones_prequirurgicas)
+            <p class="observations"><strong>Observaciones:</strong> {{ $cirugia->observaciones_prequirurgicas }}</p>
+        @endif
     </div>
 
     <!-- CLÁUSULAS MÉDICO-LEGALES -->
     <div class="clauses">
-        <strong>DECLARACIONES Y AUTORIZACIÓN EXPRESA:</strong>
+        <div class="box-title">IV. Declaraciones y Autorización Expresa</div>
         <ol>
             <li><strong>Comprensión del Acto Médico:</strong> He sido informado detalladamente por el equipo veterinario sobre la naturaleza de la intervención quirúrgica, sus objetivos terapéuticos, alternativas existentes y el pronóstico médico esperado.</li>
             <li><strong>Riesgos Anestésicos y Quirúrgicos:</strong> Comprendo que todo procedimiento quirúrgico y la administración de fármacos anestésicos conllevan riesgos inherentes imprevisibles (tales como reacciones anafilácticas adversas, paro cardiorrespiratorio, hemorragias o complicaciones postquirúrgicas), aún mediando la máxima diligencia y protocolos de bioseguridad.</li>
@@ -278,7 +261,7 @@
             <td>
                 <div class="sig-line">
                     <strong>{{ $propietario ? trim("{$propietario->nombre} {$propietario->apellido1} {$propietario->apellido2}") : 'Firma del Propietario / Tutor Legal' }}</strong><br>
-                    <span style="font-size: 9.5px; color: #475569;">
+                    <span class="signature-caption">
                         CI / Documento: {{ $propietario?->documento ?: '..........................................' }}<br>
                         Tutor Legal del Paciente
                     </span>
@@ -287,7 +270,7 @@
             <td>
                 <div class="sig-line">
                     <strong>{{ $cirujano?->persona ? trim("{$cirujano->persona->nombre} {$cirujano->persona->apellido1}") : 'Médico Veterinario Cirujano' }}</strong><br>
-                    <span style="font-size: 9.5px; color: #475569;">
+                    <span class="signature-caption">
                         Matrícula Profesional / Registro Médico<br>
                         Centro Quirúrgico Veterinario
                     </span>

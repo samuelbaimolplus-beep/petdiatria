@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Persona;
-use App\Models\Propietario;
+use App\Modulos\ClientesMascotas\Models\Persona;
+use App\Modulos\ClientesMascotas\Models\Propietario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

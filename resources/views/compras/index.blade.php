@@ -3,6 +3,7 @@
 @section('title', 'Compras y Proveedores — La Petdiatría')
 
 @section('content')
+@include('catalogos.mensajes')
 <div class="space-y-6" x-data="{
     detalleModalOpen: false,
     compraSeleccionada: null,
@@ -16,7 +17,7 @@
     <!-- Encabezado de la página -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Compras y Proveedores</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Compras <x-cu-marker code="CU24" /></h1>
             <p class="text-sm text-slate-500 mt-1">Registro de órdenes de compra, abastecimiento de insumos e impacto en stock.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
@@ -33,7 +34,7 @@
                 class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-primary-700 transition-colors"
             >
                 <i data-lucide="plus" class="size-4"></i>
-                <span>Registrar Compra</span>
+                <span>Registrar Compra <x-cu-marker code="CU24" /></span>
             </a>
         </div>
     </div>
@@ -48,7 +49,7 @@
                     <i data-lucide="dollar-sign" class="size-5"></i>
                 </div>
             </div>
-            <p class="mt-3 text-3xl font-bold tracking-tight text-slate-900">${{ number_format($totalComprasMes, 2) }}</p>
+            <p class="mt-3 text-3xl font-bold tracking-tight text-slate-900">Bs {{ number_format($totalComprasMes, 2) }}</p>
             <p class="mt-1 text-xs text-slate-500">Gasto total en compras este mes</p>
         </div>
 
@@ -156,7 +157,7 @@
                         <th class="px-4 py-3.5">Fecha y Hora</th>
                         <th class="px-4 py-3.5">Proveedor</th>
                         <th class="px-4 py-3.5">Artículos Adquiridos</th>
-                        <th class="px-4 py-3.5 text-right">Total ($)</th>
+                        <th class="px-4 py-3.5 text-right">Total (Bs)</th>
                         <th class="px-4 py-3.5 text-center">Estado</th>
                         <th class="px-5 py-3.5 text-right">Acciones</th>
                     </tr>
@@ -204,7 +205,7 @@
                             </td>
 
                             <td class="px-4 py-3.5 text-right font-mono font-bold text-slate-900 text-xs">
-                                ${{ number_format((float)$compra->total, 2) }}
+                                Bs {{ number_format((float)$compra->total, 2) }}
                             </td>
 
                             <td class="px-4 py-3.5 text-center whitespace-nowrap">
@@ -290,7 +291,7 @@
                                     <p class="font-bold text-slate-800" x-text="item.nombre"></p>
                                     <p class="text-[11px] text-slate-400" x-text="item.cantidad + ' uds x $' + item.precio_unitario.toFixed(2)"></p>
                                 </div>
-                                <span class="font-mono font-bold text-slate-900" x-text="'$' + item.subtotal.toFixed(2)"></span>
+                                <span class="font-mono font-bold text-slate-900" x-text="'Bs ' + item.subtotal.toFixed(2)"></span>
                             </div>
                         </template>
                     </div>
@@ -304,7 +305,7 @@
                     </div>
                     <div class="text-right">
                         <span class="text-xs text-slate-400 uppercase">Total de la Orden:</span>
-                        <p class="font-mono text-xl font-bold text-slate-900" x-text="'$' + compraSeleccionada?.total"></p>
+                        <p class="font-mono text-xl font-bold text-slate-900" x-text="'Bs ' + compraSeleccionada?.total"></p>
                     </div>
                 </div>
 

@@ -4,41 +4,42 @@
 
 @section('content')
 <div class="space-y-6">
+    @if (session('success'))
+        <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{{ session('success') }}</p>
+    @endif
+    <x-errores-formulario />
 
     <!-- Encabezado de la página -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Servicio a Domicilio y Rutas</h1>
-            <p class="text-sm text-slate-500 mt-1">Gestión de traslados, visitas veterinarias a domicilio y seguimiento de itinerario.</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Solicitudes a domicilio <x-cu-marker code="CU21" /></h1>
+            <p class="text-sm text-slate-500 mt-1">Estética móvil: el vehículo acondicionado llega al domicilio y la mascota recibe allí su atención.</p>
         </div>
         <div class="flex items-center gap-3">
-            @if (auth()->user()?->canAccessModule('profesionales'))
-                <a href="{{ route('domicilios.vehiculos.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition-colors">
-                    <i data-lucide="car-front" class="size-4"></i>
-                    <span>Vehículos</span>
-                </a>
-            @endif
+            <a href="{{ route('domicilios.unidades.index') }}" class="rounded border bg-white px-3 py-2 text-sm font-semibold">Unidades móviles <x-cu-marker code="CU22" /></a>
+            @if(auth()->user()->canAccessModule('servicio_domicilio', 'write') && (!$esPersonalOperativo || auth()->user()->hasRole(['SUPER_ADMIN', 'ADMIN', 'ADMINISTRADOR', 'RECEPCION'])))
             <a
                 href="{{ route('domicilios.create') }}"
                 class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-primary-700 transition-colors"
             >
                 <i data-lucide="plus" class="size-4"></i>
-                <span>Programar Visita</span>
+                <span>Nueva solicitud <x-cu-marker code="CU21" /></span>
             </a>
+            @endif
         </div>
     </div>
 
     <!-- 4 Tarjetas KPI -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <!-- Traslados Hoy -->
+        <!-- Servicios hoy -->
         <div class="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs">
             <div class="flex items-center justify-between">
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Rutas Hoy</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Servicios hoy</p>
                 <div class="flex size-9 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
                     <i data-lucide="calendar" class="size-5"></i>
                 </div>
             </div>
-            <p class="mt-3 text-3xl font-bold tracking-tight text-slate-900">{{ $trasladosHoy }}</p>
+            <p class="mt-3 text-3xl font-bold tracking-tight text-slate-900">{{ $serviciosHoy }}</p>
             <p class="mt-1 text-xs text-slate-500">Programados para esta jornada</p>
         </div>
 
@@ -75,7 +76,7 @@
                 </div>
             </div>
             <p class="mt-3 text-3xl font-bold tracking-tight text-slate-900">{{ $completadosHoy }}</p>
-            <p class="mt-1 text-xs text-slate-500">Llegadas y atenciones con éxito</p>
+            <p class="mt-1 text-xs text-slate-500">Servicios finalizados</p>
         </div>
     </div>
 
@@ -101,6 +102,8 @@
                     <option value="">Todos los estados</option>
                     <option value="PENDIENTE" {{ request('estado') === 'PENDIENTE' ? 'selected' : '' }}>Pendiente</option>
                     <option value="EN_RUTA" {{ request('estado') === 'EN_RUTA' ? 'selected' : '' }}>En Ruta</option>
+                    <option value="EN_DOMICILIO" @selected(request('estado') === 'EN_DOMICILIO')>En domicilio</option>
+                    <option value="EN_ATENCION" @selected(request('estado') === 'EN_ATENCION')>En atención</option>
                     <option value="COMPLETADO" {{ request('estado') === 'COMPLETADO' ? 'selected' : '' }}>Completado</option>
                     <option value="CANCELADO" {{ request('estado') === 'CANCELADO' ? 'selected' : '' }}>Cancelado</option>
                 </select>
@@ -132,11 +135,11 @@
     </div>
 
     <!-- Si es rol TRANSPORTE: Tarjetas de Itinerario Operativo -->
-    @if ($esTransporte)
+    @if ($esPersonalOperativo)
         <div class="space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold text-slate-900">Mis Rutas Asignadas para Hoy</h2>
-                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">Modo Conductor Activo</span>
+                <h2 class="text-base font-bold text-slate-900">Mis servicios asignados</h2>
+                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">Personal de estética móvil</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -171,9 +174,6 @@
                                 <i data-lucide="map-pin" class="size-4 text-rose-500 shrink-0 mt-0.5"></i>
                                 <div>
                                     <span class="font-bold text-slate-800">{{ $sol->direccion }}</span>
-                                    @if ($sol->vehiculo)
-                                        <p class="text-[11px] text-slate-500 mt-0.5">Vehículo: {{ $sol->vehiculo->placa }} · {{ $sol->vehiculo->modelo }}</p>
-                                    @endif
                                     @if ($sol->referencia)
                                         <p class="text-[11px] text-slate-500 mt-0.5">Ref: {{ $sol->referencia }}</p>
                                     @endif
@@ -199,12 +199,12 @@
                                         {{ $det->servicio?->nombre }}
                                     </span>
                                 @empty
-                                    <span class="text-slate-400 text-[11px]">Traslado veterinario</span>
+                                    <span class="text-slate-400 text-[11px]">Estética a domicilio</span>
                                 @endforelse
                             </div>
                         </div>
 
-                        <!-- Acciones Rápidas del Conductor -->
+                        <!-- Acciones del personal operativo -->
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
                             <a
                                 href="https://maps.google.com/?q={{ urlencode($sol->direccion) }}"
@@ -217,35 +217,13 @@
                             </a>
 
                             <div class="flex items-center gap-1.5">
-                                @if ($estado === 'PENDIENTE')
-                                    <form action="{{ route('domicilios.cambiar-estado', $sol->id_servicio_domicilio) }}" method="POST">
-                                        @csrf
-                                        <input type="hidden" name="estado" value="EN_RUTA" />
-                                        <button
-                                            type="submit"
-                                            class="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 shadow-2xs"
-                                        >
-                                            Iniciar Ruta
-                                        </button>
-                                    </form>
-                                @elseif ($estado === 'EN_RUTA')
-                                    <form action="{{ route('domicilios.cambiar-estado', $sol->id_servicio_domicilio) }}" method="POST">
-                                        @csrf
-                                        <input type="hidden" name="estado" value="COMPLETADO" />
-                                        <button
-                                            type="submit"
-                                            class="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 shadow-2xs"
-                                        >
-                                            Marcar Llegada
-                                        </button>
-                                    </form>
-                                @endif
+                                @include('domicilios.acciones', ['solicitud' => $sol])
                             </div>
                         </div>
                     </div>
                 @empty
                     <div class="col-span-full py-8 text-center bg-white rounded-2xl border border-slate-200 p-6">
-                        <p class="text-sm font-semibold text-slate-700">No tienes traslados asignados hoy</p>
+                        <p class="text-sm font-semibold text-slate-700">No tienes servicios asignados para esta fecha</p>
                         <p class="text-xs text-slate-400 mt-1">Nuevas solicitudes aparecerán en tiempo real cuando recepción las programe.</p>
                     </div>
                 @endforelse
@@ -263,7 +241,7 @@
                         <th class="px-4 py-3.5">Paciente y Tutor</th>
                         <th class="px-4 py-3.5">Dirección y Referencias</th>
                         <th class="px-4 py-3.5">Servicios</th>
-                        <th class="px-4 py-3.5 text-right">Costo Traslado</th>
+                        <th class="px-4 py-3.5 text-right">Costo a domicilio</th>
                         <th class="px-4 py-3.5 text-center">Estado</th>
                         <th class="px-5 py-3.5 text-right">Acción</th>
                     </tr>
@@ -295,7 +273,7 @@
                             </td>
 
                             <td class="px-4 py-3.5 text-xs">
-                                <div class="font-medium text-slate-800">{{ $sol->direccion }}</div>
+                                <div class="font-medium text-slate-800">{{ $sol->direccion }}</div><p class="text-xs text-slate-500">Unidad: {{ $sol->vehiculo?->placa ?? 'Pendiente' }}</p>
                                 @if ($sol->referencia)
                                     <div class="text-[11px] text-slate-400 mt-0.5">Ref: {{ $sol->referencia }}</div>
                                 @endif
@@ -308,7 +286,7 @@
                                             {{ $det->servicio?->nombre }}
                                         </span>
                                     @empty
-                                        <span class="text-slate-400 text-[11px]">Traslado</span>
+                                        <span class="text-slate-400 text-[11px]">Servicios sin detalle</span>
                                     @endforelse
                                 </div>
                             </td>
@@ -325,31 +303,7 @@
 
                             <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    @if ($estado === 'PENDIENTE')
-                                        <form action="{{ route('domicilios.cambiar-estado', $sol->id_servicio_domicilio) }}" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="estado" value="EN_RUTA" />
-                                            <button
-                                                type="submit"
-                                                class="rounded-lg bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
-                                                title="Poner en ruta"
-                                            >
-                                                Despachar
-                                            </button>
-                                        </form>
-                                    @elseif ($estado === 'EN_RUTA')
-                                        <form action="{{ route('domicilios.cambiar-estado', $sol->id_servicio_domicilio) }}" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="estado" value="COMPLETADO" />
-                                            <button
-                                                type="submit"
-                                                class="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
-                                                title="Completar entrega"
-                                            >
-                                                Completar
-                                            </button>
-                                        </form>
-                                    @endif
+                                    @include('domicilios.acciones', ['solicitud' => $sol])
                                 </div>
                             </td>
                         </tr>
@@ -358,7 +312,7 @@
                             <td colspan="7" class="px-5 py-12 text-center">
                                 <x-empty-state
                                     title="No hay servicios a domicilio"
-                                    description="No se encontraron traslados programados con los filtros seleccionados."
+                                    description="No se encontraron servicios programados con los filtros seleccionados."
                                 >
                                     <x-slot:icon>
                                         <i data-lucide="truck" class="size-8 text-slate-300"></i>

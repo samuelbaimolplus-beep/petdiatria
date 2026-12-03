@@ -13,7 +13,10 @@
                 <span>/</span>
                 <span class="text-slate-600 font-medium">Historial de Ventas</span>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">Ventas y Facturación de Pet Shop</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">Ventas del Pet Shop</h1>
+                @if (auth()->user()->canAccessModule('petshop', 'write') && auth()->user()->canAccessModule('caja', 'write'))
+                    <a href="{{ route('petshop.index', ['venta' => 1]) }}" class="focus-ring mt-3 inline-flex rounded-lg bg-primary-600 px-3 py-2 text-sm font-semibold text-white">Nueva venta</a>
+                @endif
             <p class="text-sm text-slate-500">Registro histórico de transacciones comerciales y salidas de mostrador.</p>
         </div>
         <a

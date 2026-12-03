@@ -1,8 +1,12 @@
-<x-layout title="Bitácora de Auditoría — La Petdiatría">
+<x-layout title="Bitácora">
     <div
         x-data="{
             inspectModalOpen: false,
             selectedLog: null,
+            traducirCodigo(valor) {
+                const etiquetas = { LOGIN: 'Inicio de sesión', LOGOUT: 'Cierre de sesión', LOGIN_FALLIDO: 'Inicio de sesión fallido', LOGIN_BLOQUEADO: 'Inicio de sesión bloqueado', GENERAR_REPORTE: 'Generar informe', CONSULTA_BITACORA: 'Consulta de bitácora', EXITO: 'Éxito', RECHAZADO: 'Rechazado', FALLIDO: 'Fallido', AUTENTICACION: 'Autenticación', AUDITORIA: 'Bitácora', REPORTES: 'Informes' };
+                return etiquetas[valor] || String(valor || '').replaceAll('_', ' ').toLowerCase().replace(/(^|\s)\S/g, letra => letra.toUpperCase());
+            },
             openInspect(log) {
                 this.selectedLog = log;
                 this.inspectModalOpen = true;
@@ -14,21 +18,16 @@
         <x-breadcrumb :items="[
             ['label' => 'Inicio', 'url' => route('dashboard')],
             ['label' => 'Usuarios y Seguridad', 'url' => route('usuarios.index')],
-            ['label' => 'Bitácora de Auditoría', 'url' => null],
+            ['label' => 'Bitácora', 'url' => null],
         ]" />
 
         <!-- Encabezado Principal -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    <span>Seguridad & Compliance</span>
-                    <span>·</span>
-                    <span>Auditoría Inmutable</span>
-                </div>
-                <div class="flex items-center gap-3 mt-1">
+                <div class="flex items-center gap-3">
                     <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl flex items-center gap-2.5">
                         <i data-lucide="shield-check" class="size-7 text-primary-600"></i>
-                        <span>Bitácora de Auditoría y Trazabilidad</span>
+                        <span>Bitácora</span>
                     </h1>
                 </div>
                 <p class="text-xs text-slate-500 mt-1">
@@ -49,7 +48,7 @@
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Eventos</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total de eventos</span>
                     <div class="p-2 rounded-xl bg-primary-50 text-primary-600">
                         <i data-lucide="database" class="size-4"></i>
                     </div>
@@ -105,7 +104,7 @@
                         <option value="">Todos los módulos</option>
                         @foreach ($modulos as $mod)
                             <option value="{{ $mod }}" {{ ($filters['modulo'] ?? '') === $mod ? 'selected' : '' }}>
-                                {{ $mod }}
+                                {{ ['AUTENTICACION' => 'Autenticación', 'AUDITORIA' => 'Bitácora', 'REPORTES' => 'Informes'][$mod] ?? ucfirst(mb_strtolower(str_replace('_', ' ', $mod))) }}
                             </option>
                         @endforeach
                     </select>
@@ -121,7 +120,7 @@
                         <option value="">Todas las acciones</option>
                         @foreach ($acciones as $acc)
                             <option value="{{ $acc }}" {{ ($filters['accion'] ?? '') === $acc ? 'selected' : '' }}>
-                                {{ $acc }}
+                                {{ ['LOGIN' => 'Inicio de sesión', 'LOGOUT' => 'Cierre de sesión', 'LOGIN_FALLIDO' => 'Inicio de sesión fallido', 'LOGIN_BLOQUEADO' => 'Inicio de sesión bloqueado', 'GENERAR_REPORTE' => 'Generar informe', 'CONSULTA_BITACORA' => 'Consulta de bitácora'][$acc] ?? ucfirst(mb_strtolower(str_replace('_', ' ', $acc))) }}
                             </option>
                         @endforeach
                     </select>
@@ -135,7 +134,7 @@
                         class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden"
                     >
                         <option value="">Todos los resultados</option>
-                        <option value="EXITO" {{ ($filters['resultado'] ?? '') === 'EXITO' ? 'selected' : '' }}>EXITO</option>
+                        <option value="EXITO" {{ ($filters['resultado'] ?? '') === 'EXITO' ? 'selected' : '' }}>ÉXITO</option>
                         <option value="RECHAZADO" {{ ($filters['resultado'] ?? '') === 'RECHAZADO' ? 'selected' : '' }}>RECHAZADO</option>
                         <option value="FALLIDO" {{ ($filters['resultado'] ?? '') === 'FALLIDO' ? 'selected' : '' }}>FALLIDO</option>
                     </select>
@@ -218,6 +217,9 @@
                         @forelse ($logs as $log)
                             @php
                                 $accion = $log->accion;
+                                $accionesTraducidas = ['LOGIN' => 'Inicio de sesión', 'LOGOUT' => 'Cierre de sesión', 'LOGIN_FALLIDO' => 'Inicio de sesión fallido', 'LOGIN_BLOQUEADO' => 'Inicio de sesión bloqueado', 'GENERAR_REPORTE' => 'Generar informe', 'CONSULTA_BITACORA' => 'Consulta de bitácora'];
+                                $accionVisible = $accionesTraducidas[$accion] ?? ucfirst(mb_strtolower(str_replace('_', ' ', $accion)));
+                                $moduloVisible = ['AUTENTICACION' => 'Autenticación', 'AUDITORIA' => 'Bitácora', 'REPORTES' => 'Informes'][$log->modulo] ?? ucfirst(mb_strtolower(str_replace('_', ' ', $log->modulo))); 
                                 $badgeClass = 'bg-slate-100 text-slate-700 ring-slate-500/20';
                                 if (str_contains($accion, 'ANULAR') || str_contains($accion, 'ELIMINAR')) {
                                     $badgeClass = 'bg-rose-50 text-rose-700 ring-rose-600/20';
@@ -246,7 +248,7 @@
                                         {{ $log->created_at->format('d/m/Y H:i:s') }}
                                     </span>
                                     <div class="text-[10px] text-slate-400">
-                                        {{ $log->created_at->diffForHumans() }}
+                                        {{ $log->created_at->locale('es')->diffForHumans() }}
                                     </div>
                                 </td>
 
@@ -272,14 +274,14 @@
                                 <!-- Acción -->
                                 <td class="py-3 px-4 whitespace-nowrap">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ring-1 {{ $badgeClass }}">
-                                        {{ $log->accion }}
+                                        {{ $accionVisible }}
                                     </span>
                                 </td>
 
                                 <!-- Resultado -->
                                 <td class="py-3 px-4 whitespace-nowrap">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ring-1 {{ $resTone }}">
-                                        {{ $res }}
+                                        {{ ['EXITO' => 'Éxito', 'RECHAZADO' => 'Rechazado', 'FALLIDO' => 'Fallido'][$res] ?? ucfirst(mb_strtolower($res)) }}
                                     </span>
                                 </td>
 
@@ -287,7 +289,7 @@
                                 <td class="py-3 px-4 whitespace-nowrap">
                                     <span class="inline-flex items-center gap-1 font-semibold text-slate-700 text-[11px]">
                                         <span class="size-1.5 rounded-full bg-slate-400"></span>
-                                        {{ $log->modulo }}
+                                        {{ $moduloVisible }}
                                     </span>
                                 </td>
 
@@ -366,7 +368,7 @@
                         <div>
                             <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                                 <i data-lucide="terminal" class="size-5 text-primary-600"></i>
-                                <span>Detalles del Evento de Auditoría</span>
+                                <span>Detalles del evento</span>
                             </h3>
                             <p class="text-xs text-slate-500 mt-0.5" x-text="'Evento #' + (selectedLog ? selectedLog.id : '')"></p>
                         </div>
@@ -384,7 +386,7 @@
                             <div class="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
                                 <div>
                                     <span class="text-[10px] uppercase font-bold text-slate-400 block">Acción & Módulo</span>
-                                    <span class="font-bold text-slate-800" x-text="selectedLog.accion + ' (' + selectedLog.modulo + ')'"></span>
+                                    <span class="font-bold text-slate-800" x-text="traducirCodigo(selectedLog.accion) + ' (' + traducirCodigo(selectedLog.modulo) + ')'"></span>
                                 </div>
                                 <div>
                                     <span class="text-[10px] uppercase font-bold text-slate-400 block">IP de Origen</span>
@@ -396,11 +398,11 @@
                                 </div>
                                 <div>
                                     <span class="text-[10px] uppercase font-bold text-slate-400 block">Fecha y Hora</span>
-                                    <span class="text-slate-800" x-text="new Date(selectedLog.created_at).toLocaleString()"></span>
+                                    <span class="text-slate-800" x-text="new Date(selectedLog.created_at).toLocaleString('es-BO')"></span>
                                 </div>
                                 <div>
                                     <span class="text-[10px] uppercase font-bold text-slate-400 block">Resultado</span>
-                                    <span class="font-bold text-slate-800" x-text="selectedLog.resultado || 'EXITO'"></span>
+                                    <span class="font-bold text-slate-800" x-text="traducirCodigo(selectedLog.resultado || 'EXITO')"></span>
                                 </div>
                                 <div class="col-span-2">
                                     <span class="text-[10px] uppercase font-bold text-slate-400 block">Descripción del Evento</span>
@@ -409,7 +411,7 @@
                             </div>
 
                             <div>
-                                <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Carga de Datos (Detalles JSON):</span>
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Datos registrados (JSON):</span>
                                 <pre
                                     class="w-full max-h-60 overflow-y-auto rounded-2xl bg-slate-900 text-emerald-400 p-4 font-mono text-[11px] leading-relaxed shadow-inner"
                                     x-text="JSON.stringify(selectedLog.detalles, null, 2)"
@@ -418,7 +420,7 @@
 
                             <template x-if="selectedLog.user_agent">
                                 <div>
-                                    <span class="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Navegador / User Agent:</span>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Navegador / agente de usuario:</span>
                                     <p class="text-[11px] text-slate-500 font-mono truncate" x-text="selectedLog.user_agent"></p>
                                 </div>
                             </template>

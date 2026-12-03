@@ -26,7 +26,7 @@
         <div class="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-card">
             
             <div class="mb-6">
-                <h2 class="text-base font-semibold text-slate-900">¿Olvidaste tu contraseña?</h2>
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900">Recuperar contraseña</h2>
                 <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                     Ingresa tu <strong>nombre de usuario</strong> o tu <strong>correo electrónico</strong> vinculado. Te enviaremos un código de seguridad OTP para verificar tu identidad y restablecerla.
                 </p>
@@ -69,7 +69,7 @@
 
                 <div class="pt-2">
                     <x-button type="submit" variant="primary" class="w-full py-2.5 text-sm shadow-sm" icon="send">
-                        Enviar Código de Seguridad
+                        Enviar código de recuperación
                     </x-button>
                 </div>
             </form>
@@ -77,7 +77,7 @@
             <div class="mt-6 pt-5 border-t border-slate-100 text-center">
                 <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-primary-600 transition-colors">
                     <i data-lucide="arrow-left" class="size-3.5"></i>
-                    <span>Volver a Iniciar Sesión</span>
+                    <span>Volver al inicio de sesión</span>
                 </a>
             </div>
 

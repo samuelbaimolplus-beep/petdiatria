@@ -263,7 +263,7 @@
                                 @if ($producto->stock_actual <= 0)
                                     <span class="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 border border-rose-200">
                                         <i data-lucide="alert-circle" class="size-3.5"></i>
-                                        0 {{ $producto->unidad_medida }}
+                                        {{ number_format($producto->stock_actual, 1) }} {{ $producto->unidad_medida }}
                                     </span>
                                 @elseif ($producto->es_stock_bajo)
                                     <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 border border-amber-200">

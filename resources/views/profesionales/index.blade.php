@@ -26,7 +26,7 @@
     {{-- Header de Sección --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Equipo Profesional y Disponibilidad</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Profesionales <x-cu-marker code="CU27" /></h1>
             <p class="text-sm text-slate-500 mt-1">Gestión de especialistas médicos, técnicos, servicios habilitados y horarios laborales.</p>
         </div>
         @if (! $isReadOnly)
@@ -35,7 +35,7 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
-                    <span>Nuevo Profesional</span>
+                    <span>Nuevo Profesional <x-cu-marker code="CU27" /></span>
                 </button>
             </div>
         @endif
@@ -141,7 +141,7 @@
                     @if (! $isReadOnly)
                         <x-slot:action>
                             <button type="button" @click="nuevoModal = true" class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors">
-                                Registrar Profesional
+                                Registrar Profesional <x-cu-marker code="CU27" />
                             </button>
                         </x-slot:action>
                     @endif
@@ -264,7 +264,7 @@
                 <div class="relative bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900">Registrar Profesional</h2>
+                            <h2 class="text-lg font-bold text-slate-900">Registrar Profesional <x-cu-marker code="CU27" /></h2>
                             <p class="text-xs text-slate-500">Habilita especialistas clínicos y técnicos vinculando o creando su usuario.</p>
                         </div>
                         <button type="button" @click="nuevoModal = false" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors">
@@ -384,22 +384,24 @@
                                     </label>
                                 </div>
 
-                                <div x-show="crearUsuario" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-indigo-100/70">
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nombre de Usuario *</label>
-                                        <input type="text" name="nombre_usuario" :required="crearUsuario && modoRegistro === 'nuevo'" placeholder="Ej. dr_carlos" class="w-full text-xs px-3 py-1.5 border border-slate-200 bg-white rounded-lg focus:ring-2 focus:ring-indigo-500 font-mono">
+                                <div x-show="crearUsuario" class="space-y-2 pt-2 border-t border-indigo-100/70">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nombre de Usuario *</label>
+                                            <input type="text" name="nombre_usuario" :required="crearUsuario && modoRegistro === 'nuevo'" placeholder="Ej. dr_carlos" class="w-full text-xs px-3 py-1.5 border border-slate-200 bg-white rounded-lg focus:ring-2 focus:ring-indigo-500 font-mono">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Rol en el Sistema *</label>
+                                            <select name="id_rol" :required="crearUsuario && modoRegistro === 'nuevo'" class="w-full text-xs px-2.5 py-1.5 border border-slate-200 bg-white rounded-lg focus:ring-2 focus:ring-indigo-500 font-medium">
+                                                @foreach ($rolesDisponibles as $r)
+                                                    <option value="{{ $r->id_rol }}" @selected(strtoupper($r->nombre) === 'VETERINARIO')>{{ $r->nombre }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Contraseña Inicial *</label>
-                                        <input type="password" name="password" :required="crearUsuario && modoRegistro === 'nuevo'" placeholder="Mínimo 6 caracteres" class="w-full text-xs px-3 py-1.5 border border-slate-200 bg-white rounded-lg focus:ring-2 focus:ring-indigo-500">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Rol en el Sistema *</label>
-                                        <select name="id_rol" :required="crearUsuario && modoRegistro === 'nuevo'" class="w-full text-xs px-2.5 py-1.5 border border-slate-200 bg-white rounded-lg focus:ring-2 focus:ring-indigo-500 font-medium">
-                                            @foreach ($rolesDisponibles as $r)
-                                                <option value="{{ $r->id_rol }}" @selected(strtoupper($r->nombre) === 'VETERINARIO')>{{ $r->nombre }}</option>
-                                            @endforeach
-                                        </select>
+                                    <div class="text-[11px] text-indigo-700 bg-indigo-50/70 p-2 rounded-lg flex items-center gap-1.5">
+                                        <i data-lucide="mail-check" class="size-3.5 shrink-0 text-indigo-600"></i>
+                                        <span>El profesional recibirá un código OTP en su correo para activar la cuenta y definir su contraseña personal.</span>
                                     </div>
                                 </div>
                             </div>

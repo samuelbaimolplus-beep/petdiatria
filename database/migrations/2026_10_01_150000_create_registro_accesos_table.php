@@ -23,6 +23,8 @@ return new class extends Migration
                 $table->string('estado', 20)->default('ACTIVA'); // ACTIVA, CERRADA
                 $table->string('ip_address', 45)->nullable();
                 $table->text('user_agent')->nullable();
+                $table->string('session_id', 120)->nullable()->index();
+                $table->timestamp('last_activity_at')->nullable()->index();
                 $table->timestamps();
             });
         }

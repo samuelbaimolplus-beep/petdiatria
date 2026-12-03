@@ -2,6 +2,13 @@ import './bootstrap';
 
 import Alpine from 'alpinejs';
 import { createIcons, icons } from 'lucide';
+import QRCode from 'qrcode';
+import horariosReserva from './horarios-reserva';
+import { initNavigation } from './ui/navigation';
+import initModalManager from './ui/modalManager';
+import reportesDinamicos from './reportes-dinamicos';
+import voiceAssistant from './ui/voiceAssistant';
+import registrarFiltroProfesionales from './ui/filtro-profesionales';
 
 window.Alpine = Alpine;
 
@@ -15,11 +22,37 @@ window.renderIcons = () => {
     }
 };
 
+function renderPageQr(root) {
+    root.querySelectorAll('[data-qr-code][data-qr-value]').forEach((container) => {
+        const canvas = document.createElement('canvas');
+        QRCode.toCanvas(canvas, container.dataset.qrValue, {
+            width: 144,
+            margin: 1,
+            errorCorrectionLevel: 'M',
+            color: { dark: '#0f172a', light: '#ffffff' },
+        }).then(() => {
+            canvas.setAttribute('aria-hidden', 'true');
+            canvas.className = 'size-full';
+            container.replaceChildren(canvas);
+        }).catch(() => {
+            container.textContent = 'No se pudo generar el código QR. Usa la clave manual.';
+            container.classList.add('text-center', 'text-[10px]', 'text-rose-600');
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     window.renderIcons();
+    renderPageQr(document);
 });
+document.addEventListener('petdiatria:page-mounted', event => renderPageQr(event.detail.container));
 
 document.addEventListener('alpine:init', () => {
+    registrarFiltroProfesionales(Alpine);
+    Alpine.data('horariosReserva', horariosReserva);
+    Alpine.data('reportesDinamicos', reportesDinamicos);
+    Alpine.data('voiceAssistant', voiceAssistant);
+
     // Toast global: el store expone window.dispatch
     Alpine.store('toast', {
         items: [],
@@ -54,3 +87,5 @@ document.addEventListener('alpine:init', () => {
 });
 
 Alpine.start();
+initNavigation();
+initModalManager();

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verificación de Dos Factores (2FA) — {{ \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') }}</title>
+    <title>Verificación de Dos Factores (2FA) — {{ \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -14,8 +14,8 @@
 <body class="h-full bg-slate-50/50 flex min-h-full items-center justify-center p-4 sm:p-6 lg:p-8 font-sans antialiased text-slate-900" x-data="{ useRecovery: false }">
 
     @php
-        $clinicaNombre = \App\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
-        $clinicaLogo = \App\Models\Configuracion::get('clinica_logo');
+        $clinicaNombre = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
+        $clinicaLogo = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_logo');
     @endphp
 
     <div class="w-full max-w-md space-y-6">
@@ -29,7 +29,7 @@
                     <i data-lucide="shield-check" class="size-6"></i>
                 </div>
             @endif
-            <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900">Autenticación en Dos Pasos</h1>
+            <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900">Verificación en dos pasos <x-cu-marker code="CU01" /></h1>
             <p class="mt-1 text-sm text-slate-500">Protección reforzada de cuenta administrativa</p>
         </div>
 
@@ -37,8 +37,8 @@
         <div class="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-card">
             
             <div class="mb-6">
-                <h2 class="text-base font-semibold text-slate-900" x-text="useRecovery ? 'Ingresar Código de Recuperación' : 'Código de Autenticación (TOTP)'"></h2>
-                <p class="text-xs text-slate-500 mt-0.5" x-text="useRecovery ? 'Ingresa uno de tus códigos de emergencia guardados al configurar el 2FA.' : 'Abre Google Authenticator o tu app 2FA e ingresa el código de 6 dígitos.'"></p>
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900" x-text="useRecovery ? 'Ingresar Código de Recuperación' : 'Código de Autenticación (TOTP)'"></h2>
+                <p class="mt-1 text-sm text-slate-600" x-text="useRecovery ? 'Ingresa uno de tus códigos de emergencia guardados al configurar el 2FA.' : 'Abre Google Authenticator o tu app 2FA e ingresa el código de 6 dígitos.'"></p>
             </div>
 
             <!-- Error de Código Inválido -->
@@ -84,7 +84,7 @@
 
                 <div class="pt-2 flex flex-col gap-2">
                     <x-button type="submit" variant="primary" class="w-full py-2.5 text-sm shadow-sm" icon="check">
-                        Verificar y Continuar
+                        Verificar y continuar
                     </x-button>
 
                     <a href="{{ route('login') }}" class="block text-center text-xs text-slate-400 hover:text-slate-600 py-1 transition-colors">

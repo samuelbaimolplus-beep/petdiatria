@@ -55,10 +55,8 @@
 <body>
 
     <div class="text-center">
-        <div class="title">🐾 LA PETDIATRÍA</div>
+        <div class="title">LA PETDIATRÍA</div>
         <div class="subtitle">Clínica Veterinaria & Pet Shop</div>
-        <div>RUC: 80012345-6 · Tel: 021-600700</div>
-        <div>Av. Santa Teresa c/ Denis Roa, Asunción</div>
     </div>
 
     <div class="divider"></div>
@@ -83,7 +81,7 @@
         </tr>
         <tr>
             <td class="bold">Documento / CI:</td>
-            <td class="text-right">{{ $propietario?->documento ?? 'Sin RUC / CI' }}</td>
+            <td class="text-right">{{ $propietario?->documento ?? 'Sin CI' }}</td>
         </tr>
         <tr>
             <td class="bold">Estado:</td>
@@ -98,19 +96,19 @@
         <thead>
             <tr>
                 <th>Concepto / Método</th>
-                <th class="text-right">Monto (Gs.)</th>
+                <th class="text-right">Monto (Bs)</th>
             </tr>
         </thead>
         <tbody>
             @forelse($detalles as $det)
                 <tr>
                     <td>{{ $det->metodoPago?->nombre ?? 'Pago' }} {{ $det->referencia ? "({$det->referencia})" : '' }}</td>
-                    <td class="text-right">{{ number_format($det->monto, 0, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format((float) $det->monto, 2) }}</td>
                 </tr>
             @empty
                 <tr>
                     <td>Cobro en Caja</td>
-                    <td class="text-right">{{ number_format($pago->monto_total, 0, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format((float) $pago->monto_total, 2) }}</td>
                 </tr>
             @endforelse
         </tbody>
@@ -121,7 +119,7 @@
     <table>
         <tr class="total-row">
             <td>TOTAL PAGADO:</td>
-            <td class="text-right">Gs. {{ number_format($pago->monto_total, 0, ',', '.') }}</td>
+            <td class="text-right">Bs {{ number_format((float) $pago->monto_total, 2) }}</td>
         </tr>
     </table>
 

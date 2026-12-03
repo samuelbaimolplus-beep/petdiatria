@@ -64,7 +64,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-center gap-3">
                 <a
-                    href="{{ route('clientes.show', $paciente->id_propietario) }}"
+                    href="{{ $paciente->id_propietario ? route('clientes.show', $paciente->id_propietario) : route('clientes.index') }}"
                     class="inline-flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-2xs"
                     title="Volver a la ficha del propietario"
                 >
@@ -86,7 +86,7 @@
                     <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                         <a href="{{ route('clientes.index') }}" class="hover:underline">Clientes</a>
                         <span>·</span>
-                        <a href="{{ route('clientes.show', $paciente->id_propietario) }}" class="hover:underline">{{ $nombrePropietario }}</a>
+                        <a href="{{ $paciente->id_propietario ? route('clientes.show', $paciente->id_propietario) : route('clientes.index') }}" class="hover:underline">{{ $nombrePropietario }}</a>
                         <span>·</span>
                         <span>Ficha Clínica</span>
                     </div>
@@ -97,7 +97,7 @@
                         <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $paciente->sexo === 'MACHO' ? 'bg-blue-50 text-blue-700' : 'bg-pink-50 text-pink-700' }}">
                             {{ $paciente->sexo }}
                         </span>
-                        <x-state-badge :state="$paciente->estado" />
+                        <x-state-badge :value="$paciente->estado" />
                     </div>
                 </div>
             </div>
@@ -105,13 +105,13 @@
             <div class="flex items-center gap-2.5 flex-wrap">
                 <a
                     href="{{ route('mascotas.carnet.pdf', $paciente->id_paciente) }}"
-                    target="_blank"
                     class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2 text-xs font-semibold text-emerald-800 shadow-2xs hover:bg-emerald-100/60 transition-colors"
                     title="Descargar Carnet de Vacunación oficial en PDF"
                 >
                     <i data-lucide="shield-check" class="size-4 text-emerald-600"></i>
-                    <span>Descargar Carnet</span>
+                    <span>Carnet de vacunación</span>
                 </a>
+<x-formatos-descarga ruta="mascotas.carnet.pdf" :parametros="$paciente->id_paciente" />
 
                 @if ($canWrite)
                     <x-button variant="secondary" @click="editPetModalOpen = true">
@@ -122,9 +122,9 @@
             </div>
         </div>
 
-        <!-- Barra de Accesos Directos (CU13 Historial de Servicios y CU20 Historial Clínico) -->
+        <!-- Barra de Accesos Directos (CU07 Historial de Servicios y CU08 Historial Clínico) -->
         <div class="grid grid-cols-1 {{ $canAccessClinico ? 'sm:grid-cols-2' : 'sm:grid-cols-1' }} gap-4">
-            <!-- Acceso Directo: Historial de Servicios (CU13 - Accesible a todos los roles autorizados) -->
+            <!-- Acceso Directo: Historial de Servicios (CU07 - Accesible a todos los roles autorizados) -->
             <a
                 href="#servicios-historial-{{ $paciente->id_paciente }}"
                 class="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card hover:border-purple-500 hover:shadow-pop transition-all cursor-pointer"
@@ -134,15 +134,21 @@
                         <i data-lucide="sparkles" class="size-5"></i>
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">Historial de Servicios (CU13)</h4>
+                        <h4 class="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">Historial de servicios <x-cu-marker code="CU07" /></h4>
                         <p class="text-xs text-slate-400">Servicios clínicos, baños, cortes de peluquería y atenciones</p>
                     </div>
                 </div>
                 <i data-lucide="chevron-right" class="size-4 text-slate-400 group-hover:translate-x-1 group-hover:text-purple-600 transition-all"></i>
             </a>
 
+            @if (auth()->user()->canAccessModule('recordatorios', 'write'))
+                <a href="{{ route('recordatorios.create', ['id_paciente' => $paciente->id_paciente]) }}" class="focus-ring flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-primary-700">
+                    <i data-lucide="bell" class="size-4" aria-hidden="true"></i>
+                    Nuevo recordatorio <x-cu-marker code="CU26" />
+                </a>
+            @endif
             @if ($canAccessClinico)
-                <!-- Acceso Directo: Historial Clínico (CU20 - Exclusivo Veterinario / Super-Admin) -->
+                <!-- Acceso Directo: Historial Clínico (CU08 - Exclusivo Veterinario / Super-Admin) -->
                 <a
                     href="{{ route('historial.show', $paciente->id_paciente) }}"
                     class="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card hover:border-primary-500 hover:shadow-pop transition-all cursor-pointer"
@@ -153,7 +159,7 @@
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h4 class="text-sm font-bold text-slate-900 group-hover:text-primary-600 transition-colors">Expediente Clínico (CU20)</h4>
+                                <h4 class="text-sm font-bold text-slate-900 group-hover:text-primary-600 transition-colors">Expediente clínico <x-cu-marker code="CU08" /></h4>
                                 <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">Médico</span>
                             </div>
                             <p class="text-xs text-slate-400">{{ $paciente->atenciones->count() }} atenciones médicas registradas</p>
@@ -299,7 +305,7 @@
                             Propietario Responsable
                         </h3>
                         <a
-                            href="{{ route('clientes.show', $paciente->id_propietario) }}"
+                            href="{{ $paciente->id_propietario ? route('clientes.show', $paciente->id_propietario) : route('clientes.index') }}"
                             class="text-xs font-bold text-primary-600 hover:text-primary-700"
                         >
                             Ver Perfil >
@@ -361,15 +367,15 @@
             </div>
         </div>
 
-        <!-- CU13 - Historial de Servicios Recibidos por la Mascota -->
-        <div id="servicios-historial-{{ $paciente->id_paciente }}" class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card space-y-4">
+        <!-- CU07 - Historial de Servicios Recibidos por la Mascota -->
+        <div id="servicios-historial-{{ $paciente->id_paciente }}" class="scroll-mt-24 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-3">
                     <div class="flex size-9 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                         <i data-lucide="scissors" class="size-4.5"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-900">Historial de Servicios (CU13)</h3>
+                        <h3 class="text-base font-bold text-slate-900">Historial de servicios <x-cu-marker code="CU07" /></h3>
                         <p class="text-xs text-slate-500">Servicios de peluquería/SPA, baños, controles y atenciones recibidas por {{ $paciente->nombre }}</p>
                     </div>
                 </div>
@@ -392,8 +398,9 @@
                         @php
                             $serviciosRegistrados = collect();
 
-                            // Servicios desde Citas (SPA, Baños, Cortes, etc.)
-                            foreach ($paciente->citas as $c) {
+                            // Servicios desde Citas (estética, baños, cortes, etc.)
+                            $citasConAtencion = $paciente->atenciones->where('estado', '!=', 'CANCELADA')->pluck('id_cita')->filter();
+                            foreach ($paciente->citas->whereNotIn('id_cita', $citasConAtencion) as $c) {
                                 foreach ($c->detalles as $d) {
                                     $serviciosRegistrados->push([
                                         'fecha' => $c->fecha_hora_inicio,
@@ -407,8 +414,8 @@
                                 if ($c->detalles->isEmpty()) {
                                     $serviciosRegistrados->push([
                                         'fecha' => $c->fecha_hora_inicio,
-                                        'tipo' => $c->servicio?->nombre ?? 'Servicio General',
-                                        'categoria' => $c->servicio?->categoria ?? 'ESTETICA',
+                                        'tipo' => 'Servicio no registrado',
+                                        'categoria' => 'Sin categoría',
                                         'profesional' => $c->profesional?->persona ? trim("{$c->profesional->persona->nombre} {$c->profesional->persona->apellido1}") : 'Personal General',
                                         'estado' => $c->estado,
                                         'observaciones' => $c->motivo,
@@ -418,13 +425,16 @@
 
                             // Atenciones
                             foreach ($paciente->atenciones as $a) {
+                                $estetica = $a->atencionEstetica;
+                                $domicilio = $a->cita?->servicioDomicilio;
+                                $servicios = $a->atencionServicios->pluck('servicio.nombre')->filter()->join(', ');
                                 $serviciosRegistrados->push([
                                     'fecha' => $a->fecha_hora_inicio,
-                                    'tipo' => 'Atención Médica Veterinaria',
-                                    'categoria' => 'VETERINARIA',
+                                    'tipo' => ($servicios ?: ($estetica ? ($estetica->modalidad ?: 'Atención estética') : 'Atención médica')).($domicilio ? ' · A domicilio' : ''),
+                                    'categoria' => $estetica ? 'ESTETICA' : 'VETERINARIA',
                                     'profesional' => $a->profesionales->first()?->persona ? trim("{$a->profesionales->first()->persona->nombre} {$a->profesionales->first()->persona->apellido1}") : 'Médico Veterinario',
                                     'estado' => $a->estado,
-                                    'observaciones' => 'Atención clínica ambulatoria',
+                                    'observaciones' => $estetica?->observaciones_cierre ?: $estetica?->caracteristicas_observadas,
                                 ]);
                             }
 
@@ -448,7 +458,7 @@
                                     {{ $srv['profesional'] }}
                                 </td>
                                 <td class="px-4 py-3">
-                                    <x-state-badge :state="$srv['estado']" />
+                                    <x-state-badge :value="$srv['estado']" />
                                 </td>
                                 <td class="px-4 py-3 text-slate-500 max-w-xs truncate" title="{{ $srv['observaciones'] }}">
                                     {{ $srv['observaciones'] ?: 'Sin observaciones' }}

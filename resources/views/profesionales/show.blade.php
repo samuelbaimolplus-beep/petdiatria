@@ -3,7 +3,9 @@
 @section('title', $profesional->persona->nombre . ' ' . $profesional->persona->apellido1 . ' — Ficha Profesional')
 
 @section('content')
-<div class="space-y-6" x-data="{ tab: 'datos', nuevoHorarioModal: false, modalCrearUsuario: false }">
+@if($errors->any())<div role="alert" class="rounded-lg bg-rose-50 p-4 text-rose-800">{{ $errors->first() }}</div>@endif
+@php $errorHorario = $errors->hasAny(['dia_semana', 'hora_inicio', 'hora_fin']); @endphp
+<div class="space-y-6" x-data="{ tab: '{{ $errorHorario ? 'horarios' : (($errors->has('servicios') || $errors->has('servicios.*')) ? 'servicios' : 'datos') }}', nuevoHorarioModal: {{ $errorHorario ? 'true' : 'false' }}, modalCrearUsuario: false }">
     {{-- Breadcrumb y Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -46,10 +48,10 @@
                 Datos Generales y Profesionales
             </button>
             <button type="button" @click="tab = 'servicios'" :class="tab === 'servicios' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'" class="whitespace-nowrap py-3 px-1 border-b-2 font-semibold text-sm transition-colors">
-                Servicios Habilitados ({{ $profesional->servicios->count() }})
+                Servicios asignados ({{ $profesional->servicios->count() }})
             </button>
             <button type="button" @click="tab = 'horarios'" :class="tab === 'horarios' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'" class="whitespace-nowrap py-3 px-1 border-b-2 font-semibold text-sm transition-colors">
-                Horario Semanal ({{ $profesional->horarios->count() }})
+                Horarios de trabajo ({{ $profesional->horarios->count() }})
             </button>
             <button type="button" @click="tab = 'bloqueos'" :class="tab === 'bloqueos' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'" class="whitespace-nowrap py-3 px-1 border-b-2 font-semibold text-sm transition-colors">
                 Bloqueos y Ausencias ({{ $profesional->bloqueosAgenda->count() }})
@@ -60,7 +62,7 @@
     {{-- TAB 1: DATOS GENERALES --}}
     <div x-show="tab === 'datos'" class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6">
-            <h2 class="text-base font-bold text-slate-900 mb-4">Información del Especialista</h2>
+            <h2 class="text-base font-bold text-slate-900 mb-4">Información del Especialista <x-cu-marker code="CU27" /></h2>
             @if ($isReadOnly)
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
@@ -210,6 +212,21 @@
                         </span>
                     </div>
                 </div>
+
+                @if ($currentUser->hasRole('SUPER_ADMIN') && $profesional->usuario->id_usuario !== $currentUser->id_usuario)
+                    <div class="mt-3 flex justify-end">
+                        <form method="POST" action="{{ route('usuarios.destroy', $profesional->usuario->id_usuario) }}" onsubmit="return confirm('¿Deseas eliminar definitivamente la cuenta de acceso de este profesional? Su historial y perfil profesional se conservarán intactos.');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50/50 text-red-600 hover:bg-red-100 hover:text-red-700 text-xs font-semibold transition-colors">
+                                <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                <span>Eliminar cuenta de acceso</span>
+                            </button>
+                        </form>
+                    </div>
+                @endif
             @else
                 <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -242,7 +259,7 @@
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Servicios que puede realizar</h2>
+                    <h2 class="text-base font-bold text-slate-900">Servicios que puede realizar <x-cu-marker code="CU28" /></h2>
                     <p class="text-xs text-slate-500 mt-0.5">Marque los servicios del catálogo habilitados para agendar con este profesional.</p>
                 </div>
             </div>
@@ -265,6 +282,11 @@
                 <form method="POST" action="{{ route('profesionales.update-servicios', $profesional->id_persona) }}" class="space-y-4">
                     @csrf
                     @method('PUT')
+                    @if ($errors->has('servicios') || $errors->has('servicios.*'))
+                        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                            No se pudieron actualizar los servicios. Verifica la selección; las asignaciones anteriores se conservan.
+                        </div>
+                    @endif
                     @php
                         $asignadosIds = $profesional->servicios->pluck('id_servicio')->all();
                     @endphp
@@ -274,6 +296,7 @@
                                 <input type="checkbox" name="servicios[]" value="{{ $srv->id_servicio }}" @checked(in_array($srv->id_servicio, $asignadosIds, true)) class="mt-1 rounded text-indigo-600 focus:ring-indigo-500">
                                 <div class="text-xs">
                                     <p class="font-semibold text-slate-800">{{ $srv->nombre }}</p>
+                                    @if($srv->estado !== 'ACTIVO')<p class="text-amber-700">Inactivo: asignación histórica, no disponible para nuevas prestaciones.</p>@endif
                                     <p class="text-slate-400">{{ $srv->descripcion ?? 'Servicio clínico/estético' }}</p>
                                     <p class="font-mono text-indigo-600 mt-1">Bs. {{ number_format($srv->precio_base, 2) }}</p>
                                 </div>
@@ -292,10 +315,16 @@
 
     {{-- TAB 3: HORARIO SEMANAL --}}
     <div x-show="tab === 'horarios'" class="space-y-6" style="display: none;">
+        @if (auth()->user()->canAccessModule('citas'))
+            <x-section-links label="Agenda del profesional" :links="[
+                'Consultar disponibilidad' => route('citas.disponibilidad'),
+                'Ausencias y bloqueos' => route('citas.index', ['vista' => 'bloqueos', 'profesional' => $profesional->id_persona]),
+            ]" />
+        @endif
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Cronograma Semanal de Trabajo</h2>
+                    <h2 class="text-base font-bold text-slate-900">Horarios de trabajo <x-cu-marker code="CU29" /></h2>
                     <p class="text-xs text-slate-500 mt-0.5">Días y franjas horarias en las que el especialista atiende citas.</p>
                 </div>
                 @if (! $isReadOnly)
@@ -341,6 +370,13 @@
                                     </td>
                                     @if (! $isReadOnly)
                                         <td class="py-3 px-4 text-right">
+                                            <details class="mb-2 text-left"><summary class="cursor-pointer text-xs font-semibold">Editar turno</summary>
+                                            <form method="POST" action="{{ route('profesionales.update-horario', $h->id_horario) }}" class="mt-2 space-y-2">@csrf @method('PUT')
+                                            <label>Día (1 lunes–7 domingo)<input type="number" min="1" max="7" name="dia_semana" value="{{ $h->dia_semana }}" required class="block rounded border p-1"></label>
+                                            <label>Inicio<input type="time" name="hora_inicio" value="{{ substr($h->hora_inicio,0,5) }}" required class="block rounded border p-1"></label>
+                                            <label>Fin<input type="time" name="hora_fin" value="{{ substr($h->hora_fin,0,5) }}" required class="block rounded border p-1"></label>
+                                            <select name="estado"><option value="ACTIVO" @selected($h->estado === 'ACTIVO')>Activo</option><option value="INACTIVO" @selected($h->estado === 'INACTIVO')>Inactivo</option></select>
+                                            <button class="rounded bg-indigo-600 p-2 text-white">Guardar turno</button></form></details>
                                             <form method="POST" action="{{ route('profesionales.delete-horario', $h->id_horario) }}" onsubmit="return confirm('¿Eliminar este turno horario?');">
                                                 @csrf
                                                 @method('DELETE')
@@ -359,12 +395,13 @@
         </div>
     </div>
 
+    @include('citas._editar_bloqueos', ['bloqueosEditables'=>$profesional->bloqueosAgenda])
     {{-- TAB 4: BLOQUEOS Y AUSENCIAS --}}
     <div x-show="tab === 'bloqueos'" class="space-y-6" style="display: none;">
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Historial de Bloqueos y Ausencias</h2>
+                    <h2 class="text-base font-bold text-slate-900">Historial de Bloqueos y Ausencias <x-cu-marker code="CU30" /></h2>
                     <p class="text-xs text-slate-500 mt-0.5">Vacaciones, licencias o permisos que impiden agendar citas.</p>
                 </div>
             </div>
@@ -413,6 +450,11 @@
 
                     <form method="POST" action="{{ route('profesionales.store-horario', $profesional->id_persona) }}" class="mt-4 space-y-4">
                         @csrf
+                        @if ($errorHorario)
+                            <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                                {{ $errors->first('dia_semana') ?: ($errors->first('hora_inicio') ?: $errors->first('hora_fin')) }}
+                            </div>
+                        @endif
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Día de la Semana *</label>
                             <select name="dia_semana" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
@@ -428,11 +470,11 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Inicio *</label>
-                                <input type="time" name="hora_inicio" required value="08:00" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                                <input type="time" name="hora_inicio" required value="{{ old('hora_inicio', '08:00') }}" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Hora Fin *</label>
-                                <input type="time" name="hora_fin" required value="16:00" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                                <input type="time" name="hora_fin" required value="{{ old('hora_fin', '16:00') }}" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
                             </div>
                         </div>
                         <div>
@@ -486,7 +528,7 @@
 
                         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
                             <p class="text-slate-600"><strong>Documento:</strong> {{ $profesional->persona->documento }}</p>
-                            <p class="text-slate-600"><strong>Email:</strong> {{ $profesional->persona->email ?? 'No registrado' }}</p>
+                            <p class="text-slate-600"><strong>Correo electrónico:</strong> {{ $profesional->persona->email ?? 'No registrado' }}</p>
                         </div>
 
                         <div>
@@ -501,15 +543,12 @@
                             >
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña Inicial *</label>
-                            <input
-                                type="password"
-                                name="password"
-                                required
-                                placeholder="Mínimo 6 caracteres"
-                                class="w-full text-xs px-3.5 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500"
-                            >
+                        <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 flex items-start gap-2">
+                            <i data-lucide="mail-check" class="size-4 shrink-0 text-indigo-600 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold">Activación Segura por Correo (OTP)</p>
+                                <p class="text-[11px] text-indigo-800">Se enviará un código OTP al correo del profesional para que él mismo configure su contraseña personal.</p>
+                            </div>
                         </div>
 
                         <div>

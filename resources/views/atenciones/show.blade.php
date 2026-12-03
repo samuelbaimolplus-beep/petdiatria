@@ -3,7 +3,12 @@
 @section('title', 'Atención #ATN-' . str_pad($atencion->id_atencion, 4, '0', STR_PAD_LEFT) . ' — La Petdiatría')
 
 @section('content')
+@if($errors->any())<div role="alert" class="rounded bg-rose-50 p-4 text-rose-800">{{ $errors->first() }}</div>@endif
+@if($atencion->es_urgencia)<div class="mb-4 rounded bg-rose-50 p-4"><strong>Atención urgente</strong> — {{ $atencion->motivo_urgencia }}</div>@endif
 <div class="space-y-6" x-data="{ finalizarModal: false, cancelarModal: false, diagModal: false, tratModal: false, servModal: false, partModal: false, obsModal: false }">
+    @error('id_servicio')
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ $message }}</div>
+    @enderror
     {{-- Breadcrumb y Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -12,19 +17,19 @@
                 <span>/</span>
                 <span class="text-slate-700 font-medium">Folio #ATN-{{ str_pad($atencion->id_atencion, 4, '0', STR_PAD_LEFT) }}</span>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">
                     Atención #ATN-{{ str_pad($atencion->id_atencion, 4, '0', STR_PAD_LEFT) }}
                 </h1>
-                <x-state-badge :status="$atencion->estado" />
+                <x-state-badge :status="$atencion->estado === 'PENDIENTE' ? 'EN_ESPERA' : $atencion->estado" />
             </div>
             <p class="text-sm text-slate-500 mt-1">
                 Paciente: <span class="font-semibold text-slate-800">{{ $atencion->paciente->nombre }}</span> ({{ $atencion->paciente->especie->nombre ?? 'Especie' }}) ·
-                Propietario: <span class="text-slate-700">{{ $atencion->paciente->propietario->persona->nombre }} {{ $atencion->paciente->propietario->persona->apellido1 }}</span>
+                Propietario: <span class="text-slate-700">{{ $atencion->paciente?->propietario?->persona?->nombre ?? 'Pendiente de identificar' }} {{ $atencion->paciente?->propietario?->persona?->apellido1 }}</span>
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
             <a href="{{ route('atenciones.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 transition-colors">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -32,26 +37,20 @@
                 <span>Volver</span>
             </a>
 
-            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
+            @if (! $isReadOnly && in_array($atencion->estado, ['PENDIENTE', 'EN_CURSO'], true))
                 <button type="button" @click="cancelarModal = true" class="px-3.5 py-2 border border-rose-200 text-rose-700 hover:bg-rose-50 text-sm font-semibold rounded-xl transition-colors">
                     Cancelar Atención
                 </button>
+            @endif
+            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
                 <button type="button" @click="finalizarModal = true" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    <span>Finalizar Atención</span>
+                    <span>Finalizar atención</span>
                 </button>
             @endif
 
-            @if ($atencion->estado === 'FINALIZADA')
-                <a href="{{ route('caja.cobro', ['id_atencion' => $atencion->id_atencion]) }}" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    <span>Pasar a Cobro en Caja</span>
-                </a>
-            @endif
         </div>
     </div>
 
@@ -69,18 +68,59 @@
                     <p class="text-xs text-emerald-700">Se generó el cargo total de <span class="font-bold">Bs. {{ number_format($atencion->total_final, 2) }}</span> listo para emitir comprobante de pago en el módulo de Caja.</p>
                 </div>
             </div>
-            <a href="{{ route('caja.cobro', ['id_atencion' => $atencion->id_atencion]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shrink-0 transition-colors">
-                Cobrar en Caja &rarr;
-            </a>
+            @if (auth()->user()->canAccessModule('caja', 'write'))
+                <a href="{{ route('caja.cobro', ['id_atencion' => $atencion->id_atencion]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shrink-0 transition-colors">
+                    Cobrar en Caja &rarr;
+                </a>
+            @endif
         </div>
     @endif
 
+    @if ($atencion->estado === 'PENDIENTE')
+        <section aria-label="Iniciar atención pendiente" class="rounded-xl border border-amber-200 bg-amber-50 p-4 sm:p-5 space-y-3">
+            <h2 class="font-semibold text-amber-950">Atención en espera</h2>
+            @if ($canIniciarPendiente)
+                <p class="text-sm text-amber-900">El paciente está en espera. Confirma el profesional y pulsa «Iniciar atención» cuando comiences a atenderlo. Se registrará la hora actual como inicio.</p>
+                <form method="POST" action="{{ route('atenciones.iniciar', $atencion->id_atencion) }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
+                    @csrf
+                    <div class="flex-1 min-w-0">
+                        <label for="id_profesional_inicio" class="block text-sm font-medium mb-1">Profesional responsable</label>
+                        <select id="id_profesional_inicio" name="id_profesional_inicio" required class="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm">
+                            <option value="">Selecciona un profesional activo</option>
+                            @foreach ($profesionales as $profesionalInicio)
+                                <option value="{{ $profesionalInicio->id_persona }}" @selected((string) old('id_profesional_inicio', $responsablePendiente) === (string) $profesionalInicio->id_persona)>{{ $profesionalInicio->persona?->nombre }} {{ $profesionalInicio->persona?->apellido1 }} — {{ $profesionalInicio->especialidad }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700">Iniciar atención</button>
+                </form>
+            @else
+                <p class="text-sm text-amber-900">El personal autorizado para este tipo de atención debe iniciarla. Si no tiene tipo registrado, solicita revisar sus datos.</p>
+            @endif
+        </section>
+    @endif
+    @if ($canWriteClinical && ! $atencion->atencionVeterinaria && $atencion->estado === 'EN_CURSO' && $atencion->es_urgencia)
+        <form method="POST" action="{{ route('atenciones.iniciar-clinica', $atencion->id_atencion) }}" class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+            @csrf
+            <p>Ingreso administrativo pendiente de atención clínica.</p>
+            <button type="submit" class="mt-2 rounded-lg bg-indigo-600 px-3 py-2 font-semibold text-white">Iniciar atención clínica</button>
+        </form>
+    @endif
+
+    <x-section-links label="Secciones de la atención" :links="[
+        'Participantes' => '#participantes',
+        'Registro clínico' => $atencion->atencionVeterinaria && $canClinical ? '#registro-clinico' : null,
+        'Registro de estética' => ! $atencion->atencionVeterinaria && $atencion->atencionEstetica ? '#registro-estetico' : null,
+        'Servicios y cargos' => '#servicios',
+        'Observaciones' => '#observaciones',
+    ]" />
+
     {{-- Tarjeta 1: Información de Tiempos y Participantes --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div id="participantes" class="scroll-mt-24 grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 space-y-3">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cronograma</span>
             <div>
-                <p class="text-xs text-slate-500">Hora de Inicio</p>
+                <p class="text-xs text-slate-500">{{ $atencion->estado === 'PENDIENTE' ? 'Hora de registro en espera' : 'Hora de Inicio' }}</p>
                 <p class="text-sm font-semibold text-slate-800">{{ \Carbon\Carbon::parse($atencion->fecha_hora_inicio)->isoFormat('D MMM YYYY, HH:mm') }}</p>
             </div>
             <div>
@@ -108,8 +148,8 @@
             </div>
             <div class="pt-2 border-t border-slate-100">
                 <p class="text-xs text-slate-500">Propietario / Tutor</p>
-                <a href="{{ route('clientes.show', $atencion->paciente->id_propietario) }}" class="text-xs font-medium text-indigo-600 hover:underline">
-                    {{ $atencion->paciente->propietario->persona->nombre }} {{ $atencion->paciente->propietario->persona->apellido1 }}
+                <a href="{{ $atencion->paciente->id_propietario ? route('clientes.show', $atencion->paciente->id_propietario) : route('mascotas.show', $atencion->id_paciente) }}" class="text-xs font-medium text-indigo-600 hover:underline">
+                    {{ $atencion->paciente?->propietario?->persona?->nombre ?? 'Pendiente de identificar' }} {{ $atencion->paciente?->propietario?->persona?->apellido1 }}
                 </a>
                 <p class="text-xs text-slate-400">Tel: {{ $atencion->paciente->propietario->persona->telefono ?? 'Sin teléfono' }}</p>
             </div>
@@ -117,7 +157,7 @@
 
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5 space-y-3">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Profesionales Asignados (CU33)</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Profesionales asignados <x-cu-marker code="CU33" /></span>
                 @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
                     <button type="button" @click="partModal = true" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
                         + Asignar
@@ -155,7 +195,8 @@
 
     {{-- Tarjeta 2: Detalle Clínico o Estético --}}
     @if ($atencion->atencionVeterinaria)
-        <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+        @if ($canClinical)
+            <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600">
@@ -163,7 +204,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
                         </svg>
                     </span>
-                    <h2 class="text-base font-bold text-slate-900">Registro Clínico Veterinario</h2>
+                    <h2 id="registro-clinico" class="scroll-mt-24 text-base font-bold text-slate-900">Registro clínico veterinario <x-cu-marker code="CU31" /></h2>
                 </div>
                 <a href="{{ route('historial.show', $atencion->id_paciente) }}" class="text-xs font-semibold text-indigo-600 hover:underline">
                     Ver Historial Completo &rarr;
@@ -199,10 +240,10 @@
             <div class="pt-4 border-t border-slate-100 space-y-3">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Diagnósticos Clínicos (CU9)</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Diagnósticos Clínicos <x-cu-marker code="CU09" /></span>
                         <span class="text-xs text-slate-400">({{ $atencion->atencionVeterinaria->diagnosticos->count() }})</span>
                     </div>
-                    @if ($canClinical && $atencion->estado === 'EN_CURSO')
+                    @if ($canWriteClinical && $atencion->estado === 'EN_CURSO')
                         <button type="button" @click="diagModal = true" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
                             + Diagnóstico
                         </button>
@@ -236,10 +277,10 @@
             <div class="pt-4 border-t border-slate-100 space-y-3">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tratamientos e Indicaciones (CU9)</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tratamientos e Indicaciones <x-cu-marker code="CU09" /></span>
                         <span class="text-xs text-slate-400">({{ $atencion->atencionVeterinaria->tratamientos->count() }})</span>
                     </div>
-                    @if ($canClinical && $atencion->estado === 'EN_CURSO')
+                    @if ($canWriteClinical && $atencion->estado === 'EN_CURSO')
                         <button type="button" @click="tratModal = true" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
                             + Tratamiento
                         </button>
@@ -259,10 +300,10 @@
                             <tbody class="divide-y divide-slate-100">
                                 @foreach ($atencion->atencionVeterinaria->tratamientos as $trat)
                                     <tr>
-                                        <td class="py-2 px-3 font-semibold text-slate-800">{{ $trat->medicamento }}</td>
+                                        <td class="py-2 px-3 font-semibold text-slate-800">{{ $trat->medicamento ?: $trat->descripcion }}</td>
                                         <td class="py-2 px-3 text-slate-700">{{ $trat->dosis ?: '—' }} · {{ $trat->frecuencia ?: '—' }}</td>
-                                        <td class="py-2 px-3 text-slate-700">{{ $trat->via_administracion ?: 'Oral' }} · {{ $trat->duracion_dias ? $trat->duracion_dias.' días' : '—' }}</td>
-                                        <td class="py-2 px-3 text-slate-500 text-[11px]">{{ $trat->instrucciones ?: ($trat->observaciones ?: '—') }}</td>
+                                        <td class="py-2 px-3 text-slate-700">{{ $trat->via_administracion ?: 'No registrada' }} · {{ $trat->duracion_dias ? $trat->duracion_dias.' días' : '—' }}</td>
+                                        <td class="py-2 px-3 text-slate-500 text-[11px]">{{ $trat->indicaciones ?: ($trat->observaciones ?: '—') }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -276,7 +317,7 @@
             {{-- Procedimientos y Estudios de Laboratorio (CU10) --}}
             @if ($atencion->atencionVeterinaria->procedimientos && $atencion->atencionVeterinaria->procedimientos->isNotEmpty())
                 <div class="pt-4 border-t border-slate-100 space-y-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Estudios y Procedimientos Clínicos (CU10)</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Estudios y Procedimientos Clínicos <x-cu-marker code="CU10" /></span>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach ($atencion->atencionVeterinaria->procedimientos as $proc)
                             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1 text-xs">
@@ -297,7 +338,23 @@
                     </div>
                 </div>
             @endif
-        </div>
+            </div>
+        @else
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-center justify-between text-xs text-slate-500">
+                <div class="flex items-center gap-3">
+                    <span class="p-2 rounded-lg bg-blue-50 text-blue-600">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m0 0v2m0-2h2m-2 0H10m4-11a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="font-semibold text-slate-800">Atención Veterinaria — Registro Clínico Protegido</p>
+                        <p class="text-slate-400 mt-0.5">El detalle clínico (anamnesis, diagnósticos y tratamientos) está restringido a personal veterinario.</p>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 bg-slate-200/80 text-slate-700 font-medium rounded-md text-[11px]">Acceso Restringido</span>
+            </div>
+        @endif
     @elseif ($atencion->atencionEstetica)
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6 space-y-4">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
@@ -306,7 +363,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879a3 3 0 11-4.242-4.242L10.757 5.757a3 3 0 014.243 0l1.414 1.414a3 3 0 010 4.243L14.12 14.12z" />
                     </svg>
                 </span>
-                <h2 class="text-base font-bold text-slate-900">Registro de Estética y Grooming</h2>
+                <h2 id="registro-estetico" class="scroll-mt-24 text-base font-bold text-slate-900">Registro de estética <x-cu-marker code="CU35" /></h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -322,6 +379,12 @@
                     <span class="text-xs font-semibold text-slate-400">Instrucciones y Observaciones del Pelaje</span>
                     <p class="text-slate-700 whitespace-pre-line">{{ $atencion->atencionEstetica->caracteristicas_observadas ?? 'Sin observaciones particulares' }}</p>
                 </div>
+                @if ($atencion->atencionEstetica->observaciones_cierre)
+                    <div class="sm:col-span-2">
+                        <span class="text-xs font-semibold text-slate-400">Piel y pelaje después del servicio</span>
+                        <p class="whitespace-pre-line">{{ $atencion->atencionEstetica->observaciones_cierre }}</p>
+                    </div>
+                @endif
             </div>
         </div>
     @endif
@@ -329,13 +392,16 @@
     {{-- Tarjeta 3: Servicios Realizados y Liquidación (CU32) --}}
     <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h2 class="text-base font-bold text-slate-900">Servicios Realizados y Cargos (CU32)</h2>
+            <h2 id="servicios" class="scroll-mt-24 text-base font-bold text-slate-900">Servicios realizados y cargos <x-cu-marker code="CU32" /></h2>
             @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
                 <button type="button" @click="servModal = true" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
                     + Agregar Servicio
                 </button>
             @endif
         </div>
+        @if ($atencion->costo_domicilio)
+            <p class="text-sm">Logística a domicilio · Bs. {{ number_format((float) $atencion->costo_domicilio, 2) }}</p>
+        @endif
 
         @if ($atencion->atencionServicios->isEmpty())
             <p class="text-sm text-slate-400 italic">No se registraron servicios individuales en esta atención.</p>
@@ -409,7 +475,7 @@
     <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2">
             <div>
-                <h2 class="text-base font-bold text-slate-900">Bitácora de Observaciones (CU34)</h2>
+                <h2 id="observaciones" class="scroll-mt-24 text-base font-bold text-slate-900">Observaciones <x-cu-marker code="CU34" /></h2>
                 <p class="text-xs text-slate-500 mt-0.5">Diferenciación entre notas médicas clínicas y anotaciones administrativas.</p>
             </div>
             @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
@@ -471,7 +537,7 @@
         <div class="flex min-h-full items-center justify-center p-4">
             <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200" @click.stop>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h2 class="text-base font-bold text-slate-900">Registrar Diagnóstico Clínico (CU9)</h2>
+                    <h2 class="text-base font-bold text-slate-900">Registrar Diagnóstico Clínico <x-cu-marker code="CU09" /></h2>
                     <button type="button" @click="diagModal = false" class="text-slate-400 hover:text-slate-600">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
@@ -516,7 +582,7 @@
         <div class="flex min-h-full items-center justify-center p-4">
             <div class="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200" @click.stop>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h2 class="text-base font-bold text-slate-900">Indicar Tratamiento Farmacológico (CU9)</h2>
+                    <h2 class="text-base font-bold text-slate-900">Indicar Tratamiento Farmacológico <x-cu-marker code="CU09" /></h2>
                     <button type="button" @click="tratModal = false" class="text-slate-400 hover:text-slate-600">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
@@ -544,6 +610,7 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Vía de Administración</label>
                             <select name="via_administracion" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                                <option value="">No registrada</option>
                                 <option value="ORAL">Oral</option>
                                 <option value="SUBCUTANEA">Subcutánea</option>
                                 <option value="INTRAMUSCULAR">Intramuscular</option>
@@ -581,7 +648,7 @@
         <div class="flex min-h-full items-center justify-center p-4">
             <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200" @click.stop>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h2 class="text-base font-bold text-slate-900">Agregar Servicio Realizado (CU32)</h2>
+                    <h2 class="text-base font-bold text-slate-900">Agregar Servicio Realizado <x-cu-marker code="CU32" /></h2>
                     <button type="button" @click="servModal = false" class="text-slate-400 hover:text-slate-600">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
@@ -629,7 +696,7 @@
         <div class="flex min-h-full items-center justify-center p-4">
             <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200" @click.stop>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h2 class="text-base font-bold text-slate-900">Asignar Profesional Participante (CU33)</h2>
+                    <h2 class="text-base font-bold text-slate-900">Asignar Profesional Participante <x-cu-marker code="CU33" /></h2>
                     <button type="button" @click="partModal = false" class="text-slate-400 hover:text-slate-600">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
@@ -682,7 +749,7 @@
         <div class="flex min-h-full items-center justify-center p-4">
             <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200" @click.stop>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h2 class="text-base font-bold text-slate-900">Registrar Observación (CU34)</h2>
+                    <h2 class="text-base font-bold text-slate-900">Registrar Observación <x-cu-marker code="CU34" /></h2>
                     <button type="button" @click="obsModal = false" class="text-slate-400 hover:text-slate-600">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
@@ -693,7 +760,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Observación *</label>
                         <select name="tipo" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
-                            @if ($canClinical)
+                            @if ($canWriteClinical)
                                 <option value="CLINICA">Clínica / Médica (Restringida a médicos)</option>
                             @endif
                             <option value="ADMINISTRATIVA">Administrativa (Cobro, tutor, recepción)</option>
@@ -736,6 +803,16 @@
                     <form method="POST" action="{{ route('atenciones.finalizar', $atencion->id_atencion) }}" class="mt-4 space-y-4">
                         @csrf
                         <p class="text-xs text-slate-500">Al finalizar la atención se registrará la hora de cierre actual y los cargos generados pasarán automáticamente a disponibilidad en Caja.</p>
+                        @if ($atencion->atencionEstetica)
+                            <label class="block text-sm">Piel y pelaje después del servicio
+                                <textarea name="observaciones_cierre" maxlength="2000" class="mt-1 block w-full rounded-lg border border-slate-200 p-2">{{ old('observaciones_cierre', $atencion->atencionEstetica->observaciones_cierre) }}</textarea>
+                            </label>
+                        @endif
+                        @if ($atencion->cita?->servicioDomicilio)
+                            <label class="block text-sm">Nota de conformidad de la visita
+                                <textarea name="conformidad" maxlength="2000" class="mt-1 block w-full rounded-lg border border-slate-200 p-2">{{ old('conformidad', $atencion->cita->servicioDomicilio->conformidad) }}</textarea>
+                            </label>
+                        @endif
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones Finales</label>
@@ -760,6 +837,9 @@
             </div>
         </div>
 
+    @endif
+
+    @if (! $isReadOnly && in_array($atencion->estado, ['PENDIENTE', 'EN_CURSO'], true))
         {{-- MODAL: CANCELAR ATENCIÓN --}}
         <div x-show="cancelarModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
             <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="cancelarModal = false"></div>
@@ -795,4 +875,6 @@
         </div>
     @endif
 </div>
+@include('atenciones._editar_clinica')
+@include('atenciones._consumos-inventario')
 @endsection

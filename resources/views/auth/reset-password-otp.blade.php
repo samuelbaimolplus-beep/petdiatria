@@ -29,7 +29,7 @@
                 <div class="inline-flex size-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600 mb-2.5">
                     <i data-lucide="shield-check" class="size-5"></i>
                 </div>
-                <h2 class="text-base font-semibold text-slate-900">Código de Verificación</h2>
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900">Restablecer contraseña</h2>
                 <p class="text-xs text-slate-500 mt-1">
                     Ingresa el código OTP de 6 dígitos enviado a <span class="font-semibold text-slate-800">{{ $maskedEmail }}</span> y tu nueva contraseña.
                 </p>
@@ -80,7 +80,6 @@
             <!-- Formulario de Restablecimiento con OTP -->
             <form action="{{ route('password.update') }}" method="POST" class="space-y-4">
                 @csrf
-                <input type="hidden" name="email" value="{{ $email }}">
 
                 <!-- Campo Código OTP -->
                 <x-field label="Código OTP (6 dígitos)" :error="$errors->first('otp')" required hint="Revisa tu bandeja de entrada o spam">
@@ -169,7 +168,7 @@
             <div class="mt-4 text-center">
                 <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-primary-600 transition-colors">
                     <i data-lucide="arrow-left" class="size-3.5"></i>
-                    <span>Volver a Iniciar Sesión</span>
+                    <span>Volver al inicio de sesión</span>
                 </a>
             </div>
 

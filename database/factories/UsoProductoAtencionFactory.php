@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
-use App\Models\Atencion;
-use App\Models\Lote;
-use App\Models\Producto;
-use App\Models\UsoProductoAtencion;
+use App\Modulos\AgendaAtencion\Models\Atencion;
+use App\Modulos\InventarioProductos\Models\Lote;
+use App\Modulos\InventarioProductos\Models\Producto;
+use App\Modulos\InventarioProductos\Models\UsoProductoAtencion;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

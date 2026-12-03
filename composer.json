@@ -9,7 +9,9 @@
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^12.0",
-        "laravel/tinker": "^2.10.1"
+        "laravel/tinker": "^2.10.1",
+        "maennchen/zipstream-php": "3.1.*",
+        "phpoffice/phpspreadsheet": ">=5.8 <6"
     },
     "require-dev": {
         "beyondcode/laravel-er-diagram-generator": "^6.0",
@@ -63,6 +65,7 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
         ],
         "pre-package-uninstall": [
@@ -81,6 +84,10 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.2.35",
+            "php-64bit": "8.2.35"
         }
     },
     "minimum-stability": "stable",

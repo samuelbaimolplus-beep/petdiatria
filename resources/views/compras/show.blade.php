@@ -3,6 +3,7 @@
 @section('title', 'Detalle de Compra #' . $compra->id_compra)
 
 @section('content')
+@include('catalogos.mensajes')
 <div class="space-y-6">
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
@@ -25,6 +26,7 @@
                 <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 Volver a Órdenes
             </a>
+            <x-formatos-descarga ruta="compras.show" :parametros="$compra->id_compra" />
             <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-xs">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 Imprimir Comprobante
@@ -85,7 +87,7 @@
     <!-- Items Comprados e Impacto en Inventario -->
     <div class="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         <div class="p-4 bg-slate-50/75 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800">Detalle de Insumos / Productos Ingresados</h3>
+            <h3 class="text-sm font-bold text-slate-800">Productos comprados</h3>
             <span class="text-xs text-slate-500 font-mono">{{ $compra->detalleCompras->count() }} producto(s)</span>
         </div>
         <div class="overflow-x-auto">

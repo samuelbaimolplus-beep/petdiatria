@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Especie;
-use App\Models\Servicio;
-use App\Models\TiempoEstimado;
+use App\Modulos\ClientesMascotas\Models\Especie;
+use App\Modulos\ServiciosProfesionales\Models\Servicio;
+use App\Modulos\ServiciosProfesionales\Models\TiempoEstimado;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

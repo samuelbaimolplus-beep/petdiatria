@@ -1,9 +1,12 @@
 <x-layout title="Clientes y Mascotas — La Petdiatría">
+    @if(auth()->user()->hasRole(['SUPER_ADMIN', 'ADMIN', 'RECEPCION']))
+        <a href="{{ route('mascotas.provisional') }}" class="inline-flex rounded-lg border bg-white px-3 py-2 text-sm font-semibold">Registrar mascota sin propietario <x-cu-marker code="CU06" /></a>
+    @endif
     <div
         x-data="{
             clientModalOpen: {{ $errors->has('documento') || $errors->has('nombre') || $errors->has('apellido1') ? 'true' : 'false' }},
             isEditing: {{ old('_is_editing') ? 'true' : 'false' }},
-            modalTitle: 'Nuevo Propietario / Cliente',
+            modalTitle: 'Registrar propietario',
             formAction: @js(old('_form_action', route('clientes.store'))),
             formMethod: @js(old('_form_method', 'POST')),
             clientFormData: {
@@ -18,7 +21,7 @@
             },
             openCreate() {
                 this.isEditing = false;
-                this.modalTitle = 'Nuevo Propietario / Cliente';
+                this.modalTitle = 'Registrar propietario';
                 this.formAction = '{{ route('clientes.store') }}';
                 this.formMethod = 'POST';
                 this.clientFormData = {
@@ -84,7 +87,7 @@
                 @if ($canWrite)
                     <x-button variant="primary" @click="openCreate()">
                         <i data-lucide="user-plus" class="size-4 mr-2"></i>
-                        <span>Nuevo Propietario</span>
+                        <span>Registrar propietario <x-cu-marker code="CU05" /></span>
                     </x-button>
                 @endif
             </div>
@@ -211,14 +214,14 @@
                                     <!-- Propietario -->
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <div class="flex items-center gap-3">
-                                            <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700 font-bold text-xs ring-2 ring-primary-500/20">
+                                            <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700 font-bold text-xs ring-2 ring-primary-500/20 dark-owner-avatar">
                                                 {{ $initials }}
                                             </div>
                                             <div>
                                                 <a href="{{ route('clientes.show', $prop->id_persona) }}" class="font-bold text-slate-900 hover:text-primary-600 transition-colors">
                                                     {{ $nombreCompleto }}
                                                 </a>
-                                                <div class="text-xs text-slate-400">ID Cliente: #{{ $prop->id_persona }}</div>
+                                                <div class="text-xs text-slate-400">N.º de cliente: #{{ $prop->id_persona }}</div>
                                             </div>
                                         </div>
                                     </td>
@@ -263,12 +266,12 @@
                                                     @endphp
                                                     <a
                                                         href="{{ route('mascotas.show', $paciente->id_paciente) }}"
-                                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-700 transition-colors"
+                                                        class="dark-pet-chip inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-700 transition-colors"
                                                         title="Ver ficha de {{ $paciente->nombre }} ({{ $paciente->raza?->nombre }})"
                                                     >
                                                         <i data-lucide="{{ $iconName }}" class="size-3 text-primary-600"></i>
                                                         <span>{{ $paciente->nombre }}</span>
-                                                        <span class="text-[10px] text-slate-400 font-normal">({{ $paciente->raza?->nombre ?? 'Mestizo' }})</span>
+                                                        <span class="pet-chip-breed text-[10px] text-slate-400 font-normal">({{ $paciente->raza?->nombre ?? 'Mestizo' }})</span>
                                                     </a>
                                                 @endforeach
                                             </div>
@@ -461,7 +464,7 @@
                             </x-button>
 
                             <x-button variant="primary" type="submit">
-                                <span x-text="isEditing ? 'Guardar Cambios' : 'Registrar Cliente'"></span>
+                                <span x-text="isEditing ? 'Guardar Cambios' : 'Registrar propietario'"></span>
                             </x-button>
                         </div>
                     </form>

@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\CierreCaja;
-use App\Models\Cuenta;
-use App\Models\Pago;
+use App\Modulos\AdministracionSeguridad\Models\Cuenta;
+use App\Modulos\CajaPagos\Models\CierreCaja;
+use App\Modulos\CajaPagos\Models\Pago;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
