@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modulos\AdministracionSeguridad\Models\Permiso;
 use App\Modulos\AdministracionSeguridad\Models\Rol;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\AgendaAtencion\Models\Atencion;
 use App\Modulos\AgendaAtencion\Models\Cita;
 use App\Modulos\AgendaAtencion\Services\AgendaCitas;
 use App\Modulos\AgendaAtencion\Services\CancelarCita;
@@ -68,7 +69,8 @@ class EsteticaDomicilioTest extends TestCase
         $datos = $this->datos();
         Servicio::factory()->create(['nombre' => 'Consulta clínica excluida', 'categoria' => 'VETERINARIA', 'estado' => 'ACTIVO', 'disponible_domicilio' => true]);
         $this->get(route('domicilios.create'))->assertOk()->assertDontSee('Consulta clínica excluida');
-        $this->post(route('domicilios.store'), $datos)->assertSessionHasNoErrors()->assertRedirect(route('domicilios.index'));
+        $this->post(route('domicilios.store'), $datos)->assertSessionHasNoErrors()->assertRedirect(route('domicilios.index'))
+            ->assertSessionHas('success', fn ($mensaje) => str_contains($mensaje, 'Duración: 75 minutos.'));
         $solicitud = ServicioDomicilio::sole();
         $this->assertSame('PENDIENTE', $solicitud->estado);
         $this->assertEquals($datos['id_vehiculo'], $solicitud->id_vehiculo);
@@ -90,6 +92,42 @@ class EsteticaDomicilioTest extends TestCase
         $this->assertDatabaseCount('pagos', 0);
         $this->post(route('domicilios.cambiar-estado', $solicitud), ['estado' => 'CANCELADO'])->assertSessionHasErrors('estado');
         $this->assertSame('COMPLETADA', $solicitud->cita()->first()->estado);
+    }
+
+    public function test_respuesta_json_informa_la_duracion_calculada(): void
+    {
+        $this->ingresar();
+        $datos = $this->datos();
+
+        $respuesta = $this->postJson(route('domicilios.store'), $datos)->assertCreated();
+
+        $solicitud = ServicioDomicilio::sole();
+        $respuesta->assertJsonPath('id', $solicitud->getKey())
+            ->assertJsonPath('message', "Servicio de estética a domicilio #{$solicitud->getKey()} programado con éxito. Duración: 75 minutos.");
+        $this->assertSame('PENDIENTE', $solicitud->estado);
+        $this->assertSame('11:15', $solicitud->cita->fecha_hora_fin->format('H:i'));
+    }
+
+    public function test_listado_comparte_la_consulta_de_atenciones_y_muestra_el_costo_en_bolivianos(): void
+    {
+        $this->ingresar();
+        $solicitud = $this->solicitud('EN_DOMICILIO');
+        $solicitud->update(['costo_domicilio' => 25]);
+        Atencion::factory()->create([
+            'id_cita' => $solicitud->id_cita, 'id_paciente' => $solicitud->cita->id_paciente, 'estado' => 'PENDIENTE',
+        ]);
+        foreach (range(1, 3) as $numero) {
+            $this->solicitud();
+        }
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        $respuesta = $this->get(route('domicilios.index'))->assertOk();
+
+        $consultasAtenciones = collect(DB::getQueryLog())->filter(fn ($consulta) => str_contains($consulta['query'], 'from "atenciones"'));
+        DB::disableQueryLog();
+        $respuesta->assertSee('Ver atención y cierre')->assertSee('Bs. 25.00');
+        $this->assertLessThanOrEqual(2, $consultasAtenciones->count(), 'El listado debe compartir la consulta de atenciones entre todas las visitas.');
     }
 
     public function test_rechaza_saltos_retrocesos_y_repeticiones_sin_cambios_parciales(): void

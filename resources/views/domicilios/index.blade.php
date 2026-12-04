@@ -292,7 +292,7 @@
                             </td>
 
                             <td class="px-4 py-3.5 text-right font-mono font-bold text-slate-900 text-xs">
-                                ${{ number_format((float)($sol->costo_domicilio ?? 0), 2) }}
+                                Bs. {{ number_format((float)($sol->costo_domicilio ?? 0), 2) }}
                             </td>
 
                             <td class="px-4 py-3.5 text-center whitespace-nowrap">

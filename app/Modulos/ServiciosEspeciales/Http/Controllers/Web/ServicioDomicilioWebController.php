@@ -14,6 +14,7 @@ use App\Modulos\ServiciosEspeciales\Models\Vehiculo;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +40,7 @@ class ServicioDomicilioWebController extends Controller
             'cita.paciente.propietario.persona',
             'cita.profesional.persona',
             'cita.detalleCitas.servicio',
+            'cita.atenciones',
         ]);
 
         $query->visiblesPara($currentUser);
@@ -131,15 +133,16 @@ class ServicioDomicilioWebController extends Controller
     /**
      * Almacena una nueva solicitud de servicio a domicilio vinculada a una cita.
      */
-    public function store(Request $request): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $domicilio = $this->registrar($request);
+        $duracion = (int) $domicilio->cita->fecha_hora_inicio->diffInMinutes($domicilio->cita->fecha_hora_fin);
+        $mensaje = "Servicio de estética a domicilio #{$domicilio->id_servicio_domicilio} programado con éxito. Duración: {$duracion} minutos.";
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Visita programada.', 'id' => $domicilio->getKey(), 'refresh' => route('domicilios.index', absolute: false)], 201);
+            return response()->json(['message' => $mensaje, 'id' => $domicilio->getKey(), 'refresh' => route('domicilios.index', absolute: false)], 201);
         }
 
-
-        return redirect()->route('domicilios.index')->with('success', "Servicio de estética a domicilio #{$domicilio->id_servicio_domicilio} programado con éxito.");
+        return redirect()->route('domicilios.index')->with('success', $mensaje);
     }
 
     public function registrar(Request $request): ServicioDomicilio
@@ -214,7 +217,7 @@ class ServicioDomicilioWebController extends Controller
                 'notas_solicitud' => $validated['observaciones'] ?? null,
             ]);
 
-            return $domicilio;
+            return $domicilio->setRelation('cita', $cita);
         }, (int) $validated['id_vehiculo']);
     }
 

@@ -91,6 +91,8 @@ El reconocimiento de audio necesita permiso del micrófono. PayPal requiere sus 
 
 ## Integración del ZIP del 24 de noviembre
 
+Comparación revisada el 04/12/2026: el ZIP se contrastó con esta copia editable, que ya contiene la integración del 25/11. Se conservaron el filtro de profesionales por especie y servicio, el ingreso en espera con inicio manual, las mejoras de permisos, el portal y las suscripciones. Se incorporaron del ZIP la indicación de duración al programar una visita, la moneda Bs. en el listado y la carga compartida de sus atenciones para evitar consultas repetidas. El respaldo de datos de prueba se conserva.
+
 Se incorporaron el diseñador de reportes y formatos de exportación, el asistente de voz, la disponibilidad de horarios, la duración general por especie, las validaciones de documentos duplicados y los controles de descuentos e importes.
 Se conservaron suscripciones, portal y permisos operativos de domicilios. Se excluyó la migración que eliminaba la tabla de suscripciones.
 Los originales de los archivos comparados y la configuración anterior están en `storage/app/comparacion-2026-11-24/originales`; esa carpeta es privada y no debe publicarse.

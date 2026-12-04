@@ -35,7 +35,7 @@ class ServicioDomicilio extends Model
 
     public function accionesDisponibles(): array
     {
-        if ($this->cita?->atenciones()->where('estado', '!=', 'CANCELADA')->exists()) {
+        if ($this->cita?->atenciones->whereNotNull('estado')->where('estado', '!=', 'CANCELADA')->isNotEmpty()) {
             return [];
         }
         if (! $this->cita || in_array($this->cita->estado, ['COMPLETADA', 'ATENDIDA', 'CANCELADA', 'INASISTENCIA', 'NO_ASISTIO'], true)) {
