@@ -66,6 +66,7 @@ class RegistroAtencionEnEsperaTest extends TestCase
         $this->assertSame('PENDIENTE', $atencion->estado);
         $this->assertNull($atencion->fecha_hora_fin);
         $this->get(route('atenciones.show', $atencion))->assertOk()->assertSee('En espera')->assertSee('Iniciar atención')
+            ->assertSee('Aún sin iniciar')->assertDontSee('En curso actualmente')
             ->assertDontSee('action="'.route('atenciones.finalizar', $atencion).'"', false);
         $this->get(route('atenciones.index', ['estado' => 'PENDIENTE']))->assertOk()
             ->assertViewHas('metrics', fn ($metricas) => $metricas['en_curso'] === 0)

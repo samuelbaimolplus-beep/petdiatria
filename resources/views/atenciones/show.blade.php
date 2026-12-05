@@ -126,7 +126,12 @@
             <div>
                 <p class="text-xs text-slate-500">Hora de Cierre / Fin</p>
                 <p class="text-sm font-semibold text-slate-800">
-                    {{ $atencion->fecha_hora_fin ? \Carbon\Carbon::parse($atencion->fecha_hora_fin)->isoFormat('D MMM YYYY, HH:mm') : 'En curso actualmente' }}
+                    {{ $atencion->fecha_hora_fin ? \Carbon\Carbon::parse($atencion->fecha_hora_fin)->isoFormat('D MMM YYYY, HH:mm') : match ($atencion->estado) {
+                        'PENDIENTE' => 'Aún sin iniciar',
+                        'EN_CURSO' => 'En curso actualmente',
+                        'CANCELADA' => 'Atención cancelada',
+                        default => 'Sin hora de cierre registrada',
+                    } }}
                 </p>
             </div>
             @if ($atencion->cita)
