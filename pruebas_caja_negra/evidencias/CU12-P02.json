@@ -1,0 +1,55 @@
+{
+  "id": "CU12-P02",
+  "cu": "CU12",
+  "nombre": "Rechazar valores inválidos",
+  "rol": "admin",
+  "datos": {
+    "precio_venta": -1,
+    "stock_inicial": -1
+  },
+  "esperado": "Los importes y cantidades negativos se rechazan.",
+  "pasos": [
+    "Enviar POST /inventario/productos"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/inventario/productos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "24f3cd68-1f38-4672-a47b-e1aa6f43ee5b",
+        "nombre": "QA Negativo",
+        "uso_catalogo": "MEDICO",
+        "tipo": "MEDICAMENTO",
+        "precio_venta": -1,
+        "stock_inicial": -1,
+        "unidad_medida": "Unidad",
+        "stock_minimo": 0,
+        "estado": "ACTIVO"
+      },
+      "respuesta": {
+        "message": "El campo categoria es obligatorio. (and 2 more errors)",
+        "errors": {
+          "categoria": [
+            "El campo categoria es obligatorio."
+          ],
+          "precio_venta": [
+            "El campo precio venta debe ser al menos 0."
+          ],
+          "stock_inicial": [
+            "El campo stock inicial debe ser al menos 0."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:45:03.678Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación",
+  "textoVisible": "Medicamentos e insumos\nLotes y vencimientos\nMovimientos\nAlertas\nMedicamentos e insumos CU12\nExistencias, lotes y consumo interno de la clínica\nMovimientos\nLotes y vencimientos\nNuevo producto\nCatálogo médico\nPendientes de clasificación\nNombre, marca o principio activo\nTipo\nTodos\nMEDICAMENTO\nINSUMO\nHERRAMIENTA\nACCESORIO\nPETSHOP\nEstado\nTodos\nACTIVO\nINACTIVO\nVencimiento\nTodos\nVencidos\nPróximos 30 días\n Stock bajo\nFiltrar\nProducto\tUso\tExistencia registrada\tApta\tMínimo\tEstado\tAcciones\nQA Medicamento Pruebas\nMEDICAMENTO · Unidad\nPrincipio de prueba\tMEDICO\t100.00\t100.00\t5.00\tActivo\tVer ficha\nEditar",
+  "captura": "evidencias/CU12-P02.png"
+}

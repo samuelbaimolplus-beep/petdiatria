@@ -1,0 +1,19 @@
+﻿Tipo	"ID operación"	Fecha	Conceptos	"Monto (Bs.)"
+Servicios	22	"2026-11-19 11:30:00"	"Control preventivo y seguimiento × 1"	90.00
+Servicios	21	"2026-11-18 10:30:00"	"Control preventivo y seguimiento × 1"	90.00
+Servicios	26	"2026-11-18 09:45:00"	"Baño y cepillado básico × 1"	65.00
+Servicios	25	"2026-11-17 11:45:00"	"Baño y cepillado básico × 1"	65.00
+Servicios	20	"2026-11-17 09:30:00"	"Control preventivo y seguimiento × 1"	90.00
+Servicios	19	"2026-11-16 11:30:00"	"Control preventivo y seguimiento × 1"	90.00
+Productos	8	"2026-11-16 10:55:00"	"Correa ajustable talla M × 1.00"	35.00
+Servicios	24	"2026-11-16 10:45:00"	"Baño y cepillado básico × 1"	65.00
+Productos	6	"2026-11-14 10:55:00"	"Arena aglomerante 4 kg × 1.00"	49.00
+Servicios	18	"2026-11-14 10:30:00"	"Control preventivo y seguimiento × 1"	90.00
+Productos	7	"2026-11-14 09:55:00"	"Cepillo doble para pelaje × 1.00"	29.00
+Servicios	23	"2026-11-14 09:45:00"	"Baño y cepillado básico × 1"	65.00
+Productos	5	"2026-11-13 09:55:00"	"Arena aglomerante 4 kg × 2.00"	98.00
+Servicios	17	"2026-11-13 09:30:00"	"Control preventivo y seguimiento × 1"	90.00
+Servicios	9	"2026-11-01 23:07:47"	"Vacunacion × 1; Consulta general × 1"	250.00
+Servicios	8	"2026-11-01 02:33:10"	"Vacunacion × 1"	150.00
+Servicios	7	"2026-11-01 01:42:58"	"Consulta general × 1"	100.00
+Servicios	6	"2026-11-01 01:42:57"	"Consulta general × 1"	100.00

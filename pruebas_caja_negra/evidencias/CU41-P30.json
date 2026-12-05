@@ -1,0 +1,27 @@
+{
+  "id": "CU41-P30",
+  "cu": "CU41",
+  "nombre": "Impedir consulta y descarga sin permiso",
+  "rol": "recepcion",
+  "datos": {},
+  "esperado": "El rol no autorizado recibe HTTP 403 en ambas entradas.",
+  "pasos": [],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/reportes",
+      "estado": 200,
+      "tipoContenido": "text/html; charset=utf-8",
+      "descarga": null,
+      "bytes": 154427
+    }
+  ],
+  "comprobaciones": [],
+  "fecha": "2026-12-05T04:57:29.111Z",
+  "estado": "INSTRUMENTACIÓN",
+  "obtenido": "Expected values to be strictly equal:\n\n200 !== 403\n",
+  "textoVisible": "Inicio\n\nBienvenido de nuevo, Guillermo Delgado Gálvez.\n\nSáb., 5 dic. 2026\nAccesos rápidos\nAgenda\nClientes y mascotas\nCaja y cobros\nAtenciones\n\nCLIENTES REGISTRADOS\n\n18\n\nPropietarios en sistema (CU9)\n\nMASCOTAS ACTIVAS\n\n19\n\nPacientes asociados (CU10/11)\n\nBÚSQUEDA RÁPIDA\n\nCU12\n\nFiltro de clientes y mascotas\n\nHISTORIAL SERVICIOS\n\nCU13\n\nConsulta disponible por paciente\n\nCitas programadas para hoy\n\nControl de admisiones y atenciones del día\n\nVer agenda completa →\nNo hay citas registradas para hoy\n\nLos turnos agendados para esta fecha se mostrarán aquí de forma cronológica.\n\nVer agenda\nSala de Espera y Atenciones en Curso\n\nMascotas listas para consultorio o baño\n\n8 en espera\nQ\n\nQA Paciente 261204\n\nAtendido por: Personal de turno\n\nEn curso\nVer\nQ\n\nQA Paciente 261204\n\nAtendido por: Alba\n\nEn curso\nVer\nQ\n\nQA Paciente 261204\n\nAtendido por: Alberto\n\nEn curso\nVer\nQ\n\nQA Provisional 261204\n\nAtendido por: Alberto\n\nEn curso\nVer\nB\n\nBruno\n\nAtendido por: Matías\n\nEn curso\nVer\nAlertas de Inventario\n0 alertas\n\nInventario al día sin alertas activas.\n\nRecordatorios (7 días)\nControles / Vacunas\n\nNo hay recordatorios pendientes para esta semana.\n\nCarga de trabajo de hoy\n\nDistribución horaria de consultas y procedimientos agendados (8:00 a 19:00)\n\nCarga regular sin saturación\nAbrir calendario\n0\ncitas programadas en total\nCompletadas (0)\nRestantes / En curso (0)\n08:00: 0 cita(s) (0 comp. / 0 rest.)\n8h\n09:00: 0 cita(s) (0 comp. / 0 rest.)\n9h\n10:00: 0 cita(s) (0 comp. / 0 rest.)\n10h\n11:00: 0 cita(s) (0 comp. / 0 rest.)\n11h\n12:00: 0 cita(s) (0 comp. / 0 rest.)\n12h\n13:00: 0 cita(s) (0 comp. / 0 rest.)\n13h\n14:00: 0 cita(s) (0 comp. / 0 rest.)\n14h\n15:00: 0 cita(s) (0 comp. / 0 rest.)\n15h\n16:00: 0 cita(s) (0 comp. / 0 rest.)\n16h\n17:00: 0 cita(s) (0 comp. / 0 rest.)\n17h\n18:00: 0 cita(s) (0 comp. / 0 rest.)\n18h\n19:00: 0 cita(s) (0 comp. / 0 rest.)\n19h\nCitas por Estado\n\nÚltimos 7 días de actividad médica\n\n7 días\nIngresos Diarios de Caja\n\nComportamiento financiero en los últimos 30 días\n\n30 días",
+  "captura": "evidencias/CU41-P30.png",
+  "estadoInicial": "FALLIDA",
+  "notaRevision": "La precondición del instrumento era incorrecta: la matriz vigente asigna GESTIONAR_REPORTES y VER_REPORTES a RECEPCION. CU41-P39 comprueba consulta y CSV autorizados; CU41-P35 comprueba el rechazo para estética sin permiso. Se conserva el intento original y su respuesta HTTP 200."
+}

@@ -1,0 +1,65 @@
+{
+  "id": "CU22-P02",
+  "cu": "CU22",
+  "nombre": "Placa duplicada y campos vacíos",
+  "rol": "admin",
+  "datos": {
+    "placa": "QA261204"
+  },
+  "esperado": "Se rechaza la placa duplicada y el registro incompleto.",
+  "pasos": [
+    "Enviar POST /domicilios/unidades",
+    "Enviar POST /domicilios/unidades"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios/unidades",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "placa": "QA261204",
+        "modelo": "Repetida",
+        "estado": "DISPONIBLE"
+      },
+      "respuesta": {
+        "message": "El valor del campo placa ya está en uso.",
+        "errors": {
+          "placa": [
+            "El valor del campo placa ya está en uso."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios/unidades",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "El campo placa es obligatorio. (and 2 more errors)",
+        "errors": {
+          "placa": [
+            "El campo placa es obligatorio."
+          ],
+          "modelo": [
+            "El campo modelo es obligatorio."
+          ],
+          "estado": [
+            "El campo estado es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: placa",
+    "Solicitud rechazada por validación: placa"
+  ],
+  "fecha": "2026-12-05T04:45:13.334Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: placa; Solicitud rechazada por validación: placa",
+  "textoVisible": "Volver a Domicilios\nUnidades móviles CU22\nRegistrar unidad\n5YH65 · hhhhhhhhh · DISPONIBLE\n5YH65Q · eqweqweq · DISPONIBLE\nQA261204 · Unidad de pruebas · DISPONIBLE",
+  "captura": "evidencias/CU22-P02.png"
+}

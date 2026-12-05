@@ -1,0 +1,74 @@
+{
+  "id": "CU17-P02",
+  "cu": "CU17",
+  "nombre": "Rechazar monto negativo y medio inexistente",
+  "rol": "recepcion",
+  "datos": {
+    "monto": -5,
+    "medio": 999999
+  },
+  "esperado": "No se registra el pago inválido.",
+  "pasos": [
+    "Abrir /caja/cobro",
+    "Enviar POST /caja/cobro",
+    "Enviar POST /caja/cobro"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cobro",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cobro",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "9eed8742-8f6a-49d1-8481-e7301f9290e2",
+        "id_propietario": 51,
+        "id_metodo_pago": 1,
+        "monto": -5,
+        "concepto": "QA Inválido"
+      },
+      "respuesta": {
+        "message": "El campo monto debe ser al menos 0.01.",
+        "errors": {
+          "monto": [
+            "El campo monto debe ser al menos 0.01."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cobro",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "e7b85e6a-f3b4-49b7-98c0-4deb3dc3f169",
+        "id_propietario": 51,
+        "id_metodo_pago": 999999,
+        "monto": 5,
+        "concepto": "QA Inválido"
+      },
+      "respuesta": {
+        "message": "El valor seleccionado para id metodo pago no es válido.",
+        "errors": {
+          "id_metodo_pago": [
+            "El valor seleccionado para id metodo pago no es válido."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación",
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:56:54.351Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación; Solicitud rechazada por validación",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nCaja y Cobros\n/\nRegistrar Cobro\nRegistrar Cobro en Caja CU16\nHistorial de PayPal\nVolver a Caja\nBuscar\n\nShowing 1 to 20 of 21 results\n\n1\n2\n Registrar como anticipo del propietario CU17\nOrigen de la Liquidación\n\nSelecciona la atención pendiente o el cliente a cobrar\n\nAtención Pendiente de Cobro (opcional)\n-- Cobro libre o sin atención vinculada --\n#33 · QA Provisional 261204 () — Saldo: Bs 100.00\n#32 · QA Paciente 261204 (Javier) — Saldo: Bs 50.00\n#31 · QA Paciente 261204 (Javier) — Saldo: Bs 230.00\n#29 · Bruno (Carla) — Saldo: Bs 50.00\n#26 · Lola (Paola) — Saldo: Bs 65.00\n#22 · Alma (Renata) — Saldo: Bs 90.00\n#19 · Pipa (Andrea) — Saldo: Bs 50.00\nCliente / Propietario (asociar a cuenta corriente)\n-- Selecciona un propietario registrado --\nJuan Perez · CI: 12345678\nMaria Lopez · CI: 87654321\nCarlos Mendoza · CI: 11223344\nAna Torres · CI: 99887766\nLuis Rojas · CI: 55443322\nAna Moreno · CI: 16567892\nValeria Soruco · CI: DEMO-261121-01\nJoaquín Terceros · CI: DEMO-261121-02\nAndrea Molina · CI: DEMO-261121-03\nMauricio Paz · CI: DEMO-261121-04\nCarla Antelo · CI: DEMO-261121-05\nRenata Cuéllar · CI: DEMO-261121-06\nDiego Añez · CI: DEMO-261121-07\nInés Landívar · CI: DEMO-261121-08\nTomás Vargas · CI: DEMO-261121-09\nPaola Justiniano · CI: DEMO-261121-10\nJavier Delatorre · CI: 2426515811747529\nQA Propietario Pruebas · CI: QA261204CB01\nMétodo de Pago CU17\n\nSelecciona cómo realiza el abono el cliente\n\nForma de pago elegida *\nEFECTIVO\nQR\nPayPal\nPayPal\nEfectivo entregado por cliente\nBs\nCambio a devolver\nBs 0.00\nN° de Referencia / Voucher / Autorización (opcional)\nObservaciones o concepto\nResumen de Liquidación\nImporte antes del descuento (Bs.) *\nDividir el pago CU17\nSegundo medio\nUn solo medio\nEFECTIVO\nQR\nConcepto\nDescuento aplicado (Bs)\nSubtotal:\nBs 0.00\nTotal a Cobrar:\nBs 0.00\nProcesar y emitir recibo\n\nSe generará el recibo y se actualizará la atención.",
+  "captura": "evidencias/CU17-P02.png"
+}

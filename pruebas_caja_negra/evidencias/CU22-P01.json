@@ -1,0 +1,48 @@
+{
+  "id": "CU22-P01",
+  "cu": "CU22",
+  "nombre": "Registrar unidad móvil y consultar",
+  "rol": "admin",
+  "datos": {
+    "placa": "QA261204",
+    "modelo": "Unidad de pruebas"
+  },
+  "esperado": "La unidad se registra como disponible.",
+  "pasos": [
+    "Abrir /domicilios/unidades",
+    "Enviar POST /domicilios/unidades",
+    "Abrir /domicilios/unidades"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/domicilios/unidades",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios/unidades",
+      "estado": 200,
+      "redireccion": "/domicilios/unidades",
+      "datos": {
+        "placa": "QA261204",
+        "modelo": "Unidad de pruebas",
+        "estado": "DISPONIBLE"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/domicilios/unidades",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA261204"
+  ],
+  "fecha": "2026-12-05T04:45:11.686Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA261204",
+  "textoVisible": "Volver a Domicilios\nUnidades móviles CU22\nRegistrar unidad\n5YH65 · hhhhhhhhh · DISPONIBLE\n5YH65Q · eqweqweq · DISPONIBLE\nQA261204 · Unidad de pruebas · DISPONIBLE",
+  "captura": "evidencias/CU22-P01.png"
+}

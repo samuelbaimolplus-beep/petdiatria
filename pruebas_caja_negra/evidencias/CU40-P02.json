@@ -1,0 +1,76 @@
+{
+  "id": "CU40-P02",
+  "cu": "CU40",
+  "nombre": "Rechazar salida superior al stock y ajuste sin motivo",
+  "rol": "admin",
+  "datos": {
+    "cantidad": 999999
+  },
+  "esperado": "Se rechaza la salida que dejaría stock negativo y se exige justificación.",
+  "pasos": [
+    "Abrir /inventario/movimientos",
+    "Enviar POST /inventario/movimientos",
+    "Enviar POST /inventario/movimientos"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/inventario/movimientos",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/inventario/movimientos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "01717d61-c15f-4129-bb7c-a224c898ae06",
+        "id_producto": 21,
+        "id_lote": "11",
+        "tipo_movimiento": "SALIDA",
+        "cantidad": 999999,
+        "motivo": "AJUSTE",
+        "justificacion": "QA Stock insuficiente"
+      },
+      "respuesta": {
+        "message": "Existencia insuficiente; no se permite saldo negativo.",
+        "errors": {
+          "cantidad": [
+            "Existencia insuficiente; no se permite saldo negativo."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/inventario/movimientos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "ee7cdbf4-c4d6-4c2d-a484-63542bd798eb",
+        "id_producto": 21,
+        "id_lote": "11",
+        "tipo_movimiento": "ENTRADA",
+        "cantidad": 1,
+        "motivo": "AJUSTE"
+      },
+      "respuesta": {
+        "message": "El campo justificacion es obligatorio.",
+        "errors": {
+          "justificacion": [
+            "El campo justificacion es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación",
+    "Solicitud rechazada por validación: justificacion"
+  ],
+  "fecha": "2026-12-05T04:56:44.107Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación; Solicitud rechazada por validación: justificacion",
+  "textoVisible": "Medicamentos e insumos\nLotes y vencimientos\nMovimientos\nAlertas\n← Volver al catálogo\nMovimientos del inventario médico\nEntradas, salidas, bajas y ajustes; historial conservado\nLotes y vencimientos\nProducto\nTodos\nAcondicionador\nAntiparasitario veterinario oral\nDesparasitante Interno\nGasas estériles 10 × 10 cm\nQA Medicamento Pruebas\nShampoo Antipulgas\nVacuna Rabia\nVacuna Triple\nVacuna antirrábica veterinaria\nTipo\nTodos\nENTRADA\nSALIDA\nMotivo\nTodos\nINICIAL\nCOMPRA\nVENTA\nUSO_ATENCION\nAJUSTE\nBAJA_DANO\nBAJA_VENCIMIENTO\nREGULARIZACION\nDesde\nHasta\nResponsable\nTodos\nJuan Perez\nSofia Garcia\nClara Méndez\nÓscar Gallego\nFiltrar\nFecha\tProducto / lote\tTipo y motivo\tCantidad\tOrigen\tResponsable / justificación\n2026-12-05 00:56:43\tQA Medicamento Pruebas\nQA-LOTE-MED-1\tENTRADA\nAJUSTE\t2.00\t#37\tÓscar\nQA Ajuste CU40\n2026-12-05 00:56:32\tQA Medicamento Pruebas\nQA-COMPRA-261204\tENTRADA\nCOMPRA\t10.00\t#35\nDetalle de compra #19\tÓscar\n\n2026-12-05 00:45:01\tQA Medicamento Pruebas\nQA-LOTE-MED-1\tENTRADA\nINICIAL\t100.00\t#33\tÓscar\nExistencia inicial al registrar el producto\n2026-11-18 10:15:00\tAntiparasitario veterinario oral\nD261105\tSALIDA\nUSO_ATENCION\t-1.00\t#30\nConsumo #10\tClara\n\n2026-11-11 11:45:00\tAntiparasitario veterinario oral\nD261105\tENTRADA\nCOMPRA\t10.00\t#29\nDetalle de compra #18\tClara\n\n2026-11-13 09:15:00\tVacuna antirrábica veterinaria\nD261101\tSALIDA\nUSO_ATENCION\t-1.00\t#28\nConsumo #9\tClara\n\n2026-11-11 11:45:00\tVacuna antirrábica veterinaria\nD261101\tENTRADA\nCOMPRA\t10.00\t#27\nDetalle de compra #17\tClara\n\n2026-11-18 10:15:00\tGasas estériles 10 × 10 cm\nGS-2611-D\tSALIDA\nUSO_ATENCION\t-2.00\t#20\nConsumo #6\tClara\n\n2026-11-11 11:00:00\tGasas estériles 10 × 10 cm\nGS-2611-D\tENTRADA\nCOMPRA\t35.00\t#17\nDetalle de compra #14\tClara\n\n2026-01-20 09:15:00\tDesparasitante Interno\nLOT-003-2026\tSALIDA\nUSO_ATENCION\t-1.00\t#5\nConsumo #2\tSofia\n\n2026-01-20 09:10:00\tVacuna Rabia\nLOT-001-2026\tSALIDA\nUSO_ATENCION\t-1.00\t#4\nConsumo #1\tSofia\n\n2026-01-10 10:00:00\tDesparasitante Interno\nLOT-003-2026\tENTRADA\nCOMPRA\t15.00\t#3\nDetalle de compra #3\tJuan\n\n2026-01-10 10:00:00\tVacuna Triple\nLOT-002-2026\tENTRADA\nCOMPRA\t8.00\t#2\nDetalle de compra #2\tJuan\n\n2026-01-10 10:00:00\tVacuna Rabia\nLOT-001-2026\tENTRADA\nCOMPRA\t10.00\t#1\nDetalle de compra #1\tJuan\n\nRegistrar ajuste o baja CU40\nCompras, ventas y consumos generan su movimiento desde la operación correspondiente.\nProducto *\nSelecciona\nAcondicionador\nAntiparasitario veterinario oral\nDesparasitante Interno\nGasas estériles 10 × 10 cm\nQA Medicamento Pruebas\nShampoo Antipulgas\nVacuna Rabia\nVacuna Triple\nVacuna antirrábica veterinaria\nLote\nSin lote\nTipo *\nEntrada\nSalida\nCantidad *\nMotivo *\nAjuste justificado\nBaja por daño\nBaja por vencimiento\nMovimiento corregido (opcional)\nJustificación *\nGuardar movimiento",
+  "captura": "evidencias/CU40-P02.png"
+}

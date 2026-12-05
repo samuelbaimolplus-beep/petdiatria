@@ -1,0 +1,38 @@
+{
+  "id": "CU17-P03",
+  "cu": "CU17",
+  "nombre": "Restricción de permisos",
+  "rol": "vet",
+  "datos": {
+    "id_propietario": 51,
+    "monto": 1
+  },
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /caja/cobro"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cobro",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "id_propietario": 51,
+        "monto": 1
+      },
+      "respuesta": {
+        "error": "Acceso denegado",
+        "message": "El rol actual no posee permisos en el servidor para acceder al recurso [caja]."
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:56:55.426Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "CÓDIGO 403\nAcceso Restringido\n\nTu rol actual no tiene autorización para ingresar a este módulo. Si consideras que deberías tener acceso, consulta con el Administrador de la clínica.\n\nVolver al Panel principal\nRegresar",
+  "captura": "evidencias/CU17-P03.png"
+}

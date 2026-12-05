@@ -1,0 +1,65 @@
+{
+  "id": "CU35-P01",
+  "cu": "CU35",
+  "nombre": "Registrar atención estética con propietario",
+  "rol": "spa",
+  "datos": {
+    "paciente": 22,
+    "servicio": 13
+  },
+  "esperado": "La atención estética queda registrada con el servicio y profesional.",
+  "pasos": [
+    "Abrir /atenciones/crear",
+    "Enviar POST /atenciones",
+    "Abrir /atenciones/32"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/crear",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones",
+      "estado": 201,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "id_profesional": 47,
+        "tipo_atencion": "ESTETICA",
+        "fecha_hora_inicio": "2026-12-05 16:00:00",
+        "estado": "EN_CURSO",
+        "modalidad": "BAÑO Y CORTE",
+        "estado_pelaje": "NORMAL",
+        "observaciones": "QA Atención estética Pruebas",
+        "servicios": [
+          {
+            "id_servicio": 13,
+            "cantidad": 1,
+            "descuento": 0
+          }
+        ]
+      },
+      "respuesta": {
+        "message": "Atención registrada exitosamente.",
+        "id": 32,
+        "refresh": "/atenciones/32"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/32",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 201)",
+    "Visible: QA Baño 261204"
+  ],
+  "fecha": "2026-12-05T04:47:48.612Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 201); Visible: QA Baño 261204",
+  "textoVisible": "Atenciones\n/\nFolio #ATN-0032\nAtención #ATN-0032\nEn curso\n\nPaciente: QA Paciente 261204 (Perro) · Propietario: Javier Delatorre\n\nVolver\nCancelar Atención\nFinalizar atención\nParticipantes\nRegistro de estética\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de Inicio\n\n5 dic. 2026, 16:00\n\nHora de Cierre / Fin\n\nEn curso actualmente\n\nPACIENTE Y TUTOR\n\nQA Paciente 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 2928591189759168 · Sexo: HEMBRA\n\nPropietario / Tutor\n\nJavier Delatorre\n\nTel: 78538662\n\nPROFESIONALES ASIGNADOS CU33\n+ Asignar\n\nAlba Collado\n\nEstética\n\nPRINCIPAL\nRegistro de estética CU35\nModalidad Realizada\n\nBAÑO Y CORTE\n\nEstado del Pelaje al Recibir\n\nNORMAL\n\nInstrucciones y Observaciones del Pelaje\n\nSin observaciones particulares\n\nServicios realizados y cargos CU32\n+ Agregar Servicio\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\t\nQA Baño 261204\t1\tBs. 50.00\t—\tBs. 50.00\t\n\nTotal Final de la Atención:\tBs. 50.00\t\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\n+ Nueva Observación\n\nNo se han registrado observaciones en la bitácora de esta atención.\n\nOBSERVACIONES GENERALES\n\nQA Atención estética Pruebas",
+  "captura": "evidencias/CU35-P01.png"
+}

@@ -1,0 +1,63 @@
+{
+  "id": "CU35-P04",
+  "cu": "CU35",
+  "nombre": "Registrar una nueva sesión en espera por defecto",
+  "rol": "super",
+  "datos": {
+    "paciente": 22,
+    "servicio": 13
+  },
+  "esperado": "El formulario y el cronograma muestran que aún no comenzó la atención.",
+  "pasos": [
+    "Abrir /atenciones/crear?tipo=ESTETICA",
+    "Enviar POST /atenciones",
+    "Abrir /atenciones/36"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/crear?tipo=ESTETICA",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones",
+      "estado": 201,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "id_profesional": 47,
+        "tipo_atencion": "ESTETICA",
+        "fecha_hora_inicio": "2026-12-05T01:24",
+        "servicios": [
+          {
+            "id_servicio": 13,
+            "cantidad": 1
+          }
+        ]
+      },
+      "respuesta": {
+        "message": "Atención registrada exitosamente.",
+        "id": 36,
+        "refresh": "/atenciones/36"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/36",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 201)",
+    "Visible: En espera",
+    "Visible: Iniciar atención",
+    "Visible: Aún sin iniciar",
+    "Cronograma sin inicio, botón de inicio manual disponible y sin opción de finalizar anticipadamente."
+  ],
+  "fecha": "2026-12-05T05:24:37.387Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 201); Visible: En espera; Visible: Iniciar atención; Visible: Aún sin iniciar; Cronograma sin inicio, botón de inicio manual disponible y sin opción de finalizar anticipadamente.",
+  "textoVisible": "Atenciones\n/\nFolio #ATN-0036\nAtención #ATN-0036\nEn espera\n\nPaciente: QA Paciente 261204 (Perro) · Propietario: Javier Delatorre\n\nVolver\nCancelar Atención\nAtención en espera\n\nEl paciente está en espera. Confirma el profesional y pulsa «Iniciar atención» cuando comiences a atenderlo. Se registrará la hora actual como inicio.\n\nProfesional responsable\nSelecciona un profesional activo\nSofia Garcia — Veterinaria General\nPedro Fernandez — Estetica Canina\nLaura Gonzales — Veterinaria Especialista\nDiego Rodriguez — Estetica Felina\nLucía Arce — Medicina veterinaria general\nMatías Soliz — Estética canina y felina\nAlberto Domenech — Veterinaria general\nAlba Collado — Estética\nFrancisca Zambrano — Estética\nIgnacio Abeyta — Estética Felina\nIniciar atención\nParticipantes\nRegistro de estética\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de registro en espera\n\n5 dic. 2026, 01:24\n\nHora de Cierre / Fin\n\nAún sin iniciar\n\nPACIENTE Y TUTOR\n\nQA Paciente 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 2928591189759168 · Sexo: HEMBRA\n\nPropietario / Tutor\n\nJavier Delatorre\n\nTel: 78538662\n\nPROFESIONALES ASIGNADOS CU33\n\nAlba Collado\n\nEstética\n\nPRINCIPAL\nRegistro de estética CU35\nModalidad Realizada\n\nBAÑO Y CORTE\n\nEstado del Pelaje al Recibir\n\nNORMAL\n\nInstrucciones y Observaciones del Pelaje\n\nSin observaciones particulares\n\nServicios realizados y cargos CU32\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\nQA Baño 261204\t1\tBs. 50.00\t—\tBs. 50.00\nTotal Final de la Atención:\tBs. 50.00\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\nNo se han registrado observaciones en la bitácora de esta atención.\n\nConsumos de inventario\n\nRegistra el producto realmente utilizado. El consumo interno no aumenta el cobro.\n\nProducto\tCantidad\tObservaciones",
+  "captura": "evidencias/CU35-P04.png"
+}

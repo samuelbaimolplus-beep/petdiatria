@@ -1,0 +1,153 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU18 · CERRAR CAJA</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU18 · CERRAR CAJA</h1><p>6 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU18 - Cerrar Caja</li></ol><h3>Objetivo</h3><ol><li>Realizar el cierre de caja de un período determinado, consolidando los movimientos registrados y sus totales por método de pago.</li></ol><h3>Resumen</h3><ol><li>Permite consultar los movimientos de caja pendientes de cierre durante un período, calcular los importes registrados por método de pago y confirmar el cierre correspondiente.</li></ol><h3>Actores</h3><ol><li>Superadministrador y Administrador.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador o Administrador.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con permisos para cerrar caja. Deben existir movimientos registrados pendientes de cierre correspondientes al período seleccionado.</li></ol><h3>Post-Condición</h3><ol><li>El cierre de caja queda registrado con el período, los movimientos incluidos y los totales por método de pago. Los movimientos incorporados quedan marcados como cerrados para evitar su inclusión en otro cierre.</li></ol><h3>Flujo Principal</h3><ol><li>El Administrador o Superadministrador accede al módulo de cierre de caja.</li><li>Selecciona el período correspondiente al cierre.</li><li>El sistema consulta los movimientos registrados pendientes de cierre durante ese período.</li><li>El sistema calcula los totales de los movimientos por método de pago.</li><li>El actor revisa los importes y movimientos incluidos.</li><li>El actor confirma el cierre.</li><li>El sistema registra el cierre y marca los movimientos correspondientes como cerrados.</li><li>El sistema genera el reporte del cierre de caja.</li></ol><h3>Flujo Secundario</h3><ol><li>Si no existen movimientos pendientes de cierre para el período seleccionado, el sistema informa la situación.</li><li>Si alguno de los movimientos ya fue incluido en un cierre anterior, el sistema impide incorporarlo nuevamente.</li><li>Si el actor no cuenta con los permisos necesarios, el sistema rechaza la operación.</li></ol></details><article id="CU18-P01"><span class="tag ok">APROBADA</span><h2>CU18-P01 · Consultar movimientos y resumen para cierre</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:56:55 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2026-12-05&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>El resumen muestra los movimientos del período y las opciones de cierre.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-05T00:56:55</li></ol><h3>Resultado obtenido</h3><p>Visible: 20.00</p><p><a href="evidencias/CU18-P01.json">Registro JSON</a> · <a href="evidencias/CU18-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-05T00:56:55&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: 20.00&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU18-P01.png" alt="Evidencia CU18-P01"></details></article><article id="CU18-P02"><span class="tag ok">APROBADA</span><h2>CU18-P02 · Restricción de permisos</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:56 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cierre</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU18-P02.json">Registro JSON</a> · <a href="evidencias/CU18-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre&quot;,
+      &quot;estado&quot;: 403
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU18-P02.png" alt="Evidencia CU18-P02"></details></article><article id="CU18-P03"><span class="tag note">INSTRUMENTACIÓN</span><h2>CU18-P03 · Consultar respuesta del período de cierre</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:58:18 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2026-12-05T00:00&quot;,
+  &quot;hasta&quot;: &quot;2026-12-06T00:00&quot;
+}</pre><h3>Resultado esperado</h3><p>La consulta del período devuelve los movimientos y permite revisar el cierre.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cierre</li></ol><h3>Resultado obtenido</h3><p>Expected values to be strictly equal:
+
+422 !== 200
+</p><p><strong>Revisión del instrumento:</strong> El instrumento solicitó hasta el 06/12/2026, que era futuro durante la ejecución del 05/12. HTTP 422 fue correcto. CU18-P07 repite la consulta con fecha y hora actuales; CU18-P06 verifica el cierre y el rechazo del reenvío. Se conserva el intento original.</p><p><a href="evidencias/CU18-P03.json">Registro JSON</a> · <a href="evidencias/CU18-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-06T00:00&quot;,
+      &quot;estado&quot;: 422,
+      &quot;cabeceras&quot;: {
+        &quot;cache-control&quot;: &quot;no-cache, private&quot;,
+        &quot;content-type&quot;: &quot;application/json&quot;
+      },
+      &quot;respuesta&quot;: &quot;{\&quot;message\&quot;:\&quot;El per\\u00edodo no puede terminar en el futuro.\&quot;,\&quot;errors\&quot;:{\&quot;hasta\&quot;:[\&quot;El per\\u00edodo no puede terminar en el futuro.\&quot;]}}&quot;
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU18-P03.png" alt="Evidencia CU18-P03"></details></article><article id="CU18-P04"><span class="tag ok">APROBADA</span><h2>CU18-P04 · Revisar período finalizado con movimientos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:58:52 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El período permite revisar totales antes de confirmar el cierre.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-05T00:57</li></ol><h3>Resultado obtenido</h3><p>Visible: 20.00</p><p><a href="evidencias/CU18-P04.json">Registro JSON</a> · <a href="evidencias/CU18-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-05T00:57&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: 20.00&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU18-P04.png" alt="Evidencia CU18-P04"></details></article><article id="CU18-P05"><span class="tag ok">APROBADA</span><h2>CU18-P05 · Rechazar período con fin futuro</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:58:55 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;hasta&quot;: &quot;2099-01-01T00:00&quot;
+}</pre><h3>Resultado esperado</h3><p>El sistema informa que el cierre no puede terminar en el futuro.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU18-P05.json">Registro JSON</a> · <a href="evidencias/CU18-P05.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre?desde=2026-12-05T00:00&amp;hasta=2099-01-01T00:00&quot;,
+      &quot;estado&quot;: 422,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El período no puede terminar en el futuro.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;El período no puede terminar en el futuro.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU18-P05.png" alt="Evidencia CU18-P05"></details></article><article id="CU18-P06"><span class="tag ok">APROBADA</span><h2>CU18-P06 · Confirmar cierre y evitar duplicar movimientos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:59:04 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2026-12-05T00:00&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05T00:57&quot;,
+  &quot;efectivo_contado&quot;: &quot;20.00&quot;
+}</pre><h3>Resultado esperado</h3><p>El cierre conserva el anticipo y no permite incluir nuevamente los movimientos.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-05T00:57</li><li>Enviar POST /caja/cierre</li><li>Abrir /caja/cierres/3</li><li>Enviar POST /caja/cierre</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: 20.00; Cierre registrado; repetición rechazada con HTTP 422</p><p><a href="evidencias/CU18-P06.json">Registro JSON</a> · <a href="evidencias/CU18-P06.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-05T00:57&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/caja/cierres/3&quot;,
+      &quot;datos&quot;: {
+        &quot;desde&quot;: &quot;2026-12-05 00:00:00&quot;,
+        &quot;hasta&quot;: &quot;2026-12-05 00:57:00&quot;,
+        &quot;huella&quot;: &quot;6f0a0d22c77ada54e995bdfda55fa1896e397fbfae148d03aac963a7a3c7703a&quot;,
+        &quot;efectivo_contado&quot;: &quot;20.00&quot;,
+        &quot;observaciones&quot;: &quot;QA Cierre Pruebas&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierres/3&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;desde&quot;: &quot;2026-12-05 00:00:00&quot;,
+        &quot;hasta&quot;: &quot;2026-12-05 00:57:00&quot;,
+        &quot;huella&quot;: &quot;6f0a0d22c77ada54e995bdfda55fa1896e397fbfae148d03aac963a7a3c7703a&quot;,
+        &quot;efectivo_contado&quot;: &quot;20.00&quot;,
+        &quot;observaciones&quot;: &quot;QA Cierre Pruebas&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El período se superpone con un cierre existente.&quot;,
+        &quot;errors&quot;: {
+          &quot;desde&quot;: [
+            &quot;El período se superpone con un cierre existente.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: 20.00&quot;,
+    &quot;Cierre registrado; repetición rechazada con HTTP 422&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU18-P06.png" alt="Evidencia CU18-P06"></details></article><article id="CU18-P07"><span class="tag ok">APROBADA</span><h2>CU18-P07 · Consultar un período válido con la fecha y hora actuales</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 01:02:26 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2026-12-05T00:00&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05T01:02:28&quot;
+}</pre><h3>Resultado esperado</h3><p>Un rango válido muestra el período y conserva el historial de cierres.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-05T01:02:28</li></ol><h3>Resultado obtenido</h3><p>Visible: Historial de cierres; Visible: Cierre #; Consulta aceptada con límite final no futuro e historial de cierre conservado.</p><p><a href="evidencias/CU18-P07.json">Registro JSON</a> · <a href="evidencias/CU18-P07.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cierre?desde=2026-12-05T00:00&amp;hasta=2026-12-05T01:02:28&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: Historial de cierres&quot;,
+    &quot;Visible: Cierre #&quot;,
+    &quot;Consulta aceptada con límite final no futuro e historial de cierre conservado.&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU18-P07.png" alt="Evidencia CU18-P07"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

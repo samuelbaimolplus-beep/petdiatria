@@ -1,0 +1,134 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU22 · GESTIONAR UNIDADES MOVILES</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU22 · GESTIONAR UNIDADES MOVILES</h1><p>4 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU22 – Gestionar unidades móviles</li></ol><h3>Objetivo</h3><ol><li>Registrar, consultar y actualizar las unidades móviles destinadas a servicios de estética a domicilio.</li></ol><h3>Resumen</h3><ol><li>Permite administrar los vehículos acondicionados para realizar servicios estéticos en la ubicación del cliente, incluyendo placa, modelo, estado y disponibilidad.</li></ol><h3>Actores</h3><ol><li>Superadministrador, Administrador y Personal de Servicio a Domicilio.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador o Administrador.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con los permisos correspondientes.</li></ol><h3>Post-Condición</h3><ol><li>La información de la unidad móvil queda registrada o actualizada y disponible para la programación de servicios.</li></ol><h3>Flujo Principal</h3><ol><li>1. El actor accede a la gestión de unidades móviles.</li><li>2. El sistema muestra las unidades registradas.</li><li>3. El actor selecciona registrar, consultar o modificar una unidad móvil.</li><li>4. Ingresa o actualiza la placa, modelo y estado.</li><li>5. El sistema valida la información.</li><li>6. Guarda los cambios y confirma la operación.</li></ol><h3>Flujo Secundario</h3><ol><li>Si la placa ya existe o faltan datos obligatorios, el sistema rechaza el registro. Si una unidad tiene servicios programados, el sistema impide cambiarla a un estado incompatible sin resolver previamente sus asignaciones.</li></ol></details><article id="CU22-P01"><span class="tag ok">APROBADA</span><h2>CU22-P01 · Registrar unidad móvil y consultar</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:45:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;placa&quot;: &quot;QA261204&quot;,
+  &quot;modelo&quot;: &quot;Unidad de pruebas&quot;
+}</pre><h3>Resultado esperado</h3><p>La unidad se registra como disponible.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /domicilios/unidades</li><li>Enviar POST /domicilios/unidades</li><li>Abrir /domicilios/unidades</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA261204</p><p><a href="evidencias/CU22-P01.json">Registro JSON</a> · <a href="evidencias/CU22-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/unidades&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/unidades&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/domicilios/unidades&quot;,
+      &quot;datos&quot;: {
+        &quot;placa&quot;: &quot;QA261204&quot;,
+        &quot;modelo&quot;: &quot;Unidad de pruebas&quot;,
+        &quot;estado&quot;: &quot;DISPONIBLE&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/unidades&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU22-P01.png" alt="Evidencia CU22-P01"></details></article><article id="CU22-P02"><span class="tag ok">APROBADA</span><h2>CU22-P02 · Placa duplicada y campos vacíos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:45:13 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;placa&quot;: &quot;QA261204&quot;
+}</pre><h3>Resultado esperado</h3><p>Se rechaza la placa duplicada y el registro incompleto.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /domicilios/unidades</li><li>Enviar POST /domicilios/unidades</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: placa; Solicitud rechazada por validación: placa</p><p><a href="evidencias/CU22-P02.json">Registro JSON</a> · <a href="evidencias/CU22-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/unidades&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;placa&quot;: &quot;QA261204&quot;,
+        &quot;modelo&quot;: &quot;Repetida&quot;,
+        &quot;estado&quot;: &quot;DISPONIBLE&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El valor del campo placa ya está en uso.&quot;,
+        &quot;errors&quot;: {
+          &quot;placa&quot;: [
+            &quot;El valor del campo placa ya está en uso.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/unidades&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {},
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo placa es obligatorio. (and 2 more errors)&quot;,
+        &quot;errors&quot;: {
+          &quot;placa&quot;: [
+            &quot;El campo placa es obligatorio.&quot;
+          ],
+          &quot;modelo&quot;: [
+            &quot;El campo modelo es obligatorio.&quot;
+          ],
+          &quot;estado&quot;: [
+            &quot;El campo estado es obligatorio.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: placa&quot;,
+    &quot;Solicitud rechazada por validación: placa&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU22-P02.png" alt="Evidencia CU22-P02"></details></article><article id="CU22-P03"><span class="tag ok">APROBADA</span><h2>CU22-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> domicilio · <strong>Ejecución:</strong> 05/12/2026 00:45:13 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;placa&quot;: &quot;NOADMIN&quot;,
+  &quot;modelo&quot;: &quot;No autorizado&quot;,
+  &quot;estado&quot;: &quot;DISPONIBLE&quot;
+}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /domicilios/unidades</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU22-P03.json">Registro JSON</a> · <a href="evidencias/CU22-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/unidades&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;placa&quot;: &quot;NOADMIN&quot;,
+        &quot;modelo&quot;: &quot;No autorizado&quot;,
+        &quot;estado&quot;: &quot;DISPONIBLE&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Error en la petición.&quot;,
+        &quot;status&quot;: 403
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU22-P03.png" alt="Evidencia CU22-P03"></details></article><article id="CU22-P04"><span class="tag ok">APROBADA</span><h2>CU22-P04 · Impedir mantenimiento con servicio asignado</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:47:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;estado&quot;: &quot;MANTENIMIENTO&quot;
+}</pre><h3>Resultado esperado</h3><p>La unidad con solicitud activa no cambia a mantenimiento.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /domicilios/unidades/5</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: estado</p><p><a href="evidencias/CU22-P04.json">Registro JSON</a> · <a href="evidencias/CU22-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/unidades/5&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;_method&quot;: &quot;PUT&quot;,
+        &quot;placa&quot;: &quot;QA261204&quot;,
+        &quot;modelo&quot;: &quot;Unidad de pruebas&quot;,
+        &quot;estado&quot;: &quot;MANTENIMIENTO&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Reprograme o cancele las solicitudes pendientes de esta unidad antes de cambiar su disponibilidad.&quot;,
+        &quot;errors&quot;: {
+          &quot;estado&quot;: [
+            &quot;Reprograme o cancele las solicitudes pendientes de esta unidad antes de cambiar su disponibilidad.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: estado&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU22-P04.png" alt="Evidencia CU22-P04"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

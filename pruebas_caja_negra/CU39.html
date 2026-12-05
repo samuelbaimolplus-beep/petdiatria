@@ -1,0 +1,118 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU39 · REGISTRAR MOVIMIENTOS DE INVENTARIO DEL PET SHOP</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU39 · REGISTRAR MOVIMIENTOS DE INVENTARIO DEL PET SHOP</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU39 - Registrar movimientos de inventario del Pet Shop</li></ol><h3>Objetivo</h3><ol><li>Registrar y controlar las entradas, salidas y ajustes de inventario de los productos del Pet Shop.</li></ol><h3>Resumen</h3><ol><li>Permite registrar los movimientos de inventario relacionados con los productos del Pet Shop, identificando el tipo de movimiento, producto, cantidad, fecha y motivo. Estos movimientos permiten mantener actualizadas las existencias y conservar su trazabilidad.</li></ol><h3>Actores</h3><ol><li>Superadministrador y Administrador.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador o Administrador.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con los permisos correspondientes. El producto debe estar registrado en el sistema.</li></ol><h3>Post-Condición</h3><ol><li>El movimiento queda registrado y las existencias del producto se actualizan según la cantidad correspondiente.</li></ol><h3>Flujo Principal</h3><ol><li>1. El actor selecciona «Registrar movimiento de inventario del Pet Shop».</li><li>2. El sistema muestra los productos registrados y sus existencias.</li><li>3. El actor selecciona el producto correspondiente.</li><li>4. Selecciona el tipo de movimiento: entrada, salida o ajuste.</li><li>5. Registra la cantidad y el motivo del movimiento.</li><li>6. El sistema valida la información y comprueba las existencias disponibles cuando corresponda.</li><li>7. Registra el movimiento y actualiza el inventario.</li><li>8. Confirma la operación.</li></ol><h3>Flujo Secundario</h3><ol><li>Si el producto no existe, está inactivo o la cantidad es inválida, el sistema rechaza la operación. Si una salida supera las existencias disponibles, impide registrar el movimiento. Si ocurre un error al actualizar el inventario, la operación se cancela sin aplicar cambios parciales.</li></ol></details><article id="CU39-P01"><span class="tag ok">APROBADA</span><h2>CU39-P01 · Registrar ajuste justificado y verificar historial</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:56:36 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;producto&quot;: 22,
+  &quot;cantidad&quot;: 2,
+  &quot;motivo&quot;: &quot;AJUSTE&quot;
+}</pre><h3>Resultado esperado</h3><p>El ajuste queda en el historial con cantidad, responsable y justificación.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /petshop/movimientos</li><li>Enviar POST /petshop/movimientos</li><li>Abrir /petshop/movimientos?id_producto=22</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Ajuste CU39</p><p><a href="evidencias/CU39-P01.json">Registro JSON</a> · <a href="evidencias/CU39-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/petshop/movimientos&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/petshop/movimientos&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/petshop/movimientos&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;9da820d6-183a-4fc2-ba3c-9dab70ba919d&quot;,
+        &quot;id_producto&quot;: 22,
+        &quot;tipo_movimiento&quot;: &quot;ENTRADA&quot;,
+        &quot;cantidad&quot;: 2,
+        &quot;motivo&quot;: &quot;AJUSTE&quot;,
+        &quot;justificacion&quot;: &quot;QA Ajuste CU39&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/petshop/movimientos?id_producto=22&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Ajuste CU39&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU39-P01.png" alt="Evidencia CU39-P01"></details></article><article id="CU39-P02"><span class="tag ok">APROBADA</span><h2>CU39-P02 · Rechazar salida superior al stock y ajuste sin motivo</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:56:38 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;cantidad&quot;: 999999
+}</pre><h3>Resultado esperado</h3><p>Se rechaza la salida que dejaría stock negativo y se exige justificación.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /petshop/movimientos</li><li>Enviar POST /petshop/movimientos</li><li>Enviar POST /petshop/movimientos</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación; Solicitud rechazada por validación: justificacion</p><p><a href="evidencias/CU39-P02.json">Registro JSON</a> · <a href="evidencias/CU39-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/petshop/movimientos&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/petshop/movimientos&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;b53d9e2f-cf51-4432-a50d-d32e69d2fd45&quot;,
+        &quot;id_producto&quot;: 22,
+        &quot;tipo_movimiento&quot;: &quot;SALIDA&quot;,
+        &quot;cantidad&quot;: 999999,
+        &quot;motivo&quot;: &quot;AJUSTE&quot;,
+        &quot;justificacion&quot;: &quot;QA Stock insuficiente&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Existencia insuficiente; no se permite saldo negativo.&quot;,
+        &quot;errors&quot;: {
+          &quot;cantidad&quot;: [
+            &quot;Existencia insuficiente; no se permite saldo negativo.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/petshop/movimientos&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;de2b3827-ca0a-4427-9ad0-7125305c9546&quot;,
+        &quot;id_producto&quot;: 22,
+        &quot;tipo_movimiento&quot;: &quot;ENTRADA&quot;,
+        &quot;cantidad&quot;: 1,
+        &quot;motivo&quot;: &quot;AJUSTE&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo justificacion es obligatorio.&quot;,
+        &quot;errors&quot;: {
+          &quot;justificacion&quot;: [
+            &quot;El campo justificacion es obligatorio.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación&quot;,
+    &quot;Solicitud rechazada por validación: justificacion&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU39-P02.png" alt="Evidencia CU39-P02"></details></article><article id="CU39-P03"><span class="tag ok">APROBADA</span><h2>CU39-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:56:39 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;id_producto&quot;: 22,
+  &quot;cantidad&quot;: 1,
+  &quot;motivo&quot;: &quot;AJUSTE&quot;
+}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /petshop/movimientos</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU39-P03.json">Registro JSON</a> · <a href="evidencias/CU39-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/petshop/movimientos&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_producto&quot;: 22,
+        &quot;cantidad&quot;: 1,
+        &quot;motivo&quot;: &quot;AJUSTE&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Se requiere administración autorizada.&quot;,
+        &quot;status&quot;: 403
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU39-P03.png" alt="Evidencia CU39-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

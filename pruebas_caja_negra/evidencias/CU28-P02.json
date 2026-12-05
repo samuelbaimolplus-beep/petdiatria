@@ -1,0 +1,53 @@
+{
+  "id": "CU28-P02",
+  "cu": "CU28",
+  "nombre": "Servicio inexistente",
+  "rol": "admin",
+  "datos": {
+    "servicios": [
+      999999999
+    ]
+  },
+  "esperado": "Se rechaza la asignación y se conservan las anteriores.",
+  "pasos": [
+    "Enviar POST /profesionales/47/servicios",
+    "Abrir /profesionales/47",
+    "Seleccionar pestaña Servicios asignados (2)"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/profesionales/47/servicios",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "_method": "PUT",
+        "servicios": [
+          999999999
+        ]
+      },
+      "respuesta": {
+        "message": "Uno o más servicios seleccionados no existen. Las asignaciones anteriores se conservan.",
+        "errors": {
+          "servicios.0": [
+            "Uno o más servicios seleccionados no existen. Las asignaciones anteriores se conservan."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/profesionales/47",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: servicios.0",
+    "Visible: QA Baño 261204"
+  ],
+  "fecha": "2026-12-05T04:45:25.830Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: servicios.0; Visible: QA Baño 261204",
+  "textoVisible": "Profesionales\n/\nAlba Collado\nAlba Collado Archuleta\nActivo\n\nEspecialidad: Estética · Matrícula: QA-spa-261204\n\nVolver\nDesactivar (Baja Lógica)\nDatos Generales y Profesionales\nServicios asignados (2)\nHorarios de trabajo (7)\nBloqueos y Ausencias (0)\nServicios que puede realizar CU28\n\nMarque los servicios del catálogo habilitados para agendar con este profesional.\n\nBaño\n\nBaño completo con secado\n\nBs. 50.00\n\nBaño y cepillado básico\n\nHigiene, secado y cepillado de mantenimiento.\n\nBs. 65.00\n\nConsulta general\n\nConsulta veterinaria general\n\nBs. 100.00\n\nControl preventivo y seguimiento\n\nControl general y revisión de antecedentes.\n\nBs. 90.00\n\nCorte\n\nCorte de pelo segun raza\n\nBs. 80.00\n\nCorte de uñas\n\nCorte y limado de uñas\n\nBs. 30.00\n\nDesparasitacion\n\nDesparasitacion interna y externa\n\nBs. 120.00\n\nQA Baño 261204\n\nServicio clínico/estético\n\nBs. 50.00\n\nQA Consulta 261204\n\nServicio clínico/estético\n\nBs. 100.00\n\nQA Servicio Registrado\n\nServicio clínico/estético\n\nBs. 70.00\n\nVacunacion\n\nAplicacion de vacunas\n\nBs. 150.00\n\nActualizar Servicios Habilitados\nModificar períodos de ausencia",
+  "captura": "evidencias/CU28-P02.png"
+}

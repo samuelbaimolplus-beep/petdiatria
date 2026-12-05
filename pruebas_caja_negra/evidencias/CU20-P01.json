@@ -1,0 +1,59 @@
+{
+  "id": "CU20-P01",
+  "cu": "CU20",
+  "nombre": "Registrar servicio con duración",
+  "rol": "admin",
+  "datos": {
+    "nombre": "QA Servicio Registrado",
+    "precio": 70,
+    "duracion": 30
+  },
+  "esperado": "El servicio y su duración quedan disponibles en el catálogo.",
+  "pasos": [
+    "Abrir /servicios/crear",
+    "Enviar POST /servicios",
+    "Abrir /servicios/14/editar",
+    "Abrir /servicios?buscar=QA%20Servicio%20Registrado"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/servicios/crear",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/servicios",
+      "estado": 200,
+      "redireccion": "/servicios/14/editar",
+      "datos": {
+        "nombre": "QA Servicio Registrado",
+        "categoria": "ESTETICA",
+        "precio_base": 70,
+        "estado": "ACTIVO",
+        "disponible_domicilio": 1,
+        "id_especie_defecto": 1,
+        "duracion_minutos_defecto": 30
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/servicios/14/editar",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/servicios?buscar=QA%20Servicio%20Registrado",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Servicio Registrado"
+  ],
+  "fecha": "2026-12-05T04:44:56.284Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Servicio Registrado",
+  "textoVisible": "Servicios\nPaquetes\nSuscripciones\nCatálogo de servicios CU20\nPrecio base, duración y disponibilidad para nuevas prestaciones\nCrear servicio\nCU20\nTodos los estados\nACTIVO\nINACTIVO\nFiltrar\nServicio\tCategoría\tPrecio base\tDuración\tEstado\tAcción\nQA Servicio Registrado\n\tESTETICA\tBs 70.00\t1 regla(s)\tActivo\tVer / configurar",
+  "captura": "evidencias/CU20-P01.png"
+}

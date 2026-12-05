@@ -1,0 +1,45 @@
+{
+  "id": "CU29-P02",
+  "cu": "CU29",
+  "nombre": "Día y rango inválidos",
+  "rol": "admin",
+  "datos": {
+    "dia": 8,
+    "desde": "18:00",
+    "hasta": "17:00"
+  },
+  "esperado": "Se rechazan el día y el rango inválidos.",
+  "pasos": [
+    "Enviar POST /profesionales/47/horario"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/profesionales/47/horario",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "dia_semana": 8,
+        "hora_inicio": "18:00",
+        "hora_fin": "17:00",
+        "estado": "ACTIVO"
+      },
+      "respuesta": {
+        "message": "Selecciona un día válido de la semana.",
+        "errors": {
+          "dia_semana": [
+            "Selecciona un día válido de la semana."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:45:28.644Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación",
+  "textoVisible": "Profesionales\n/\nAlba Collado\nAlba Collado Archuleta\nActivo\n\nEspecialidad: Estética · Matrícula: QA-spa-261204\n\nVolver\nDesactivar (Baja Lógica)\nDatos Generales y Profesionales\nServicios asignados (2)\nHorarios de trabajo (8)\nBloqueos y Ausencias (0)\nConsultar disponibilidad\nAusencias y bloqueos\nHorarios de trabajo CU29\n\nDías y franjas horarias en las que el especialista atiende citas.\n\nAgregar Turno\nDÍA DE LA SEMANA\tHORA INICIO\tHORA FIN\tESTADO\tACCIÓN\nLunes\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nMartes\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nMiércoles\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nJueves\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nViernes\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nSábado\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nDomingo\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nLunes\t18:00\t19:00\tActivo\t\nEditar turno\nEliminar\nModificar períodos de ausencia",
+  "captura": "evidencias/CU29-P02.png"
+}

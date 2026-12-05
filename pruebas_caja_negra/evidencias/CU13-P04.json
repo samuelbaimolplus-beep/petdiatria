@@ -1,0 +1,39 @@
+{
+  "id": "CU13-P04",
+  "cu": "CU13",
+  "nombre": "Cancelar con motivo y conservar histórico",
+  "rol": "recepcion",
+  "datos": {
+    "motivo": "QA Cancelación de prueba"
+  },
+  "esperado": "La cita queda cancelada y se conserva en el listado.",
+  "pasos": [
+    "Enviar POST /citas/46/cancelar",
+    "Abrir /citas?fecha=2026-12-12&estado=CANCELADA"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/citas/46/cancelar",
+      "estado": 200,
+      "redireccion": "/citas?fecha=2026-12-12",
+      "datos": {
+        "motivo_cancelacion": "QA Cancelación de prueba"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/citas?fecha=2026-12-12&estado=CANCELADA",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Paciente 261204"
+  ],
+  "fecha": "2026-12-05T04:46:56.649Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Paciente 261204",
+  "textoVisible": "RECEPCIÓN Y CONSULTORIOS · AGENDA CLÍNICA\nAgenda y Citas\n\nControl de horarios, citas programadas por médico veterinario o estética, y atención directa de urgencias.\n\nConsultar disponibilidad CU14\nRegistrar urgencia CU15\nAgendar cita CU13\nCITAS HOY\n\n0\n\nProgramadas en agenda\n\nCONFIRMADAS\n\n0\n\nListas para ser atendidas\n\nEN ATENCIÓN\n\n0\n\nPacientes en consultorio\n\nPENDIENTES\n\n0\n\nPor confirmar llegada\n\nHoy\nSábado, 12 De Diciembre De 2026\nAgenda del Día\nLista Detallada\nAusencias y bloqueos CU30\nTodos los profesionales\nDr(a). Sofia Garcia (Veterinaria General)\nDr(a). Pedro Fernandez (Estetica Canina)\nDr(a). Laura Gonzales (Veterinaria Especialista)\nDr(a). Diego Rodriguez (Estetica Felina)\nDr(a). Lucía Arce (Medicina veterinaria general)\nDr(a). Matías Soliz (Estética canina y felina)\nDr(a). Alberto Domenech (Veterinaria general)\nDr(a). Alba Collado (Estética)\nDr(a). Francisca Zambrano (Estética)\nDr(a). Ignacio Abeyta (Estética Felina)\nTodos los estados\nConfirmada\nPendiente\nEn Atención\nCompletada\nCancelada\nInasistencia\nFiltrar\nAgenda del día\n1 citas registradas para este día\n08:00\nSin citas programadas a las 08:00\n09:00\nSin citas programadas a las 09:00\n10:00\nSin citas programadas a las 10:00\n11:00\nQA\nQA Paciente 261204\n(Pastor Aleman · Perro)\nCANCELADA\n11:00 - 12:45\n Dueño: Javier Delatorre\n 78538662\n Dr(a). Alberto Domenech\nQA Consulta 261204 (Bs. 100.00)\nQA Baño 261204 (Bs. 50.00)\n\nMotivo de cancelación: QA Cancelación de prueba\n\n12:00\nSin citas programadas a las 12:00\n13:00\nSin citas programadas a las 13:00\n14:00\nSin citas programadas a las 14:00\n15:00\nSin citas programadas a las 15:00\n16:00\nSin citas programadas a las 16:00\n17:00\nSin citas programadas a las 17:00\n18:00\nSin citas programadas a las 18:00",
+  "captura": "evidencias/CU13-P04.png"
+}

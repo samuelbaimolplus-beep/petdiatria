@@ -1,0 +1,61 @@
+{
+  "id": "CU21-P06",
+  "cu": "CU21",
+  "nombre": "Confirmar duración automática en una nueva visita",
+  "rol": "recepcion",
+  "datos": {
+    "servicio": 13,
+    "fecha": "2026-12-12",
+    "hora": "16:00"
+  },
+  "esperado": "La visita queda pendiente e informa 45 minutos calculados automáticamente.",
+  "pasos": [
+    "Abrir /domicilios/crear",
+    "Enviar POST /domicilios",
+    "Abrir /domicilios?fecha=2026-12-12&search=QA%20Domicilio%20duración"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/domicilios/crear",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios",
+      "estado": 201,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "id_profesional": 48,
+        "id_vehiculo": 5,
+        "fecha": "2026-12-12",
+        "hora": "16:00",
+        "direccion": "QA Domicilio duración actual",
+        "servicios": [
+          13
+        ]
+      },
+      "respuesta": {
+        "message": "Servicio de estética a domicilio #7 programado con éxito. Duración: 45 minutos.",
+        "id": 7,
+        "refresh": "/domicilios"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/domicilios?fecha=2026-12-12&search=QA%20Domicilio%20duración",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 201)",
+    "Visible: PENDIENTE",
+    "Duración calculada de 45 minutos; visita conservada pendiente."
+  ],
+  "fecha": "2026-12-05T04:59:27.052Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 201); Visible: PENDIENTE; Duración calculada de 45 minutos; visita conservada pendiente.",
+  "textoVisible": "Solicitudes a domicilio CU21\n\nEstética móvil: el vehículo acondicionado llega al domicilio y la mascota recibe allí su atención.\n\nUnidades móviles CU22\nNueva solicitud CU21\n\nSERVICIOS HOY\n\n0\n\nProgramados para esta jornada\n\nEN RUTA\n\n0\n\nVehículos en desplazamiento\n\nPOR DESPACHAR\n\n4\n\nEn espera de salida\n\nCOMPLETADOS\n\n0\n\nServicios finalizados\n\nTodos los estados\nPendiente\nEn Ruta\nEn domicilio\nEn atención\nCompletado\nCancelado\nFiltrar\nLimpiar\nID / FECHA\tPACIENTE Y TUTOR\tDIRECCIÓN Y REFERENCIAS\tSERVICIOS\tCOSTO A DOMICILIO\tESTADO\tACCIÓN\n\n#DOM-7\n12/12/2026 16:00\n\t\n🐾 QA Paciente 261204\nJavier Delatorre · 78538662\n\t\nQA Domicilio duración actual\n\nUnidad: QA261204\n\n\t\nQA Baño 261204\n\tBs. 30.00\tPENDIENTE\t\nIniciar desplazamiento\nCancelar solicitud",
+  "captura": "evidencias/CU21-P06.png"
+}

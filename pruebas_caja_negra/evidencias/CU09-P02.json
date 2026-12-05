@@ -1,0 +1,59 @@
+{
+  "id": "CU09-P02",
+  "cu": "CU09",
+  "nombre": "Rechazar diagnóstico vacío y duración negativa",
+  "rol": "vet",
+  "datos": {},
+  "esperado": "El sistema exige los datos clínicos y una duración válida.",
+  "pasos": [
+    "Enviar POST /atenciones/31/diagnosticos",
+    "Enviar POST /atenciones/31/tratamientos"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones/31/diagnosticos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "El nombre del diagnóstico es obligatorio. (and 1 more error)",
+        "errors": {
+          "nombre": [
+            "El nombre del diagnóstico es obligatorio."
+          ],
+          "tipo": [
+            "El campo tipo es obligatorio."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones/31/tratamientos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "medicamento": "QA Inválido",
+        "duracion_dias": -1
+      },
+      "respuesta": {
+        "message": "El campo duracion dias debe ser al menos 1.",
+        "errors": {
+          "duracion_dias": [
+            "El campo duracion dias debe ser al menos 1."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: nombre",
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:56:07.964Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: nombre; Solicitud rechazada por validación",
+  "textoVisible": "Atenciones\n/\nFolio #ATN-0031\nAtención #ATN-0031\nEn curso\n\nPaciente: QA Paciente 261204 (Perro) · Propietario: Javier Delatorre\n\nVolver\nCancelar Atención\nFinalizar atención\nParticipantes\nRegistro clínico\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de Inicio\n\n5 dic. 2026, 15:00\n\nHora de Cierre / Fin\n\nEn curso actualmente\n\nPACIENTE Y TUTOR\n\nQA Paciente 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 2928591189759168 · Sexo: HEMBRA\n\nPropietario / Tutor\n\nJavier Delatorre\n\nTel: 78538662\n\nPROFESIONALES ASIGNADOS CU33\n+ Asignar\n\nAlberto Domenech\n\nVeterinaria general\n\nPRINCIPAL\nRegistro clínico veterinario CU31\nVer Historial Completo →\nMotivo de Consulta\n\nQA Atención veterinaria Pruebas\n\nAnamnesis\n\nSin anamnesis registrada\n\nSíntomas y Hallazgos\n\nSin síntomas registrados\n\nConclusión / Diagnóstico Presuntivo\n\nPendiente de conclusión médica\n\nDIAGNÓSTICOS CLÍNICOS CU09\n(1)\n+ Diagnóstico\nQA Diagnóstico Pruebas\nPRESUNTIVO\n\nQA Descripción de prueba\n\nTRATAMIENTOS E INDICACIONES CU09\n(1)\n+ Tratamiento\nMEDICAMENTO / TERAPIA\tDOSIS & FRECUENCIA\tVÍA & DURACIÓN\tINSTRUCCIONES\nQA Tratamiento Pruebas\t1 unidad · Cada 24 horas\tORAL · 3 días\tQA Indicación Pruebas\nServicios realizados y cargos CU32\n+ Agregar Servicio\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\t\nQA Consulta 261204\t1\tBs. 100.00\t—\tBs. 100.00\t\n\nTotal Final de la Atención:\tBs. 100.00\t\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\n+ Nueva Observación\n\nNo se han registrado observaciones en la bitácora de esta atención.\n\nActualizar diagnósticos y tratamientos\nEditar diagnóstico: QA Diagnóstico Pruebas\nEditar tratamiento: QA Tratamiento Pruebas\nConsumos de inventario\n\nRegistra el producto realmente utilizado. El consumo interno no aumenta el cobro.\n\nProducto\tCantidad\tObservaciones\nProducto *\nSelecciona\nAcondicionador · Apto: 0.00 Litro\nAntiparasitario veterinario oral · Apto: 9.00 UNIDAD\nDesparasitante Interno · Apto: 14.00 Tableta\nGasas estériles 10 × 10 cm · Apto: 33.00 UNIDAD\nQA Medicamento Pruebas · Apto: 100.00 Unidad\nShampoo Antipulgas · Apto: 0.00 Litro\nVacuna Rabia · Apto: 9.00 Dosis\nVacuna Triple · Apto: 8.00 Dosis\nVacuna antirrábica veterinaria · Apto: 9.00 UNIDAD\nCantidad *\nLote (opcional)\nSeleccionar por vencimiento más próximo\nSi se deja vacío se propone el lote apto de vencimiento más próximo.\nObservaciones\nRegistrar consumo",
+  "captura": "evidencias/CU09-P02.png"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "CU14-P02",
+  "cu": "CU14",
+  "nombre": "Rechazar criterios de consulta inválidos",
+  "rol": "recepcion",
+  "datos": {
+    "id_paciente": 99999999,
+    "fecha": "incorrecta"
+  },
+  "esperado": "No se presenta una disponibilidad válida con datos incorrectos.",
+  "pasos": [],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/citas/disponibilidad?id_paciente=99999999&fecha=incorrecta&servicios[]=99999999",
+      "estado": 422,
+      "respuesta": {
+        "message": "El campo fecha no coincide con el formato Y-m-d. (and 2 more errors)",
+        "errors": {
+          "fecha": [
+            "El campo fecha no coincide con el formato Y-m-d."
+          ],
+          "id_paciente": [
+            "El valor seleccionado para id paciente no es válido."
+          ],
+          "servicios.0": [
+            "Seleccione servicios activos."
+          ]
+        }
+      }
+    },
+    {
+      "estado": 422,
+      "respuesta": {
+        "message": "El campo fecha no coincide con el formato Y-m-d. (and 2 more errors)",
+        "errors": {
+          "fecha": [
+            "El campo fecha no coincide con el formato Y-m-d."
+          ],
+          "id_paciente": [
+            "El valor seleccionado para id paciente no es válido."
+          ],
+          "servicios.0": [
+            "Seleccione servicios activos."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [],
+  "fecha": "2026-12-05T04:46:48.521Z",
+  "estado": "APROBADA",
+  "obtenido": "Verificaciones del escenario satisfechas.",
+  "textoVisible": "Consultar disponibilidad CU14\n\nSelecciona la mascota y los servicios para calcular la duración y consultar espacios completos. La reserva se confirma al guardar la cita.\n\nPaciente\nSelecciona...\nMax — Juan\nLuna — Maria\nRocky — Carlos\nNieve — Ana\nRio — Luis\nMora — Valeria\nNico — Joaquín\nPipa — Andrea\nKiwi — Mauricio\nBruno — Carla\nAlma — Renata\nToto — Diego\nNala — Inés\nSimba — Tomás\nLola — Paola\nQA Paciente 261204 — Javier\nQA Provisional 261204 —\nQA Mascota Registrada — QA Propietario\nQA Gato filtro actual — Javier\nFecha\nServicios\n Baño\n Corte\n Corte de uñas\n Consulta general\n Vacunacion\n Desparasitacion\n Control preventivo y seguimiento\n Baño y cepillado básico\n QA Consulta 261204\n QA Baño 261204\n QA Servicio Registrado\nProfesional\nTodos los habilitados\nAlberto Domenech (Veterinaria general)\n\n1 profesionales compatibles.\n\nConsultar horarios\nVolver a la agenda\n\nDuración calculada: 105 minutos.\n\nAlberto Domenech\n10:45 - 12:30\n11:00 - 12:45\n11:15 - 13:00\n11:30 - 13:15\n11:45 - 13:30\n12:00 - 13:45\n12:15 - 14:00\n12:30 - 14:15\n12:45 - 14:30\n13:00 - 14:45\n13:15 - 15:00\n13:30 - 15:15\n13:45 - 15:30\n14:00 - 15:45\n14:15 - 16:00\n14:30 - 16:15\n14:45 - 16:30\n15:00 - 16:45\n15:15 - 17:00\n15:30 - 17:15\n15:45 - 17:30\n16:00 - 17:45\n16:15 - 18:00",
+  "captura": "evidencias/CU14-P02.png"
+}

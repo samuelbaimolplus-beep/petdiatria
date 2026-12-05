@@ -1,0 +1,36 @@
+{
+  "id": "CU08-P03",
+  "cu": "CU08",
+  "nombre": "Restricción de permisos",
+  "rol": "recepcion",
+  "datos": {
+    "motivo_consulta": "QA No autorizado"
+  },
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /historial-clinico/22/entradas"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/historial-clinico/22/entradas",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "motivo_consulta": "QA No autorizado"
+      },
+      "respuesta": {
+        "message": "Solo el personal médico veterinario tiene permiso para redactar notas clínicas.",
+        "status": 403
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:47:37.672Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "Solicitudes a domicilio CU21\n\nEstética móvil: el vehículo acondicionado llega al domicilio y la mascota recibe allí su atención.\n\nUnidades móviles CU22\nNueva solicitud CU21\n\nSERVICIOS HOY\n\n0\n\nProgramados para esta jornada\n\nEN RUTA\n\n0\n\nVehículos en desplazamiento\n\nPOR DESPACHAR\n\n4\n\nEn espera de salida\n\nCOMPLETADOS\n\n0\n\nServicios finalizados\n\nTodos los estados\nPendiente\nEn Ruta\nEn domicilio\nEn atención\nCompletado\nCancelado\nFiltrar\nLimpiar\nID / FECHA\tPACIENTE Y TUTOR\tDIRECCIÓN Y REFERENCIAS\tSERVICIOS\tCOSTO A DOMICILIO\tESTADO\tACCIÓN\n\n#DOM-6\n12/12/2026 09:00\n\t\n🐾 QA Paciente 261204\nJavier Delatorre · 78538662\n\t\nQA Domicilio de atención\n\nUnidad: QA261204\n\nRef: QA Portón principal\n\t\nQA Baño 261204\n\tBs. 30.00\tPENDIENTE\t\nIniciar desplazamiento\nCancelar solicitud",
+  "captura": "evidencias/CU08-P03.png"
+}

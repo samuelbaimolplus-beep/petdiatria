@@ -1,0 +1,94 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU01 · INICIAR SESIÓN</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU01 · INICIAR SESIÓN</h1><p>8 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU1 - Inicio de Sesión de un Usuario</li></ol><h3>Objetivo</h3><ol><li>Autenticar al usuario en el sistema según su rol asignado.</li></ol><h3>Resumen</h3><ol><li>Valida la identidad del personal (Superadministrador, Administrador, Recepcionista, Veterinario, Personal de SPA/Peluquería o Personal de Servicio a Domicilio) para permitirle acceder a las funciones específicas de su rol dentro de la clínica veterinaria.</li></ol><h3>Actores</h3><ol><li>Personal de la Clínica (actor general que generaliza a: Superadministrador, Administrador, Recepcionista, Veterinario, Personal de SPA/Peluquería y Personal de Servicio a Domicilio).</li></ol><h3>Actor Iniciador</h3><ol><li>Personal de la Clínica (cualquiera de sus roles especializados).</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe estar previamente registrado en el sistema y contar con credenciales (nombre de usuario y contraseña) válidas y con estado &quot;Activo&quot;.</li></ol><h3>Post-Condición</h3><ol><li>El usuario obtiene acceso al sistema y su ingreso queda registrado.</li></ol><h3>Flujo Principal</h3><ol><li>El usuario ingresa su nombre de usuario y contraseña en el formulario de acceso.</li><li>El sistema valida los datos ingresados contra la base de datos.</li><li>El sistema verifica que la cuenta se encuentre en estado &quot;Activo&quot;. La cuenta debe haber completado su activación. Si el usuario tiene habilitada la verificación de dos factores, el sistema solicita el código adicional antes de abrir el panel.</li><li>El sistema identifica el rol asignado al usuario.</li><li>El sistema redirige al usuario a la pantalla de inicio correspondiente a su rol.</li></ol></details><article id="CU01-P01"><span class="tag ok">APROBADA</span><h2>CU01-P01 · Inicio de sesión con credenciales válidas</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 00:43:53 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;rol&quot;: &quot;super&quot;
+}</pre><h3>Resultado esperado</h3><p>La cuenta activa accede con su rol asignado.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /perfil</li></ol><h3>Resultado obtenido</h3><p>Visible: qa_super_261204</p><p><a href="evidencias/CU01-P01.json">Registro JSON</a> · <a href="evidencias/CU01-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/perfil&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: qa_super_261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU01-P01.png" alt="Evidencia CU01-P01"></details></article><article id="CU01-P02"><span class="tag ok">APROBADA</span><h2>CU01-P02 · Inicio de sesión con credenciales válidas</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:44:09 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;rol&quot;: &quot;admin&quot;
+}</pre><h3>Resultado esperado</h3><p>La cuenta activa accede con su rol asignado.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /perfil</li></ol><h3>Resultado obtenido</h3><p>Visible: qa_admin_261204</p><p><a href="evidencias/CU01-P02.json">Registro JSON</a> · <a href="evidencias/CU01-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/perfil&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: qa_admin_261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU01-P02.png" alt="Evidencia CU01-P02"></details></article><article id="CU01-P03"><span class="tag ok">APROBADA</span><h2>CU01-P03 · Inicio de sesión con credenciales válidas</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:44:12 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;rol&quot;: &quot;recepcion&quot;
+}</pre><h3>Resultado esperado</h3><p>La cuenta activa accede con su rol asignado.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /perfil</li></ol><h3>Resultado obtenido</h3><p>Visible: qa_recepcion_261204</p><p><a href="evidencias/CU01-P03.json">Registro JSON</a> · <a href="evidencias/CU01-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/perfil&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: qa_recepcion_261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU01-P03.png" alt="Evidencia CU01-P03"></details></article><article id="CU01-P04"><span class="tag ok">APROBADA</span><h2>CU01-P04 · Inicio de sesión con credenciales válidas</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:44:16 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;rol&quot;: &quot;vet&quot;
+}</pre><h3>Resultado esperado</h3><p>La cuenta activa accede con su rol asignado.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /perfil</li></ol><h3>Resultado obtenido</h3><p>Visible: qa_vet_261204</p><p><a href="evidencias/CU01-P04.json">Registro JSON</a> · <a href="evidencias/CU01-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/perfil&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: qa_vet_261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU01-P04.png" alt="Evidencia CU01-P04"></details></article><article id="CU01-P05"><span class="tag ok">APROBADA</span><h2>CU01-P05 · Inicio de sesión con credenciales válidas</h2><p><strong>Rol:</strong> spa · <strong>Ejecución:</strong> 05/12/2026 00:44:19 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;rol&quot;: &quot;spa&quot;
+}</pre><h3>Resultado esperado</h3><p>La cuenta activa accede con su rol asignado.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /perfil</li></ol><h3>Resultado obtenido</h3><p>Visible: qa_spa_261204</p><p><a href="evidencias/CU01-P05.json">Registro JSON</a> · <a href="evidencias/CU01-P05.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/perfil&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: qa_spa_261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU01-P05.png" alt="Evidencia CU01-P05"></details></article><article id="CU01-P06"><span class="tag ok">APROBADA</span><h2>CU01-P06 · Inicio de sesión con credenciales válidas</h2><p><strong>Rol:</strong> domicilio · <strong>Ejecución:</strong> 05/12/2026 00:44:22 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;rol&quot;: &quot;domicilio&quot;
+}</pre><h3>Resultado esperado</h3><p>La cuenta activa accede con su rol asignado.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /perfil</li></ol><h3>Resultado obtenido</h3><p>Visible: qa_domicilio_261204</p><p><a href="evidencias/CU01-P06.json">Registro JSON</a> · <a href="evidencias/CU01-P06.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/perfil&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: qa_domicilio_261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU01-P06.png" alt="Evidencia CU01-P06"></details></article><article id="CU01-P07"><span class="tag ok">APROBADA</span><h2>CU01-P07 · Contraseña incorrecta</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 00:44:26 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;usuario&quot;: &quot;cuenta de prueba&quot;,
+  &quot;contraseña&quot;: &quot;incorrecta&quot;
+}</pre><h3>Resultado esperado</h3><p>El sistema rechaza el acceso.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con credencial incorrecta</p><p><a href="evidencias/CU01-P07.json">Registro JSON</a> · <a href="evidencias/CU01-P07.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con credencial incorrecta&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU01-P07.png" alt="Evidencia CU01-P07"></details></article><article id="CU01-P08"><span class="tag ok">APROBADA</span><h2>CU01-P08 · Cuenta inactiva</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 00:44:28 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;estado&quot;: &quot;INACTIVO&quot;
+}</pre><h3>Resultado esperado</h3><p>No se permite abrir una sesión de la cuenta inactiva.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Cuenta inactiva rechazada</p><p><a href="evidencias/CU01-P08.json">Registro JSON</a> · <a href="evidencias/CU01-P08.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [],
+  &quot;comprobaciones&quot;: [
+    &quot;Cuenta inactiva rechazada&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU01-P08.png" alt="Evidencia CU01-P08"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

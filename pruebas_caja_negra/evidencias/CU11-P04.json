@@ -1,0 +1,91 @@
+{
+  "id": "CU11-P04",
+  "cu": "CU11",
+  "nombre": "Registrar consentimiento, intervención y control",
+  "rol": "vet",
+  "datos": {
+    "cirugia": 9,
+    "evolucion": "FAVORABLE"
+  },
+  "esperado": "La cirugía se completa y conserva consentimiento y control postoperatorio.",
+  "pasos": [
+    "Abrir /cirugias/9",
+    "Enviar POST /cirugias/9/consentimiento",
+    "Enviar POST /cirugias/9/estado",
+    "Enviar POST /cirugias/9/estado",
+    "Enviar POST /cirugias/9/controles",
+    "Abrir /cirugias/9"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/cirugias/9",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/cirugias/9/consentimiento",
+      "estado": 200,
+      "redireccion": "/cirugias/9",
+      "datos": {
+        "firma_propietario_nombre": "QA Tutor Pruebas",
+        "firma_propietario_documento": "QA-TUTOR-261204"
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/cirugias/9/estado",
+      "estado": 200,
+      "redireccion": "/cirugias/9",
+      "datos": {
+        "estado": "EN_QUIROFANO"
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/cirugias/9/estado",
+      "estado": 200,
+      "redireccion": "/cirugias/9",
+      "datos": {
+        "estado": "COMPLETADA",
+        "resultado": "EXITOSA",
+        "indicaciones_postoperatorias": "QA Cuidados Pruebas"
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/cirugias/9/controles",
+      "estado": 200,
+      "redireccion": "/cirugias/9",
+      "datos": {
+        "fecha_control": "2026-11-30T18:00",
+        "id_profesional": 46,
+        "estado_herida": "QA Herida estable",
+        "evolucion": "FAVORABLE",
+        "temperatura": 38.5,
+        "peso": 12.5,
+        "observaciones": "QA Control postoperatorio Pruebas",
+        "indicaciones": "QA Seguimiento Pruebas",
+        "proximo_control": "2026-12-01"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/cirugias/9",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Operación aceptada (HTTP 200)",
+    "Operación aceptada (HTTP 200)",
+    "Operación aceptada (HTTP 200)",
+    "Visible: COMPLETADA",
+    "Visible: QA Control postoperatorio Pruebas"
+  ],
+  "fecha": "2026-12-05T04:57:42.679Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Operación aceptada (HTTP 200); Operación aceptada (HTTP 200); Operación aceptada (HTTP 200); Visible: COMPLETADA; Visible: QA Control postoperatorio Pruebas",
+  "textoVisible": "Panel principal\nQuirófano y Cirugías\nQA Paciente 261204\nFicha Quirúrgica #9\nFICHA QUIRÚRGICA #9\n·\n12 DIC. 2026, 16:00\nQA Cirugía Pruebas\nCOMPLETADA\nConsentimiento PDF\nDescargar\nQ\nQA Paciente 261204\nHEMBRA\n\nPerro · Pastor Aleman · 35 años\n\nVer Expediente Clínico Completo\nTUTOR RESPONSABLE\nJavier Delatorre\n\nCI / Doc: 2426515811747529\n\nTel: 78538662\n\nWhatsApp\nConsentimiento informado\nControles postquirúrgicos\nEvaluación Pre-Quirúrgica y Anestésica\nASA I\nDIAGNÓSTICO PREOPERATORIO:\n\nQA Valoración Pruebas\n\nCIRUJANO PRINCIPAL\nDr. Alberto Domenech\nANESTESIÓLOGO\nSin asignar\nPROTOCOLO ANESTÉSICO\nQA Anestesia Pruebas\nAYUNO REQUERIDO\nSólidos: 8h · Líquidos: 2h\nConsentimiento Informado Médico-Legal CU11\nFIRMADO\nAutorización prequirúrgica validada\n\nFirmante: QA Tutor Pruebas\nCédula / Documento: QA-TUTOR-261204\n\nEl tutor legal ha aceptado expresamente los riesgos anestésicos y quirúrgicos del procedimiento.\n\nDocumento Oficial PDF\nImprime el documento para archivo físico o firma manuscrita\nImprimir\nDescargar\nInforme Quirúrgico Postoperatorio y Recuperación\nResultado: EXITOSA\nCOMPLICACIONES INTRAOPERATORIAS:\n\nNinguna complicación reportada durante el procedimiento.\n\nINDICACIONES POSTOPERATORIAS Y CUIDADOS:\n\nQA Cuidados Pruebas\n\nControles postquirúrgicos CU11\n\nSeguimiento de cicatrización, evolución clínica y retiro de puntos.\n\nRegistrar Control\nFECHA Y DÍA\tPROFESIONAL\tESTADO HERIDA\tEVOLUCIÓN\tCONSTANTES\tOBSERVACIONES E INDICACIONES\tACCIÓN\n30 nov. 2026, 18:00\nDías desde la fecha quirúrgica registrada: -12 postquirúrgico\n\tAlberto Domenech\tQA Herida estable\tFAVORABLE\tT: 38.50°C\nP: 12.50 kg\t\n\nQA Control postoperatorio Pruebas\n\nIndicaciones: QA Seguimiento Pruebas\n\nPróximo control: 01/12/2026\n\n\t",
+  "captura": "evidencias/CU11-P04.png"
+}

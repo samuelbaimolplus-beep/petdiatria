@@ -1,0 +1,87 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU03 · GESTIONAR USUARIOS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU03 · GESTIONAR USUARIOS</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU3 - Gestionar Usuarios</li></ol><h3>Objetivo</h3><ol><li>Registrar, consultar, modificar y desactivar usuarios del sistema.</li></ol><h3>Resumen</h3><ol><li>El Superadministrador administra las cuentas del personal, sus datos, roles y estados de acceso.</li></ol><h3>Actores</h3><ol><li>Superadministrador</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador.</li></ol><h3>Pre-Condición</h3><ol><li>El Superadministrador debe haber iniciado sesión y contar con los permisos correspondientes.</li></ol><h3>Post-Condición</h3><ol><li>La información del usuario queda registrada o actualizada y la operación se conserva en la auditoría.</li></ol><h3>Flujo Principal</h3><ol><li>1. El actor accede a la gestión de usuarios.</li><li>2. El sistema muestra los usuarios registrados.</li><li>3. El actor selecciona registrar, consultar, modificar o desactivar un usuario.</li><li>4. El sistema presenta la información correspondiente.</li><li>5. El actor ingresa o modifica los datos y asigna el rol cuando corresponde.</li><li>6. El sistema valida la información y guarda los cambios.</li><li>7. El sistema registra la operación en la auditoría y confirma el resultado.</li></ol><h3>Flujo Secundario</h3><ol><li>Si existen datos duplicados, faltan campos obligatorios o el actor intenta realizar una operación no autorizada, el sistema muestra el error y no guarda los cambios.</li></ol></details><article id="CU03-P01"><span class="tag ok">APROBADA</span><h2>CU03-P01 · Rechazar usuario incompleto</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 00:44:51 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;nombre_usuario&quot;: &quot;qa_incompleto&quot;
+}</pre><h3>Resultado esperado</h3><p>El sistema exige los datos obligatorios del usuario.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /usuarios</li><li>Enviar POST /usuarios</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación</p><p><a href="evidencias/CU03-P01.json">Registro JSON</a> · <a href="evidencias/CU03-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/usuarios&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/usuarios&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;nombre_usuario&quot;: &quot;qa_incompleto&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo documento es obligatorio. (and 5 more errors)&quot;,
+        &quot;errors&quot;: {
+          &quot;documento&quot;: [
+            &quot;El campo documento es obligatorio.&quot;
+          ],
+          &quot;nombre&quot;: [
+            &quot;El campo nombre es obligatorio.&quot;
+          ],
+          &quot;apellido1&quot;: [
+            &quot;El campo apellido1 es obligatorio.&quot;
+          ],
+          &quot;email&quot;: [
+            &quot;El correo electrónico es obligatorio para enviar el código OTP de activación.&quot;
+          ],
+          &quot;id_rol&quot;: [
+            &quot;El campo id rol es obligatorio.&quot;
+          ],
+          &quot;estado&quot;: [
+            &quot;El campo estado es obligatorio.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU03-P01.png" alt="Evidencia CU03-P01"></details></article><article id="CU03-P02"><span class="tag ok">APROBADA</span><h2>CU03-P02 · Registrar usuario y consultarlo</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 00:44:51 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;nombre_usuario&quot;: &quot;qa_creado_interfaz&quot;
+}</pre><h3>Resultado esperado</h3><p>El usuario se guarda, se muestra y conserva su rol.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /usuarios</li><li>Abrir /usuarios?search=qa_creado_interfaz</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: qa_creado_interfaz</p><p><a href="evidencias/CU03-P02.json">Registro JSON</a> · <a href="evidencias/CU03-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/usuarios&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/usuarios&quot;,
+      &quot;datos&quot;: {
+        &quot;documento&quot;: &quot;QA261204CB02&quot;,
+        &quot;nombre&quot;: &quot;QA Usuario&quot;,
+        &quot;apellido1&quot;: &quot;Interfaz&quot;,
+        &quot;email&quot;: &quot;qa.usuario.interfaz@example.test&quot;,
+        &quot;nombre_usuario&quot;: &quot;qa_creado_interfaz&quot;,
+        &quot;id_rol&quot;: &quot;4&quot;,
+        &quot;estado&quot;: &quot;ACTIVO&quot;,
+        &quot;telefono&quot;: &quot;71234567&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/usuarios?search=qa_creado_interfaz&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: qa_creado_interfaz&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU03-P02.png" alt="Evidencia CU03-P02"></details></article><article id="CU03-P03"><span class="tag ok">APROBADA</span><h2>CU03-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:44:55 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /usuarios</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU03-P03.json">Registro JSON</a> · <a href="evidencias/CU03-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/usuarios&quot;,
+      &quot;estado&quot;: 403
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU03-P03.png" alt="Evidencia CU03-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

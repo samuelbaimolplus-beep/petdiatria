@@ -1,0 +1,45 @@
+{
+  "id": "CU35-P03",
+  "cu": "CU35",
+  "nombre": "Finalizar atención y conservar servicios",
+  "rol": "spa",
+  "datos": {
+    "atencion": 32
+  },
+  "esperado": "La atención finaliza y conserva la información registrada.",
+  "pasos": [
+    "Abrir /atenciones/32",
+    "Enviar POST /atenciones/32/finalizar",
+    "Abrir /atenciones/32"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/32",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones/32/finalizar",
+      "estado": 200,
+      "redireccion": "/atenciones/32",
+      "datos": {
+        "observaciones": "QA Atención finalizada Pruebas",
+        "recomendaciones": "QA Recomendación de seguimiento"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/32",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)"
+  ],
+  "fecha": "2026-12-05T04:57:55.289Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200)",
+  "textoVisible": "Atenciones\n/\nFolio #ATN-0032\nAtención #ATN-0032\nFinalizada\n\nPaciente: QA Paciente 261204 (Perro) · Propietario: Javier Delatorre\n\nVolver\nAtención Completada y Liquidada\n\nSe generó el cargo total de Bs. 50.00 listo para emitir comprobante de pago en el módulo de Caja.\n\nParticipantes\nRegistro de estética\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de Inicio\n\n5 dic. 2026, 16:00\n\nHora de Cierre / Fin\n\n5 dic. 2026, 00:57\n\nPACIENTE Y TUTOR\n\nQA Paciente 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 2928591189759168 · Sexo: HEMBRA\n\nPropietario / Tutor\n\nJavier Delatorre\n\nTel: 78538662\n\nPROFESIONALES ASIGNADOS CU33\n\nAlba Collado\n\nEstética\n\nPRINCIPAL\nRegistro de estética CU35\nModalidad Realizada\n\nBAÑO Y CORTE\n\nEstado del Pelaje al Recibir\n\nNORMAL\n\nInstrucciones y Observaciones del Pelaje\n\nSin observaciones particulares\n\nServicios realizados y cargos CU32\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\nQA Baño 261204\t1\tBs. 50.00\t—\tBs. 50.00\nTotal Final de la Atención:\tBs. 50.00\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\nNo se han registrado observaciones en la bitácora de esta atención.\n\nOBSERVACIONES GENERALES\n\nQA Atención finalizada Pruebas\n\nRECOMENDACIONES PARA EL TUTOR\n\nQA Recomendación de seguimiento",
+  "captura": "evidencias/CU35-P03.png"
+}

@@ -1,0 +1,70 @@
+{
+  "id": "CU24-P02",
+  "cu": "CU24",
+  "nombre": "Rechazar compra incompleta y cantidad negativa",
+  "rol": "admin",
+  "datos": {},
+  "esperado": "No se registra una compra sin proveedor ni con cantidades negativas.",
+  "pasos": [
+    "Enviar POST /compras",
+    "Enviar POST /compras"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/compras",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "El campo id proveedor es obligatorio. (and 2 more errors)",
+        "errors": {
+          "id_proveedor": [
+            "El campo id proveedor es obligatorio."
+          ],
+          "fecha": [
+            "El campo fecha es obligatorio."
+          ],
+          "items": [
+            "El campo items es obligatorio."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/compras",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "93841825-6573-4a09-b2ea-3d6bcf316cf3",
+        "id_proveedor": 9,
+        "fecha": "2026-12-05",
+        "items": [
+          {
+            "id_producto": 21,
+            "cantidad": -1,
+            "precio_unitario": 5
+          }
+        ]
+      },
+      "respuesta": {
+        "message": "El campo items.0.cantidad debe ser mayor que 0.",
+        "errors": {
+          "items.0.cantidad": [
+            "El campo items.0.cantidad debe ser mayor que 0."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: id_proveedor",
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:56:33.857Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: id_proveedor; Solicitud rechazada por validación",
+  "textoVisible": "Compras\nProveedores\nCompras\nOrden #10\nOrden de Compra #10\nCOMPLETADA\n\nRegistrada el 05/12/2026 a las 00:56\n\nVolver a Órdenes\nDescargar\nImprimir Comprobante\nINFORMACIÓN DEL PROVEEDOR\nRazón Social / Nombre\n\nQA Proveedor Pruebas\n\nNIT / RUC: QA261204NIT\nContacto\n\n70001122\n\nqa.proveedor@example.test\n\nDirección comercial\n\nNo especificada\n\nObservaciones de la Orden\n\n\"QA Compra Pruebas\"\n\nMONTO TOTAL DE COMPRA\nBs. 50.00\n\n1 ítem(s) abastecidos e ingresados al inventario.\n\nEstado de Stock:\nStock Ingresado\nProductos comprados\n1 producto(s)\nPRODUCTO\tLOTE / VENCIMIENTO\tCANTIDAD RECIBIDA\tPRECIO UNITARIO\tSUBTOTAL\n\nQA Medicamento Pruebas\nCódigo/ID: #21\t\nLote: QA-COMPRA-261204\n\nVence: 31/12/2028\n\n\t10 u.\tBs. 5.00\tBs. 50.00\nTOTAL COMPRA:\tBs. 50.00",
+  "captura": "evidencias/CU24-P02.png"
+}

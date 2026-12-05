@@ -1,0 +1,73 @@
+{
+  "id": "CU35-P02",
+  "cu": "CU35",
+  "nombre": "Rechazar estética sin propietario y sin servicios",
+  "rol": "spa",
+  "datos": {
+    "paciente": "provisional"
+  },
+  "esperado": "No se guarda estética sin propietario o sin servicio seleccionado.",
+  "pasos": [
+    "Enviar POST /atenciones",
+    "Enviar POST /atenciones"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 23,
+        "id_profesional": 47,
+        "tipo_atencion": "ESTETICA",
+        "fecha_hora_inicio": "2026-12-05 16:00:00",
+        "estado": "EN_CURSO",
+        "servicios": [
+          {
+            "id_servicio": 13,
+            "cantidad": 1
+          }
+        ]
+      },
+      "respuesta": {
+        "message": "Asocie un propietario antes de registrar la atención estética.",
+        "errors": {
+          "id_paciente": [
+            "Asocie un propietario antes de registrar la atención estética."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "id_profesional": 47,
+        "tipo_atencion": "ESTETICA",
+        "fecha_hora_inicio": "2026-12-05 16:00:00",
+        "estado": "EN_CURSO"
+      },
+      "respuesta": {
+        "message": "Seleccione un servicio o una promoción para la atención estética.",
+        "errors": {
+          "servicios": [
+            "Seleccione un servicio o una promoción para la atención estética."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: id_paciente",
+    "Solicitud rechazada por validación: servicios"
+  ],
+  "fecha": "2026-12-05T04:47:54.897Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: id_paciente; Solicitud rechazada por validación: servicios",
+  "textoVisible": "Atenciones\n/\nFolio #ATN-0032\nAtención #ATN-0032\nEn curso\n\nPaciente: QA Paciente 261204 (Perro) · Propietario: Javier Delatorre\n\nVolver\nCancelar Atención\nFinalizar atención\nParticipantes\nRegistro de estética\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de Inicio\n\n5 dic. 2026, 16:00\n\nHora de Cierre / Fin\n\nEn curso actualmente\n\nPACIENTE Y TUTOR\n\nQA Paciente 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 2928591189759168 · Sexo: HEMBRA\n\nPropietario / Tutor\n\nJavier Delatorre\n\nTel: 78538662\n\nPROFESIONALES ASIGNADOS CU33\n+ Asignar\n\nAlba Collado\n\nEstética\n\nPRINCIPAL\nRegistro de estética CU35\nModalidad Realizada\n\nBAÑO Y CORTE\n\nEstado del Pelaje al Recibir\n\nNORMAL\n\nInstrucciones y Observaciones del Pelaje\n\nSin observaciones particulares\n\nServicios realizados y cargos CU32\n+ Agregar Servicio\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\t\nQA Baño 261204\t1\tBs. 50.00\t—\tBs. 50.00\t\n\nTotal Final de la Atención:\tBs. 50.00\t\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\n+ Nueva Observación\n\nNo se han registrado observaciones en la bitácora de esta atención.\n\nOBSERVACIONES GENERALES\n\nQA Atención estética Pruebas",
+  "captura": "evidencias/CU35-P02.png"
+}

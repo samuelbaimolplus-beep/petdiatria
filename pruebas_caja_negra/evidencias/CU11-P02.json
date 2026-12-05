@@ -1,0 +1,48 @@
+{
+  "id": "CU11-P02",
+  "cu": "CU11",
+  "nombre": "Rechazar cirugía sin datos obligatorios",
+  "rol": "vet",
+  "datos": {},
+  "esperado": "Se exige paciente, fecha, cirugía y profesional.",
+  "pasos": [
+    "Enviar POST /cirugias"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/cirugias",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "Debes seleccionar un paciente. (and 4 more errors)",
+        "errors": {
+          "id_paciente": [
+            "Debes seleccionar un paciente."
+          ],
+          "tipo_cirugia": [
+            "El tipo de cirugía es obligatorio."
+          ],
+          "fecha_programada": [
+            "La fecha y hora programada es obligatoria."
+          ],
+          "riesgo_asa": [
+            "La valoración ASA es obligatoria."
+          ],
+          "id_cirujano": [
+            "El campo id cirujano es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: id_paciente"
+  ],
+  "fecha": "2026-12-05T04:56:26.877Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: id_paciente",
+  "textoVisible": "Panel principal\nQuirófano y Cirugías\nQA Paciente 261204\nFicha Quirúrgica #9\nFICHA QUIRÚRGICA #9\n·\n12 DIC. 2026, 16:00\nQA Cirugía Pruebas\nPROGRAMADA\nConsentimiento PDF\nDescargar\nIngresar a Quirófano\nCancelar\nQ\nQA Paciente 261204\nHEMBRA\n\nPerro · Pastor Aleman · 35 años\n\nVer Expediente Clínico Completo\nTUTOR RESPONSABLE\nJavier Delatorre\n\nCI / Doc: 2426515811747529\n\nTel: 78538662\n\nWhatsApp\nConsentimiento informado\nControles postquirúrgicos\nEvaluación Pre-Quirúrgica y Anestésica\nASA I\nDIAGNÓSTICO PREOPERATORIO:\n\nQA Valoración Pruebas\n\nCIRUJANO PRINCIPAL\nDr. Alberto Domenech\nANESTESIÓLOGO\nSin asignar\nPROTOCOLO ANESTÉSICO\nQA Anestesia Pruebas\nAYUNO REQUERIDO\nSólidos: 8h · Líquidos: 2h\nConsentimiento Informado Médico-Legal CU11\nPENDIENTE DE FIRMA\nRequiere autorización firmada antes de anestesiar\n\nPor normativa médico-legal, el tutor debe firmar el documento de autorización informada antes del inicio del acto quirúrgico.\n\nRegistrar Firma del Tutor\nDocumento Oficial PDF\nImprime el documento para archivo físico o firma manuscrita\nImprimir\nDescargar\nInforme Quirúrgico Postoperatorio y Recuperación\n\nEl informe postoperatorio se redactará una vez que la cirugía sea marcada como Finalizada.\n\nControles postquirúrgicos CU11\n\nSeguimiento de cicatrización, evolución clínica y retiro de puntos.\n\nNo se han registrado controles postoperatorios todavía.\n\nPermite asentar evaluaciones de la herida, retiro de suturas y evolución médica.",
+  "captura": "evidencias/CU11-P02.png"
+}

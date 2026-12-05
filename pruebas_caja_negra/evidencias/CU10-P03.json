@@ -1,0 +1,66 @@
+{
+  "id": "CU10-P03",
+  "cu": "CU10",
+  "nombre": "Adjuntar estudio y registrar procedimiento",
+  "rol": "vet",
+  "datos": {
+    "estudio": "QA Hemograma Adjunto",
+    "archivo": "estudio-prueba.png"
+  },
+  "esperado": "El estudio adjunto y el procedimiento quedan consultables en el historial.",
+  "pasos": [
+    "Abrir /historial-clinico/22",
+    "Abrir /historial-clinico/22",
+    "Seleccionar pestaña LÍNEA DE TIEMPO\n3",
+    "Seleccionar pestaña DIAGNÓSTICOS CU09\n1",
+    "Seleccionar pestaña TRATAMIENTOS CU09\n1",
+    "Seleccionar pestaña ESTUDIOS Y LAB CU10\n1",
+    "Enviar POST /historial-clinico/22/entradas/30/procedimientos",
+    "Abrir /historial-clinico/22"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/historial-clinico/22",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/historial-clinico/22/estudios",
+      "estado": 200,
+      "archivo": "estudio-prueba.png"
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/historial-clinico/22",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/historial-clinico/22/entradas/30/procedimientos",
+      "estado": 200,
+      "redireccion": "/historial-clinico/22",
+      "datos": {
+        "descripcion": "QA Procedimiento Pruebas",
+        "fecha_hora": "2026-12-05T00:10",
+        "observaciones": "QA Evolución estable"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/historial-clinico/22",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Hemograma Adjunto",
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Procedimiento Pruebas"
+  ],
+  "fecha": "2026-12-05T04:57:34.878Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Hemograma Adjunto; Operación aceptada (HTTP 200); Visible: QA Procedimiento Pruebas",
+  "textoVisible": "Panel principal\nHistorial Clínico\nQA Paciente 261204\nExpediente Clínico #22\nHISTORIAL CLÍNICO\n·\nEXPEDIENTE #22\nQA Paciente 261204\nHEMBRA\nFicha Biológica\nNueva Entrada Clínica\nQA Paciente 261204\n· Perro (Pastor Aleman)\n\nEdad: 35 años · Tamaño: GRANDE · Chip: 2928591189759168\n\nPROPIETARIO\nJavier Delatorre\nTel: 78538662\nLÍNEA DE TIEMPO\n3\nDIAGNÓSTICOS CU09\n1\nTRATAMIENTOS CU09\n1\nESTUDIOS Y LAB CU10\n1\nCIRUGÍAS E INTERNACIÓN\n1\nVACUNAS Y DESPARASITACIÓN\n0\nRECETAS\n0\nCIRUGIA\nCirugía: QA Cirugía Pruebas\n12/12/2026 · 16:00\nReceta PDF\nDescargar\nEditar entrada CU08\nRegistrar procedimiento CU10\nAnamnesis / Síntomas:\n\nQA Valoración Pruebas\n\nExamen Físico y Conclusión:\n\nSin hallazgos atípicos.\n\nCONSULTA\nQA Atención veterinaria Pruebas\n05/12/2026 · 15:00\n· Dr(a). Alberto Domenech\nReceta PDF\nDescargar\nEditar entrada CU08\nRegistrar procedimiento CU10\nPESO\n\n12.50 kg\n\nTEMPERATURA\n\n38.50 °C\n\nFREC. CARDÍACA\n\nS/D\n\nFREC. RESPIRATORIA\n\nS/D\n\nAnamnesis / Síntomas:\n\nExamen Físico y Conclusión:\n\nSin hallazgos atípicos.\n\nQA Diagnóstico Pruebas (PRESUNTIVO)\nQA Tratamiento Pruebas\nCONTROL\nQA Control clínico Pruebas\n05/12/2026 · 00:47\n· Dr(a). Alberto Domenech\nReceta PDF\nDescargar\nEditar entrada CU08\nRegistrar procedimiento CU10\n\nQA Procedimiento Pruebas · 2026-12-05 00:10:00\nQA Evolución estable\n\nPESO\n\n12.50 kg\n\nTEMPERATURA\n\n38.50 °C\n\nFREC. CARDÍACA\n\nS/D\n\nFREC. RESPIRATORIA\n\nS/D\n\nAnamnesis / Síntomas:\n\nQA Antecedentes de prueba\n\nSíntomas: QA Sin signos de alarma\n\nExamen Físico y Conclusión:\n\nQA Estado general estable\n\nConclusión: QA Control registrado\n\nFecha programada de reconsulta: 12/12/2026 00:00",
+  "captura": "evidencias/CU10-P03.png"
+}

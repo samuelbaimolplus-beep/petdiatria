@@ -1,0 +1,59 @@
+{
+  "id": "CU24-P01",
+  "cu": "CU24",
+  "nombre": "Registrar compra y consultar detalle",
+  "rol": "admin",
+  "datos": {
+    "proveedor": 9,
+    "producto": 21,
+    "cantidad": 10
+  },
+  "esperado": "La compra registra sus ítems y queda consultable.",
+  "pasos": [
+    "Abrir /compras/crear",
+    "Enviar POST /compras",
+    "Abrir /compras/10"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/compras/crear",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/compras",
+      "estado": 200,
+      "redireccion": "/compras/10",
+      "datos": {
+        "clave_operacion": "79c608ee-532f-4736-875a-9dc3acf7c51a",
+        "id_proveedor": 9,
+        "fecha": "2026-12-05",
+        "observaciones": "QA Compra Pruebas",
+        "items": [
+          {
+            "id_producto": 21,
+            "cantidad": 10,
+            "precio_unitario": 5,
+            "lote": "QA-COMPRA-261204",
+            "fecha_vencimiento": "2028-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/compras/10",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Medicamento Pruebas"
+  ],
+  "fecha": "2026-12-05T04:56:29.196Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Medicamento Pruebas",
+  "textoVisible": "Compras\nProveedores\nCompras\nOrden #10\nOrden de Compra #10\nCOMPLETADA\n\nRegistrada el 05/12/2026 a las 00:56\n\nVolver a Órdenes\nDescargar\nImprimir Comprobante\nINFORMACIÓN DEL PROVEEDOR\nRazón Social / Nombre\n\nQA Proveedor Pruebas\n\nNIT / RUC: QA261204NIT\nContacto\n\n70001122\n\nqa.proveedor@example.test\n\nDirección comercial\n\nNo especificada\n\nObservaciones de la Orden\n\n\"QA Compra Pruebas\"\n\nMONTO TOTAL DE COMPRA\nBs. 50.00\n\n1 ítem(s) abastecidos e ingresados al inventario.\n\nEstado de Stock:\nStock Ingresado\nProductos comprados\n1 producto(s)\nPRODUCTO\tLOTE / VENCIMIENTO\tCANTIDAD RECIBIDA\tPRECIO UNITARIO\tSUBTOTAL\n\nQA Medicamento Pruebas\nCódigo/ID: #21\t\nLote: QA-COMPRA-261204\n\nVence: 31/12/2028\n\n\t10 u.\tBs. 5.00\tBs. 50.00\nTOTAL COMPRA:\tBs. 50.00",
+  "captura": "evidencias/CU24-P01.png"
+}

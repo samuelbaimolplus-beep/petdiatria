@@ -1,0 +1,60 @@
+{
+  "id": "CU21-P03",
+  "cu": "CU21",
+  "nombre": "Registrar llegada sin finalizar atención",
+  "rol": "domicilio",
+  "datos": {
+    "estados": [
+      "EN_RUTA",
+      "EN_DOMICILIO"
+    ]
+  },
+  "esperado": "La llegada deja la solicitud EN_DOMICILIO y ofrece iniciar el servicio.",
+  "pasos": [
+    "Abrir /domicilios?todos=1&search=QA%20Domicilio",
+    "Enviar POST /domicilios/6/cambiar-estado",
+    "Enviar POST /domicilios/6/cambiar-estado",
+    "Abrir /domicilios?todos=1&search=QA%20Domicilio"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/domicilios?todos=1&search=QA%20Domicilio",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios/6/cambiar-estado",
+      "estado": 200,
+      "redireccion": "/domicilios?todos=1&search=QA%20Domicilio",
+      "datos": {
+        "estado": "EN_RUTA"
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios/6/cambiar-estado",
+      "estado": 200,
+      "redireccion": "/domicilios?todos=1&search=QA%20Domicilio",
+      "datos": {
+        "estado": "EN_DOMICILIO"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/domicilios?todos=1&search=QA%20Domicilio",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Operación aceptada (HTTP 200)",
+    "Visible: EN_DOMICILIO",
+    "Visible: Iniciar servicio"
+  ],
+  "fecha": "2026-12-05T04:47:11.701Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Operación aceptada (HTTP 200); Visible: EN_DOMICILIO; Visible: Iniciar servicio",
+  "textoVisible": "Solicitudes a domicilio CU21\n\nEstética móvil: el vehículo acondicionado llega al domicilio y la mascota recibe allí su atención.\n\nUnidades móviles CU22\n\nSERVICIOS HOY\n\n0\n\nProgramados para esta jornada\n\nEN RUTA\n\n0\n\nVehículos en desplazamiento\n\nPOR DESPACHAR\n\n0\n\nEn espera de salida\n\nCOMPLETADOS\n\n0\n\nServicios finalizados\n\nTodos los estados\nPendiente\nEn Ruta\nEn domicilio\nEn atención\nCompletado\nCancelado\nFiltrar\nLimpiar\nMis servicios asignados\nPersonal de estética móvil\n#DOM-6\nEN_DOMICILIO\nQA Paciente 261204 (Javier Delatorre)\n09:00\nQA Domicilio de atención\n\nRef: QA Portón principal\n\n78538662\nSERVICIOS:\nQA Baño 261204\nAbrir en Maps\nIniciar servicio\nCancelar solicitud\nID / FECHA\tPACIENTE Y TUTOR\tDIRECCIÓN Y REFERENCIAS\tSERVICIOS\tCOSTO A DOMICILIO\tESTADO\tACCIÓN\n\n#DOM-6\n12/12/2026 09:00\n\t\n🐾 QA Paciente 261204\nJavier Delatorre · 78538662\n\t\nQA Domicilio de atención\n\nUnidad: QA261204\n\nRef: QA Portón principal\n\t\nQA Baño 261204\n\tBs. 30.00\tEN_DOMICILIO\t\nIniciar servicio\nCancelar solicitud",
+  "captura": "evidencias/CU21-P03.png"
+}

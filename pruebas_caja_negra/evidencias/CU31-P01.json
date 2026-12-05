@@ -1,0 +1,79 @@
+{
+  "id": "CU31-P01",
+  "cu": "CU31",
+  "nombre": "Registrar atención veterinaria con servicio",
+  "rol": "vet",
+  "datos": {
+    "id_paciente": 22,
+    "id_profesional": 46,
+    "tipo_atencion": "VETERINARIA",
+    "fecha_hora_inicio": "2026-12-05 15:00:00",
+    "estado": "EN_CURSO",
+    "motivo_consulta": "QA Atención veterinaria Pruebas",
+    "peso": 12.5,
+    "temperatura": 38.5,
+    "servicios": [
+      {
+        "id_servicio": 12,
+        "cantidad": 1,
+        "descuento": 0
+      }
+    ]
+  },
+  "esperado": "La atención se registra con el paciente y profesional correspondientes.",
+  "pasos": [
+    "Abrir /atenciones/crear",
+    "Enviar POST /atenciones",
+    "Abrir /atenciones/31"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/crear",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones",
+      "estado": 201,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "id_profesional": 46,
+        "tipo_atencion": "VETERINARIA",
+        "fecha_hora_inicio": "2026-12-05 15:00:00",
+        "estado": "EN_CURSO",
+        "motivo_consulta": "QA Atención veterinaria Pruebas",
+        "peso": 12.5,
+        "temperatura": 38.5,
+        "servicios": [
+          {
+            "id_servicio": 12,
+            "cantidad": 1,
+            "descuento": 0
+          }
+        ]
+      },
+      "respuesta": {
+        "message": "Atención registrada exitosamente.",
+        "id": 31,
+        "refresh": "/atenciones/31"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/31",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 201)",
+    "Visible: QA Paciente 261204",
+    "Visible: QA Consulta 261204"
+  ],
+  "fecha": "2026-12-05T04:47:38.205Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 201); Visible: QA Paciente 261204; Visible: QA Consulta 261204",
+  "textoVisible": "Atenciones\n/\nFolio #ATN-0031\nAtención #ATN-0031\nEn curso\n\nPaciente: QA Paciente 261204 (Perro) · Propietario: Javier Delatorre\n\nVolver\nCancelar Atención\nFinalizar atención\nParticipantes\nRegistro clínico\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de Inicio\n\n5 dic. 2026, 15:00\n\nHora de Cierre / Fin\n\nEn curso actualmente\n\nPACIENTE Y TUTOR\n\nQA Paciente 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 2928591189759168 · Sexo: HEMBRA\n\nPropietario / Tutor\n\nJavier Delatorre\n\nTel: 78538662\n\nPROFESIONALES ASIGNADOS CU33\n+ Asignar\n\nAlberto Domenech\n\nVeterinaria general\n\nPRINCIPAL\nRegistro clínico veterinario CU31\nVer Historial Completo →\nMotivo de Consulta\n\nQA Atención veterinaria Pruebas\n\nAnamnesis\n\nSin anamnesis registrada\n\nSíntomas y Hallazgos\n\nSin síntomas registrados\n\nConclusión / Diagnóstico Presuntivo\n\nPendiente de conclusión médica\n\nDIAGNÓSTICOS CLÍNICOS CU09\n(0)\n+ Diagnóstico\n\nNo se han registrado diagnósticos clínicos.\n\nTRATAMIENTOS E INDICACIONES CU09\n(0)\n+ Tratamiento\n\nNo se han registrado tratamientos médicos.\n\nServicios realizados y cargos CU32\n+ Agregar Servicio\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\t\nQA Consulta 261204\t1\tBs. 100.00\t—\tBs. 100.00\t\n\nTotal Final de la Atención:\tBs. 100.00\t\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\n+ Nueva Observación\n\nNo se han registrado observaciones en la bitácora de esta atención.\n\nActualizar diagnósticos y tratamientos\nConsumos de inventario\n\nRegistra el producto realmente utilizado. El consumo interno no aumenta el cobro.\n\nProducto\tCantidad\tObservaciones\nProducto *\nSelecciona\nAcondicionador · Apto: 0.00 Litro\nAntiparasitario veterinario oral · Apto: 9.00 UNIDAD\nDesparasitante Interno · Apto: 14.00 Tableta\nGasas estériles 10 × 10 cm · Apto: 33.00 UNIDAD\nQA Medicamento Pruebas · Apto: 100.00 Unidad\nShampoo Antipulgas · Apto: 0.00 Litro\nVacuna Rabia · Apto: 9.00 Dosis\nVacuna Triple · Apto: 8.00 Dosis\nVacuna antirrábica veterinaria · Apto: 9.00 UNIDAD\nCantidad *\nLote (opcional)\nSeleccionar por vencimiento más próximo\nSi se deja vacío se propone el lote apto de vencimiento más próximo.\nObservaciones\nRegistrar consumo",
+  "captura": "evidencias/CU31-P01.png"
+}

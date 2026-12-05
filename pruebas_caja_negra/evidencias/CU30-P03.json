@@ -1,0 +1,28 @@
+{
+  "id": "CU30-P03",
+  "cu": "CU30",
+  "nombre": "Consultar bloqueo registrado",
+  "rol": "recepcion",
+  "datos": {
+    "fecha": "2026-12-12"
+  },
+  "esperado": "El bloqueo puede consultarse entre las ausencias del profesional.",
+  "pasos": [
+    "Abrir /profesionales/46"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/profesionales/46",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Visible: QA Bloqueo Pruebas"
+  ],
+  "fecha": "2026-12-05T04:55:57.071Z",
+  "estado": "APROBADA",
+  "obtenido": "Visible: QA Bloqueo Pruebas",
+  "textoVisible": "Profesionales\n/\nAlberto Domenech\nAlberto Domenech\nActivo\n\nEspecialidad: Veterinaria general · Matrícula: QA-vet-261204\n\nVolver\nDatos Generales y Profesionales\nServicios asignados (2)\nHorarios de trabajo (7)\nBloqueos y Ausencias (1)\nModificar períodos de ausencia\nEditar bloqueo #5 — QA Bloqueo Pruebas\nHistorial de Bloqueos y Ausencias CU30\n\nVacaciones, licencias o permisos que impiden agendar citas.\n\nBloqueo\n\n12 dic. 2026, 14:00 — 12 dic. 2026, 15:00\n\nMotivo: QA Bloqueo Pruebas",
+  "captura": "evidencias/CU30-P03.png"
+}

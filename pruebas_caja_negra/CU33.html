@@ -1,0 +1,58 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU33 · REGISTRAR PROFESIONALES PARTICIPANTES</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU33 · REGISTRAR PROFESIONALES PARTICIPANTES</h1><p>2 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU33 - Registrar Profesionales Participantes</li></ol><h3>Objetivo</h3><ol><li>Registrar los profesionales que participaron en una atención, permitiendo identificar quiénes intervinieron en la atención del paciente y mantener un registro de su participación.</li></ol><h3>Resumen</h3><ol><li>Permite asociar a una atención los profesionales que participaron en su realización, registrando su intervención para mantener información organizada sobre el personal que atendió al paciente.</li></ol><h3>Actores</h3><ol><li>A4. Veterinario, A5. Personal de SPA/Peluquería, A6. Personal de Servicio a Domicilio</li></ol><h3>Actor Iniciador</h3><ol><li>A4. Veterinario o A5. Personal de SPA/Peluquería autorizado, según el tipo de atención.</li></ol><h3>Pre-Condición</h3><ol><li>Debe existir una atención previamente registrada y los profesionales participantes deben estar registrados y activos en el sistema. El actor debe haber iniciado sesión y contar con los permisos necesarios para gestionar los participantes de la atención correspondiente.</li></ol><h3>Post-Condición</h3><ol><li>Los profesionales participantes quedan registrados y asociados a la atención, permitiendo identificar quiénes intervinieron en la atención del paciente.</li></ol><h3>Flujo Principal</h3><ol><li>El actor autorizado selecciona la opción de registrar profesionales participantes.</li><li>El sistema solicita seleccionar la atención correspondiente.</li><li>El sistema muestra los profesionales registrados que pueden ser asociados a la atención.</li><li>El actor autorizado selecciona los profesionales que participaron en la atención.</li><li>El sistema verifica que los profesionales seleccionados estén registrados y activos.</li><li>El sistema registra la participación de los profesionales y los relaciona con la atención.</li></ol><h3>Flujo Secundario</h3><ol><li>Si la atención no existe o los profesionales seleccionados no se encuentran registrados o están inactivos, el sistema informa la situación y no permite completar el registro. Si no se selecciona ningún profesional, el sistema solicita seleccionar al menos uno antes de guardar la información.</li></ol></details><article id="CU33-P01"><span class="tag ok">APROBADA</span><h2>CU33-P01 · Registrar profesional participante</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:16 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;profesional&quot;: 47,
+  &quot;rol&quot;: &quot;ASISTENTE&quot;
+}</pre><h3>Resultado esperado</h3><p>El profesional aparece como asistente de la atención.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/31</li><li>Enviar POST /atenciones/31/participantes</li><li>Abrir /atenciones/31</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: ASISTENTE</p><p><a href="evidencias/CU33-P01.json">Registro JSON</a> · <a href="evidencias/CU33-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/participantes&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/atenciones/31&quot;,
+      &quot;datos&quot;: {
+        &quot;id_profesional&quot;: 47,
+        &quot;rol_atencion&quot;: &quot;ASISTENTE&quot;,
+        &quot;observaciones&quot;: &quot;QA Participante Pruebas&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: ASISTENTE&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU33-P01.png" alt="Evidencia CU33-P01"></details></article><article id="CU33-P02"><span class="tag ok">APROBADA</span><h2>CU33-P02 · Rechazar profesional inexistente</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:17 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;profesional&quot;: 9999999
+}</pre><h3>Resultado esperado</h3><p>El participante inválido no se registra.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /atenciones/31/participantes</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: id_profesional</p><p><a href="evidencias/CU33-P02.json">Registro JSON</a> · <a href="evidencias/CU33-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/participantes&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_profesional&quot;: 9999999,
+        &quot;rol_atencion&quot;: &quot;ASISTENTE&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El valor seleccionado para id profesional no es válido.&quot;,
+        &quot;errors&quot;: {
+          &quot;id_profesional&quot;: [
+            &quot;El valor seleccionado para id profesional no es válido.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: id_profesional&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU33-P02.png" alt="Evidencia CU33-P02"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

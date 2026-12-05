@@ -1,0 +1,22 @@
+{
+  "fecha_actualizacion": "2026-12-05",
+  "zona_horaria": "America/La_Paz",
+  "version_aplicacion": "1067bbd",
+  "version_base_bateria": "dd10639",
+  "ajuste_final": "Tras corregir el texto del cronograma se repitieron CU35-P04, CU35-P05 y CU35-P06 en la versión 1067bbd; la batería previa corresponde a dd10639.",
+  "origen": "Copia aislada del respaldo de datos ficticios utilizado por la aplicación actual.",
+  "respaldo": "database/respaldos/petdiatria-demo.backup",
+  "sha256_respaldo": "8c019d8a5976320b59300de2feacaedc7915d699f99c1a5fe71beea37d027c6e",
+  "datos_iniciales": {
+    "usuarios": 15,
+    "personas": 32,
+    "mascotas": 15,
+    "citas": 31,
+    "atenciones": 21,
+    "ventas": 6,
+    "suscripciones": 3
+  },
+  "datos_qa": "Cuentas y registros adicionales preparados exclusivamente para esta ejecución. Sus referencias se obtienen de los formularios y respuestas actuales.",
+  "metodo": "Navegador Edge sin ventana, navegación real y solicitudes HTTP de la aplicación autenticadas por rol; capturas y archivos descargados.",
+  "validacion_adicional": "47 pruebas de integración y 473 aserciones aprobadas; compilación Vite correcta."
+}

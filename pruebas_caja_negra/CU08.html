@@ -1,0 +1,92 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU08 · GESTIONAR HISTORIAL CLINICO</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU08 · GESTIONAR HISTORIAL CLINICO</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU8 – Gestionar historia clinica</li></ol><h3>Objetivo</h3><ol><li>Registrar, consultar y actualizar la información clínica de una mascota.</li></ol><h3>Resumen</h3><ol><li>El veterinario administra la historia clínica del paciente, incluyendo signos vitales, anamnesis, síntomas, diagnósticos, tratamientos, conclusiones y reconsultas. También puede consultar los antecedentes clínicos.</li></ol><h3>Actores</h3><ol><li>Veterinario</li></ol><h3>Actor Iniciador</h3><ol><li>Veterinario</li></ol><h3>Pre-Condición</h3><ol><li>La macota debe estar registrada en el sistema y el veterinario debe contar con autorización</li><li>Para gestionar la información clínica.</li></ol><h3>Post-Condición</h3><ol><li>La historia clínica queda consultada o, cuando se registra o modifica información, los cambios quedan guardados y asociados al paciente.</li></ol><h3>Flujo Principal</h3><ol><li>1. El veterinario selecciona al paciente.</li><li>2. El sistema muestra su historia clínica, si existe.</li><li>3. El veterinario decide consultar la información o registrar/modificar datos clínicos.</li><li>4. El sistema presenta los campos correspondientes.</li><li>5. El veterinario introduce o actualiza la información.</li><li>6. El sistema valida los datos. 7. El sistema guarda los cambios y confirma la operación.</li></ol><h3>Flujo Secundario</h3><ol><li>Si el paciente todavía no tiene una historia clínica, el sistema informa que no existen antecedentes registrados. Si los datos ingresados no son válidos, el sistema muestra los errores y solicita corregirlos antes de guardar.</li></ol></details><article id="CU08-P01"><span class="tag ok">APROBADA</span><h2>CU08-P01 · Registrar entrada clínica con signos y seguimiento</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:47:22 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;paciente&quot;: 22,
+  &quot;peso&quot;: 12.5,
+  &quot;temperatura&quot;: 38.5
+}</pre><h3>Resultado esperado</h3><p>La entrada clínica queda asociada al paciente con sus datos.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /historial-clinico/22</li><li>Enviar POST /historial-clinico/22/entradas</li><li>Abrir /historial-clinico/22</li><li>Abrir /historial-clinico/22</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Control clínico Pruebas</p><p><a href="evidencias/CU08-P01.json">Registro JSON</a> · <a href="evidencias/CU08-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22/entradas&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;datos&quot;: {
+        &quot;motivo_consulta&quot;: &quot;QA Control clínico Pruebas&quot;,
+        &quot;tipo&quot;: &quot;CONTROL&quot;,
+        &quot;peso&quot;: 12.5,
+        &quot;temperatura&quot;: 38.5,
+        &quot;anamnesis&quot;: &quot;QA Antecedentes de prueba&quot;,
+        &quot;sintomas&quot;: &quot;QA Sin signos de alarma&quot;,
+        &quot;examen_fisico&quot;: &quot;QA Estado general estable&quot;,
+        &quot;conclusion&quot;: &quot;QA Control registrado&quot;,
+        &quot;fecha_reconsulta&quot;: &quot;2026-12-12&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Control clínico Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU08-P01.png" alt="Evidencia CU08-P01"></details></article><article id="CU08-P02"><span class="tag ok">APROBADA</span><h2>CU08-P02 · Rechazar entrada incompleta</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:47:37 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>No se guarda una entrada sin motivo obligatorio.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /historial-clinico/22/entradas</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: motivo_consulta</p><p><a href="evidencias/CU08-P02.json">Registro JSON</a> · <a href="evidencias/CU08-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22/entradas&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {},
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El motivo de consulta es obligatorio. (and 2 more errors)&quot;,
+        &quot;errors&quot;: {
+          &quot;motivo_consulta&quot;: [
+            &quot;El motivo de consulta es obligatorio.&quot;
+          ],
+          &quot;tipo&quot;: [
+            &quot;El campo tipo es obligatorio.&quot;
+          ],
+          &quot;anamnesis&quot;: [
+            &quot;La anamnesis / antecedentes actuales son obligatorios.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: motivo_consulta&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU08-P02.png" alt="Evidencia CU08-P02"></details></article><article id="CU08-P03"><span class="tag ok">APROBADA</span><h2>CU08-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:47:37 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;motivo_consulta&quot;: &quot;QA No autorizado&quot;
+}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /historial-clinico/22/entradas</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU08-P03.json">Registro JSON</a> · <a href="evidencias/CU08-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22/entradas&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;motivo_consulta&quot;: &quot;QA No autorizado&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Solo el personal médico veterinario tiene permiso para redactar notas clínicas.&quot;,
+        &quot;status&quot;: 403
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU08-P03.png" alt="Evidencia CU08-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

@@ -1,0 +1,36 @@
+{
+  "id": "CU04-P02",
+  "cu": "CU04",
+  "nombre": "Restricción de permisos",
+  "rol": "recepcion",
+  "datos": {
+    "nombre": "QA_ROL_NO_AUTORIZADO"
+  },
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /roles"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/roles",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "nombre": "QA_ROL_NO_AUTORIZADO"
+      },
+      "respuesta": {
+        "error": "Acceso denegado",
+        "message": "El rol actual no posee permisos en el servidor para acceder al recurso [usuarios]."
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:44:50.606Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "Panel principal\nClientes\nQA Propietario Pruebas\nCLIENTES Y MASCOTAS\n·\nFICHA PROPIETARIO\nQA Propietario Pruebas\nEditar Datos\nAgregar mascota CU06\nQP\nQA Propietario Pruebas\n\nCliente ID #51\n\nCliente Activo\nDOCUMENTO (CI)\n\nQA261204CB01\n\nTELÉFONO\n\n71234567\n\nWhatsApp\nCORREO\n\nqa.propietario@example.test\n\nDIRECCIÓN DE DOMICILIO\n\nDirección de prueba\n\nESTADO FINANCIERO\nSaldo pendiente en cuenta:\nBs. 0.00\nAl día\nMascotas registradas:\n1\nMascotas Registradas (1)\n\nFichas clínicas y accesos directos de los pacientes de este propietario\n\nAgregar Otra Mascota\nQA\nQA Mascota Registrada\n\nPerro · Pastor Aleman\n\nHEMBRA\nEDAD / NAC.\n\n1 años\n\nTAMAÑO\n\nMEDIANO\n\nPELAJE / COLOR\n\nS/D\n\nCONDICIÓN\n\nS/D\n\nVer Ficha Completa",
+  "captura": "evidencias/CU04-P02.png"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "CU11-P05",
+  "cu": "CU11",
+  "nombre": "Rechazar control sin datos obligatorios",
+  "rol": "vet",
+  "datos": {},
+  "esperado": "El control incompleto no se guarda.",
+  "pasos": [
+    "Enviar POST /cirugias/9/controles"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/cirugias/9/controles",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "La fecha del control es obligatoria. (and 3 more errors)",
+        "errors": {
+          "fecha_control": [
+            "La fecha del control es obligatoria."
+          ],
+          "estado_herida": [
+            "Debes registrar el estado de la herida/suturas."
+          ],
+          "evolucion": [
+            "Debes describir la evolución clínica del paciente."
+          ],
+          "id_profesional": [
+            "El campo id profesional es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:57:45.142Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación",
+  "textoVisible": "Panel principal\nQuirófano y Cirugías\nQA Paciente 261204\nFicha Quirúrgica #9\nFICHA QUIRÚRGICA #9\n·\n12 DIC. 2026, 16:00\nQA Cirugía Pruebas\nCOMPLETADA\nConsentimiento PDF\nDescargar\nQ\nQA Paciente 261204\nHEMBRA\n\nPerro · Pastor Aleman · 35 años\n\nVer Expediente Clínico Completo\nTUTOR RESPONSABLE\nJavier Delatorre\n\nCI / Doc: 2426515811747529\n\nTel: 78538662\n\nWhatsApp\nConsentimiento informado\nControles postquirúrgicos\nEvaluación Pre-Quirúrgica y Anestésica\nASA I\nDIAGNÓSTICO PREOPERATORIO:\n\nQA Valoración Pruebas\n\nCIRUJANO PRINCIPAL\nDr. Alberto Domenech\nANESTESIÓLOGO\nSin asignar\nPROTOCOLO ANESTÉSICO\nQA Anestesia Pruebas\nAYUNO REQUERIDO\nSólidos: 8h · Líquidos: 2h\nConsentimiento Informado Médico-Legal CU11\nFIRMADO\nAutorización prequirúrgica validada\n\nFirmante: QA Tutor Pruebas\nCédula / Documento: QA-TUTOR-261204\n\nEl tutor legal ha aceptado expresamente los riesgos anestésicos y quirúrgicos del procedimiento.\n\nDocumento Oficial PDF\nImprime el documento para archivo físico o firma manuscrita\nImprimir\nDescargar\nInforme Quirúrgico Postoperatorio y Recuperación\nResultado: EXITOSA\nCOMPLICACIONES INTRAOPERATORIAS:\n\nNinguna complicación reportada durante el procedimiento.\n\nINDICACIONES POSTOPERATORIAS Y CUIDADOS:\n\nQA Cuidados Pruebas\n\nControles postquirúrgicos CU11\n\nSeguimiento de cicatrización, evolución clínica y retiro de puntos.\n\nRegistrar Control\nFECHA Y DÍA\tPROFESIONAL\tESTADO HERIDA\tEVOLUCIÓN\tCONSTANTES\tOBSERVACIONES E INDICACIONES\tACCIÓN\n30 nov. 2026, 18:00\nDías desde la fecha quirúrgica registrada: -12 postquirúrgico\n\tAlberto Domenech\tQA Herida estable\tFAVORABLE\tT: 38.50°C\nP: 12.50 kg\t\n\nQA Control postoperatorio Pruebas\n\nIndicaciones: QA Seguimiento Pruebas\n\nPróximo control: 01/12/2026\n\n\t",
+  "captura": "evidencias/CU11-P05.png"
+}

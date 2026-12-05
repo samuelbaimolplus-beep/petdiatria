@@ -1,0 +1,45 @@
+{
+  "id": "CU17-P06",
+  "cu": "CU17",
+  "nombre": "Consultar comprobante del pago dividido",
+  "rol": "recepcion",
+  "datos": {
+    "pago": 32,
+    "efectivo": 40,
+    "QR": 50,
+    "total": 90
+  },
+  "esperado": "El comprobante desglosa 40 en efectivo y 50 en QR; el cargo queda saldado.",
+  "pasos": [
+    "Abrir /caja?search=QA%20Pago%20dividido%20Pruebas",
+    "Abrir /caja/cargos"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja?search=QA%20Pago%20dividido%20Pruebas",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/caja/pagos/32/comprobante?formato=html",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cargos",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Visible: 90.00",
+    "Visible: Saldo Bs 0.00",
+    "Comprobante: efectivo 40.00 + QR 50.00 = 90.00; cargo saldado"
+  ],
+  "fecha": "2026-12-05T04:58:57.151Z",
+  "estado": "APROBADA",
+  "archivo": "evidencias/CU17-P06.html",
+  "obtenido": "Visible: 90.00; Visible: Saldo Bs 0.00; Comprobante: efectivo 40.00 + QR 50.00 = 90.00; cargo saldado",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nVolver a Caja\nCargos y anticipos CU16 CU17\nRegistrar anticipo\nAgregar cargo\nCargos registrados\n\nQA Cargo Pruebas · QA Propietario Pruebas\n\nMonto Bs 100.00 · Descuento Bs 10.00 · Saldo Bs 0.00\n\nDesparasitacion · Carlos Mendoza\n\nMonto Bs 150.00 · Descuento Bs 10.00 · Saldo Bs 140.00\n\nCobrar o aplicar anticipo\nEditar cargo\n\nBaño y Corte · Maria Lopez\n\nMonto Bs 130.00 · Descuento Bs 0.00 · Saldo Bs 130.00\n\nCobrar o aplicar anticipo\nEditar cargo\n\nConsulta Veterinaria · Juan Perez\n\nMonto Bs 100.00 · Descuento Bs 0.00 · Saldo Bs 0.00\n\nAnticipos registrados\n\nRecibo #31 · QA Propietario Pruebas · Disponible Bs 20.00",
+  "captura": "evidencias/CU17-P06.png"
+}

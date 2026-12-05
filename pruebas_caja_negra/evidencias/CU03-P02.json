@@ -1,0 +1,46 @@
+{
+  "id": "CU03-P02",
+  "cu": "CU03",
+  "nombre": "Registrar usuario y consultarlo",
+  "rol": "super",
+  "datos": {
+    "nombre_usuario": "qa_creado_interfaz"
+  },
+  "esperado": "El usuario se guarda, se muestra y conserva su rol.",
+  "pasos": [
+    "Enviar POST /usuarios",
+    "Abrir /usuarios?search=qa_creado_interfaz"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/usuarios",
+      "estado": 200,
+      "redireccion": "/usuarios",
+      "datos": {
+        "documento": "QA261204CB02",
+        "nombre": "QA Usuario",
+        "apellido1": "Interfaz",
+        "email": "qa.usuario.interfaz@example.test",
+        "nombre_usuario": "qa_creado_interfaz",
+        "id_rol": "4",
+        "estado": "ACTIVO",
+        "telefono": "71234567"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/usuarios?search=qa_creado_interfaz",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: qa_creado_interfaz"
+  ],
+  "fecha": "2026-12-05T04:44:51.857Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: qa_creado_interfaz",
+  "textoVisible": "Usuarios\nRoles y permisos\nAccesos\nBitácora\nConfiguración\nPlantillas\nADMINISTRACIÓN · SEGURIDAD DEL SISTEMA\nUsuarios\n\nAdministra las cuentas del personal y los roles que tienen asignados.\n\nCrear usuario CU03\nTOTAL USUARIOS\n\n23\n\nCuentas creadas\n\nUSUARIOS ACTIVOS\n\n20\n\nCon acceso habilitado\n\nBAJA LÓGICA\n\n3\n\nDesactivados temporalmente\n\nROLES ACTIVOS\n\n7\n\nPerfiles configurados\n\nTodos los roles\nADMIN\nESTETICO\nQA_ROL_PRUEBAS\nRECEPCION\nSUPER_ADMIN\nTRANSPORTE\nVETERINARIO\nTodos los estados\nSolo Activos\nSolo Inactivos\nFiltrar\nUSUARIO\tNOMBRE Y APELLIDOS\tDOCUMENTO / CONTACTO\tROL ASIGNADO\tESTADO / ACTIVACIÓN\tACCIONES\n\nQA\nqa_creado_interfaz\nID: #24\n\t\n\nQA Usuario Interfaz\n\nqa.usuario.interfaz@example.test\n\n\t\nCI: QA261204CB02\n71234567\n\tRECEPCION\t\nPendiente Activación\n\t",
+  "captura": "evidencias/CU03-P02.png"
+}

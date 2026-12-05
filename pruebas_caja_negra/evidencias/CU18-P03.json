@@ -1,0 +1,39 @@
+{
+  "id": "CU18-P03",
+  "cu": "CU18",
+  "nombre": "Consultar respuesta del período de cierre",
+  "rol": "admin",
+  "datos": {
+    "desde": "2026-12-05T00:00",
+    "hasta": "2026-12-06T00:00"
+  },
+  "esperado": "La consulta del período devuelve los movimientos y permite revisar el cierre.",
+  "pasos": [
+    "Abrir /caja/cierre"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cierre",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cierre?desde=2026-12-05T00:00&hasta=2026-12-06T00:00",
+      "estado": 422,
+      "cabeceras": {
+        "cache-control": "no-cache, private",
+        "content-type": "application/json"
+      },
+      "respuesta": "{\"message\":\"El per\\u00edodo no puede terminar en el futuro.\",\"errors\":{\"hasta\":[\"El per\\u00edodo no puede terminar en el futuro.\"]}}"
+    }
+  ],
+  "comprobaciones": [],
+  "fecha": "2026-12-05T04:58:18.804Z",
+  "estado": "INSTRUMENTACIÓN",
+  "obtenido": "Expected values to be strictly equal:\n\n422 !== 200\n",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nCierres de caja\nArqueo y cierre de caja CU18\n\nSelecciona un día o turno. El inicio se incluye y el fin se excluye. Todas las horas corresponden a Bolivia.\n\nDesde\nHasta\nRevisar período\nHistorial de cierres\n\nCierre #2 — 2026-11-13 13:00:00 — Bs 188.00\n\nCierre #1 — 2026-01-20 18:00:00 — Bs 230.00 (histórico)\n\nVolver a caja",
+  "captura": "evidencias/CU18-P03.png",
+  "estadoInicial": "FALLIDA",
+  "notaRevision": "El instrumento solicitó hasta el 06/12/2026, que era futuro durante la ejecución del 05/12. HTTP 422 fue correcto. CU18-P07 repite la consulta con fecha y hora actuales; CU18-P06 verifica el cierre y el rechazo del reenvío. Se conserva el intento original."
+}

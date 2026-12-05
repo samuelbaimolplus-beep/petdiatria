@@ -1,0 +1,65 @@
+{
+  "id": "CU05-P02",
+  "cu": "CU05",
+  "nombre": "Documento duplicado y campos vacíos",
+  "rol": "admin",
+  "datos": {
+    "documento": "QA261204CB01"
+  },
+  "esperado": "Se rechazan duplicados y campos obligatorios ausentes.",
+  "pasos": [
+    "Enviar POST /clientes",
+    "Enviar POST /clientes"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/clientes",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "documento": "QA261204CB01",
+        "nombre": "Otro",
+        "apellido1": "Pruebas"
+      },
+      "respuesta": {
+        "message": "Ya existe una persona registrada con ese documento de identidad.",
+        "errors": {
+          "documento": [
+            "Ya existe una persona registrada con ese documento de identidad."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/clientes",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "El documento de identidad (CI) es obligatorio. (and 2 more errors)",
+        "errors": {
+          "documento": [
+            "El documento de identidad (CI) es obligatorio."
+          ],
+          "nombre": [
+            "El nombre es obligatorio."
+          ],
+          "apellido1": [
+            "El primer apellido es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: documento",
+    "Solicitud rechazada por validación: nombre"
+  ],
+  "fecha": "2026-12-05T04:44:40.902Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: documento; Solicitud rechazada por validación: nombre",
+  "textoVisible": "Registrar mascota sin propietario\nCU06\nRECEPCIÓN Y GESTIÓN DE PACIENTES\nClientes y Mascotas\n\nDirectorio de propietarios, fichas de mascotas asociadas, historial clínico vinculado y acceso a citas.\n\nEspecies y Razas\nRegistrar propietario CU05\nPROPIETARIOS\n\n18\n\nClientes registrados\n\nTOTAL MASCOTAS\n\n17\n\nPacientes en sistema\n\nMASCOTAS ACTIVAS\n\n17\n\nEn seguimiento regular\n\nESPECIES\n\n6\n\nCatálogo registrado\n\nTodas las cuentas\nCon mascotas asociadas\nSin mascotas registradas\nFiltrar\nPROPIETARIO / CLIENTE\tDOCUMENTO (CI)\tCONTACTO\tMASCOTAS ASOCIADAS\tACCIONES\n\nQP\nQA Propietario Pruebas\nN.º de cliente: #51\n\t\nQA261204CB01\n\t\n71234567\nqa.propietario@example.test\n\t\nSin mascotas registradas\n\t",
+  "captura": "evidencias/CU05-P02.png"
+}

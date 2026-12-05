@@ -1,0 +1,26 @@
+{
+  "id": "CU24-P03",
+  "cu": "CU24",
+  "nombre": "Restricción de permisos",
+  "rol": "vet",
+  "datos": {},
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Abrir /compras/crear"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/compras/crear",
+      "estado": 403
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:56:34.236Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "CÓDIGO 403\nAcceso Restringido\n\nTu rol actual no tiene autorización para ingresar a este módulo. Si consideras que deberías tener acceso, consulta con el Administrador de la clínica.\n\nVolver al Panel principal\nRegresar",
+  "captura": "evidencias/CU24-P03.png"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "CU25-P03",
+  "cu": "CU25",
+  "nombre": "Restricción de permisos",
+  "rol": "recepcion",
+  "datos": {},
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /paquetes"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/paquetes",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "error": "Acceso denegado",
+        "message": "El rol actual no posee permisos en el servidor para acceder al recurso [paquetes]."
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:45:17.327Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "CÓDIGO 403\nAcceso Restringido\n\nTu rol actual no tiene autorización para ingresar a este módulo. Si consideras que deberías tener acceso, consulta con el Administrador de la clínica.\n\nVolver al Panel principal\nRegresar",
+  "captura": "evidencias/CU25-P03.png"
+}

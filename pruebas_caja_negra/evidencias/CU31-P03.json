@@ -1,0 +1,64 @@
+{
+  "id": "CU31-P03",
+  "cu": "CU31",
+  "nombre": "Restricción de permisos",
+  "rol": "recepcion",
+  "datos": {
+    "id_paciente": 22,
+    "id_profesional": 46,
+    "tipo_atencion": "VETERINARIA",
+    "fecha_hora_inicio": "2026-12-05 15:00:00",
+    "estado": "EN_CURSO",
+    "motivo_consulta": "QA Atención veterinaria Pruebas",
+    "peso": 12.5,
+    "temperatura": 38.5,
+    "servicios": [
+      {
+        "id_servicio": 12,
+        "cantidad": 1,
+        "descuento": 0
+      }
+    ]
+  },
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /atenciones"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "id_profesional": 46,
+        "tipo_atencion": "VETERINARIA",
+        "fecha_hora_inicio": "2026-12-05 15:00:00",
+        "estado": "EN_CURSO",
+        "motivo_consulta": "QA Atención veterinaria Pruebas",
+        "peso": 12.5,
+        "temperatura": 38.5,
+        "servicios": [
+          {
+            "id_servicio": 12,
+            "cantidad": 1,
+            "descuento": 0
+          }
+        ]
+      },
+      "respuesta": {
+        "message": "La escritura clínica corresponde a veterinarios y superadministradores autorizados.",
+        "status": 403
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:47:47.998Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "Solicitudes a domicilio CU21\n\nEstética móvil: el vehículo acondicionado llega al domicilio y la mascota recibe allí su atención.\n\nUnidades móviles CU22\nNueva solicitud CU21\n\nSERVICIOS HOY\n\n0\n\nProgramados para esta jornada\n\nEN RUTA\n\n0\n\nVehículos en desplazamiento\n\nPOR DESPACHAR\n\n4\n\nEn espera de salida\n\nCOMPLETADOS\n\n0\n\nServicios finalizados\n\nTodos los estados\nPendiente\nEn Ruta\nEn domicilio\nEn atención\nCompletado\nCancelado\nFiltrar\nLimpiar\nID / FECHA\tPACIENTE Y TUTOR\tDIRECCIÓN Y REFERENCIAS\tSERVICIOS\tCOSTO A DOMICILIO\tESTADO\tACCIÓN\n\n#DOM-6\n12/12/2026 09:00\n\t\n🐾 QA Paciente 261204\nJavier Delatorre · 78538662\n\t\nQA Domicilio de atención\n\nUnidad: QA261204\n\nRef: QA Portón principal\n\t\nQA Baño 261204\n\tBs. 30.00\tPENDIENTE\t\nIniciar desplazamiento\nCancelar solicitud",
+  "captura": "evidencias/CU31-P03.png"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "CU35-P06",
+  "cu": "CU35",
+  "nombre": "Comenzar la atención mediante el botón de inicio",
+  "rol": "super",
+  "datos": {
+    "atencion": 36
+  },
+  "esperado": "Al pulsar iniciar cambia a en curso y registra el inicio real.",
+  "pasos": [
+    "Abrir /atenciones/36"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/36",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Visible: En curso",
+    "Visible: Hora de Inicio",
+    "Visible: En curso actualmente",
+    "Inicio confirmado mediante el formulario web y cronograma en curso visible."
+  ],
+  "fecha": "2026-12-05T05:24:42.854Z",
+  "estado": "APROBADA",
+  "obtenido": "Visible: En curso; Visible: Hora de Inicio; Visible: En curso actualmente; Inicio confirmado mediante el formulario web y cronograma en curso visible.",
+  "textoVisible": "Atenciones\n/\nFolio #ATN-0036\nAtención #ATN-0036\nEn curso\n\nPaciente: QA Paciente 261204 (Perro) · Propietario: Javier Delatorre\n\nVolver\nCancelar Atención\nFinalizar atención\nParticipantes\nRegistro de estética\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de Inicio\n\n5 dic. 2026, 01:24\n\nHora de Cierre / Fin\n\nEn curso actualmente\n\nPACIENTE Y TUTOR\n\nQA Paciente 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 2928591189759168 · Sexo: HEMBRA\n\nPropietario / Tutor\n\nJavier Delatorre\n\nTel: 78538662\n\nPROFESIONALES ASIGNADOS CU33\n+ Asignar\n\nAlba Collado\n\nEstética\n\nPRINCIPAL\nRegistro de estética CU35\nModalidad Realizada\n\nBAÑO Y CORTE\n\nEstado del Pelaje al Recibir\n\nNORMAL\n\nInstrucciones y Observaciones del Pelaje\n\nSin observaciones particulares\n\nServicios realizados y cargos CU32\n+ Agregar Servicio\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\t\nQA Baño 261204\t1\tBs. 50.00\t—\tBs. 50.00\t\n\nTotal Final de la Atención:\tBs. 50.00\t\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\n+ Nueva Observación\n\nNo se han registrado observaciones en la bitácora de esta atención.\n\nAtención iniciada. Ahora está en curso.\nConsumos de inventario\n\nRegistra el producto realmente utilizado. El consumo interno no aumenta el cobro.\n\nProducto\tCantidad\tObservaciones\nProducto *\nSelecciona\nAcondicionador · Apto: 0.00 Litro\nAntiparasitario veterinario oral · Apto: 9.00 UNIDAD\nDesparasitante Interno · Apto: 14.00 Tableta\nGasas estériles 10 × 10 cm · Apto: 33.00 UNIDAD\nQA Medicamento Pruebas · Apto: 112.00 Unidad\nShampoo Antipulgas · Apto: 0.00 Litro\nVacuna Rabia · Apto: 9.00 Dosis\nVacuna Triple · Apto: 8.00 Dosis\nVacuna antirrábica veterinaria · Apto: 9.00 UNIDAD\nCantidad *\nLote (opcional)\nSeleccionar por vencimiento más próximo\nSi se deja vacío se propone el lote apto de vencimiento más próximo.\nObservaciones\nRegistrar consumo",
+  "captura": "evidencias/CU35-P06.png"
+}

@@ -1,0 +1,173 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU31 · REGISTRAR ATENCIÓN VETERINARIA</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU31 · REGISTRAR ATENCIÓN VETERINARIA</h1><p>4 escenarios actuales. Escenarios aprobados.</p></header><section class="card"><h2>Flujo vigente</h2><p>Las atenciones clínicas regulares admiten ingreso en espera; el comienzo se confirma manualmente por personal clínico autorizado. El ingreso urgente inmediato se documenta por separado en CU15.</p></section><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU31 - Registrar Atención Veterinaria</li></ol><h3>Objetivo</h3><ol><li>Registrar y continuar las atenciones veterinarias de las mascotas, con o sin cita previa, incluyendo las atenciones urgentes previamente iniciadas.</li></ol><h3>Resumen</h3><ol><li>Permite registrar una atención veterinaria directa o continuar una atención urgente previamente registrada, asociando al paciente, profesional responsable, fecha, hora de inicio y motivo de consulta, sin duplicar la atención existente.</li></ol><h3>Actores</h3><ol><li>A4. Veterinario</li></ol><h3>Actor Iniciador</h3><ol><li>A4. Veterinario</li></ol><h3>Pre-Condición</h3><ol><li>El veterinario debe haber iniciado sesión y contar con los permisos correspondientes. La mascota debe estar registrada, aunque puede no tener propietario identificado. Cuando se continúe una urgencia registrada mediante CU15, debe existir el registro de atención correspondiente.</li></ol><h3>Post-Condición</h3><ol><li>La atención veterinaria queda registrada o actualizada y asociada al paciente y al veterinario responsable, conservando un único registro de atención. Su registro y finalización son independientes del estado de pago.</li></ol><h3>Flujo Principal</h3><ol><li>El veterinario selecciona «Registrar atención veterinaria».</li><li>El sistema permite buscar y seleccionar al paciente.</li><li>El sistema muestra sus datos, antecedentes y atenciones disponibles.</li><li>El veterinario selecciona una cita existente, una atención urgente previamente registrada o inicia una atención directa sin cita.</li><li>Si selecciona una urgencia existente, el sistema recupera el mismo registro de atención para continuar el proceso clínico.</li><li>El veterinario registra el motivo de consulta, los datos iniciales y la información clínica correspondiente.</li><li>El sistema valida la información y los permisos del veterinario.</li><li>El sistema guarda los datos en la atención correspondiente y confirma la operación, sin generar una atención duplicada.</li></ol><h3>Flujo Secundario</h3><ol><li>Si el paciente no se encuentra registrado, debe registrarse antes de continuar. Si no tiene propietario identificado, el sistema permite continuar con la atención.</li><li>Si existe una atención urgente previamente registrada para continuar el proceso clínico, el veterinario utiliza ese registro en lugar de crear otro.</li><li>Si faltan datos obligatorios o el usuario no tiene permisos para registrar información clínica, el sistema impide guardar la operación correspondiente y muestra el error.</li><li>El veterinario puede registrar y finalizar la atención clínica independientemente de que existan pagos pendientes. La gratuidad requiere autorización del Administrador o Superadministrador.</li></ol></details><article id="CU31-P01"><span class="tag ok">APROBADA</span><h2>CU31-P01 · Registrar atención veterinaria con servicio</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:47:38 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;id_paciente&quot;: 22,
+  &quot;id_profesional&quot;: 46,
+  &quot;tipo_atencion&quot;: &quot;VETERINARIA&quot;,
+  &quot;fecha_hora_inicio&quot;: &quot;2026-12-05 15:00:00&quot;,
+  &quot;estado&quot;: &quot;EN_CURSO&quot;,
+  &quot;motivo_consulta&quot;: &quot;QA Atención veterinaria Pruebas&quot;,
+  &quot;peso&quot;: 12.5,
+  &quot;temperatura&quot;: 38.5,
+  &quot;servicios&quot;: [
+    {
+      &quot;id_servicio&quot;: 12,
+      &quot;cantidad&quot;: 1,
+      &quot;descuento&quot;: 0
+    }
+  ]
+}</pre><h3>Resultado esperado</h3><p>La atención se registra con el paciente y profesional correspondientes.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/crear</li><li>Enviar POST /atenciones</li><li>Abrir /atenciones/31</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 201); Visible: QA Paciente 261204; Visible: QA Consulta 261204</p><p><a href="evidencias/CU31-P01.json">Registro JSON</a> · <a href="evidencias/CU31-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/crear&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones&quot;,
+      &quot;estado&quot;: 201,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 46,
+        &quot;tipo_atencion&quot;: &quot;VETERINARIA&quot;,
+        &quot;fecha_hora_inicio&quot;: &quot;2026-12-05 15:00:00&quot;,
+        &quot;estado&quot;: &quot;EN_CURSO&quot;,
+        &quot;motivo_consulta&quot;: &quot;QA Atención veterinaria Pruebas&quot;,
+        &quot;peso&quot;: 12.5,
+        &quot;temperatura&quot;: 38.5,
+        &quot;servicios&quot;: [
+          {
+            &quot;id_servicio&quot;: 12,
+            &quot;cantidad&quot;: 1,
+            &quot;descuento&quot;: 0
+          }
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Atención registrada exitosamente.&quot;,
+        &quot;id&quot;: 31,
+        &quot;refresh&quot;: &quot;/atenciones/31&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 201)&quot;,
+    &quot;Visible: QA Paciente 261204&quot;,
+    &quot;Visible: QA Consulta 261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU31-P01.png" alt="Evidencia CU31-P01"></details></article><article id="CU31-P02"><span class="tag ok">APROBADA</span><h2>CU31-P02 · Rechazar atención sin paciente ni motivo</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:47:47 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>Se exigen paciente, profesional y motivo de consulta.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /atenciones</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: id_paciente</p><p><a href="evidencias/CU31-P02.json">Registro JSON</a> · <a href="evidencias/CU31-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;tipo_atencion&quot;: &quot;VETERINARIA&quot;,
+        &quot;estado&quot;: &quot;EN_CURSO&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo id paciente es obligatorio. (and 3 more errors)&quot;,
+        &quot;errors&quot;: {
+          &quot;id_paciente&quot;: [
+            &quot;El campo id paciente es obligatorio.&quot;
+          ],
+          &quot;id_profesional&quot;: [
+            &quot;El campo id profesional es obligatorio.&quot;
+          ],
+          &quot;fecha_hora_inicio&quot;: [
+            &quot;El campo fecha hora inicio es obligatorio.&quot;
+          ],
+          &quot;motivo_consulta&quot;: [
+            &quot;El campo motivo consulta es obligatorio.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: id_paciente&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU31-P02.png" alt="Evidencia CU31-P02"></details></article><article id="CU31-P03"><span class="tag ok">APROBADA</span><h2>CU31-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:47:47 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;id_paciente&quot;: 22,
+  &quot;id_profesional&quot;: 46,
+  &quot;tipo_atencion&quot;: &quot;VETERINARIA&quot;,
+  &quot;fecha_hora_inicio&quot;: &quot;2026-12-05 15:00:00&quot;,
+  &quot;estado&quot;: &quot;EN_CURSO&quot;,
+  &quot;motivo_consulta&quot;: &quot;QA Atención veterinaria Pruebas&quot;,
+  &quot;peso&quot;: 12.5,
+  &quot;temperatura&quot;: 38.5,
+  &quot;servicios&quot;: [
+    {
+      &quot;id_servicio&quot;: 12,
+      &quot;cantidad&quot;: 1,
+      &quot;descuento&quot;: 0
+    }
+  ]
+}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /atenciones</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU31-P03.json">Registro JSON</a> · <a href="evidencias/CU31-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 46,
+        &quot;tipo_atencion&quot;: &quot;VETERINARIA&quot;,
+        &quot;fecha_hora_inicio&quot;: &quot;2026-12-05 15:00:00&quot;,
+        &quot;estado&quot;: &quot;EN_CURSO&quot;,
+        &quot;motivo_consulta&quot;: &quot;QA Atención veterinaria Pruebas&quot;,
+        &quot;peso&quot;: 12.5,
+        &quot;temperatura&quot;: 38.5,
+        &quot;servicios&quot;: [
+          {
+            &quot;id_servicio&quot;: 12,
+            &quot;cantidad&quot;: 1,
+            &quot;descuento&quot;: 0
+          }
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La escritura clínica corresponde a veterinarios y superadministradores autorizados.&quot;,
+        &quot;status&quot;: 403
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU31-P03.png" alt="Evidencia CU31-P03"></details></article><article id="CU31-P04"><span class="tag ok">APROBADA</span><h2>CU31-P04 · Finalizar atención y conservar servicios</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:57:53 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;atencion&quot;: 31
+}</pre><h3>Resultado esperado</h3><p>La atención finaliza y conserva la información registrada.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/31</li><li>Enviar POST /atenciones/31/finalizar</li><li>Abrir /atenciones/31</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200)</p><p><a href="evidencias/CU31-P04.json">Registro JSON</a> · <a href="evidencias/CU31-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/finalizar&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/atenciones/31&quot;,
+      &quot;datos&quot;: {
+        &quot;observaciones&quot;: &quot;QA Atención finalizada Pruebas&quot;,
+        &quot;recomendaciones&quot;: &quot;QA Recomendación de seguimiento&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU31-P04.png" alt="Evidencia CU31-P04"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

@@ -1,0 +1,108 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU24 · GESTIONAR COMPRAS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU24 · GESTIONAR COMPRAS</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU24 - Gestionar Compras</li></ol><h3>Objetivo</h3><ol><li>Registrar las compras a proveedores con su detalle y actualizar el inventario al confirmarlas.</li></ol><h3>Resumen</h3><ol><li>Permite registrar compras a proveedores con uno o varios productos, cantidades, costos unitarios, lotes y fechas de vencimiento cuando corresponda. Al confirmar una compra, el sistema registra sus detalles y movimientos de entrada, actualizando las existencias del inventario correspondiente mediante una operación íntegra.</li></ol><h3>Actores</h3><ol><li>Administrador (principal).</li></ol><h3>Actor Iniciador</h3><ol><li>Administrador.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con permisos para gestionar compras. El proveedor y los productos deben estar registrados.</li></ol><h3>Post-Condición</h3><ol><li>La compra confirmada queda registrada con todos sus detalles, lotes correspondientes y movimientos de entrada. Las existencias del inventario se actualizan correctamente. Si ocurre un error durante la confirmación, no se conservan registros ni actualizaciones parciales.</li></ol><h3>Flujo Principal</h3><ol><li>El Administrador accede al módulo de compras y selecciona «Registrar compra».</li><li>El sistema muestra el formulario de registro.</li><li>El Administrador selecciona el proveedor e ingresa la fecha de compra.</li><li>El Administrador agrega uno o varios productos, indicando para cada uno la cantidad y el costo unitario.</li><li>Para medicamentos y productos sujetos al control por lotes, el Administrador registra obligatoriamente el número de lote y la fecha de vencimiento correspondientes.</li><li>El sistema valida los productos, cantidades, costos y datos obligatorios de cada detalle.</li><li>El sistema calcula los subtotales y el importe total de la compra.</li><li>El Administrador revisa la información y confirma la compra.</li><li>El sistema inicia una transacción para registrar la compra y sus detalles.</li><li>El sistema registra los lotes correspondientes, genera los movimientos de entrada y actualiza las existencias de cada producto.</li><li>Si todas las operaciones se completan correctamente, el sistema confirma la transacción.</li><li>El sistema muestra la confirmación de la compra registrada.</li></ol><h3>Flujo Secundario</h3><ol><li>FS1. Datos obligatorios o inválidos: Si faltan datos obligatorios, las cantidades o costos son inválidos, o un producto sujeto al control por lotes no tiene número de lote o fecha de vencimiento, el sistema rechaza la confirmación y solicita corregir la información.</li><li>FS2. Compra cancelada antes de confirmar: Si el Administrador cancela el registro antes de confirmar la compra, el sistema no registra movimientos de entrada ni modifica las existencias.</li><li>FS3. Error durante la confirmación: Si ocurre un error al registrar la compra, alguno de sus detalles, lotes o movimientos de entrada, el sistema revierte toda la transacción. No se conservan registros parciales ni modificaciones de inventario.</li><li>FS4. Corrección posterior a la confirmación: Si se identifica un error en una compra ya confirmada, esta no se modifica directamente. La corrección de existencias se realiza mediante el ajuste de inventario correspondiente, conservando la trazabilidad de los movimientos.</li></ol></details><article id="CU24-P01"><span class="tag ok">APROBADA</span><h2>CU24-P01 · Registrar compra y consultar detalle</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:56:29 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;proveedor&quot;: 9,
+  &quot;producto&quot;: 21,
+  &quot;cantidad&quot;: 10
+}</pre><h3>Resultado esperado</h3><p>La compra registra sus ítems y queda consultable.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /compras/crear</li><li>Enviar POST /compras</li><li>Abrir /compras/10</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Medicamento Pruebas</p><p><a href="evidencias/CU24-P01.json">Registro JSON</a> · <a href="evidencias/CU24-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/compras/crear&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/compras&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/compras/10&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;79c608ee-532f-4736-875a-9dc3acf7c51a&quot;,
+        &quot;id_proveedor&quot;: 9,
+        &quot;fecha&quot;: &quot;2026-12-05&quot;,
+        &quot;observaciones&quot;: &quot;QA Compra Pruebas&quot;,
+        &quot;items&quot;: [
+          {
+            &quot;id_producto&quot;: 21,
+            &quot;cantidad&quot;: 10,
+            &quot;precio_unitario&quot;: 5,
+            &quot;lote&quot;: &quot;QA-COMPRA-261204&quot;,
+            &quot;fecha_vencimiento&quot;: &quot;2028-12-31&quot;
+          }
+        ]
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/compras/10&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Medicamento Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU24-P01.png" alt="Evidencia CU24-P01"></details></article><article id="CU24-P02"><span class="tag ok">APROBADA</span><h2>CU24-P02 · Rechazar compra incompleta y cantidad negativa</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:56:33 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>No se registra una compra sin proveedor ni con cantidades negativas.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /compras</li><li>Enviar POST /compras</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: id_proveedor; Solicitud rechazada por validación</p><p><a href="evidencias/CU24-P02.json">Registro JSON</a> · <a href="evidencias/CU24-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/compras&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {},
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo id proveedor es obligatorio. (and 2 more errors)&quot;,
+        &quot;errors&quot;: {
+          &quot;id_proveedor&quot;: [
+            &quot;El campo id proveedor es obligatorio.&quot;
+          ],
+          &quot;fecha&quot;: [
+            &quot;El campo fecha es obligatorio.&quot;
+          ],
+          &quot;items&quot;: [
+            &quot;El campo items es obligatorio.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/compras&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;93841825-6573-4a09-b2ea-3d6bcf316cf3&quot;,
+        &quot;id_proveedor&quot;: 9,
+        &quot;fecha&quot;: &quot;2026-12-05&quot;,
+        &quot;items&quot;: [
+          {
+            &quot;id_producto&quot;: 21,
+            &quot;cantidad&quot;: -1,
+            &quot;precio_unitario&quot;: 5
+          }
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo items.0.cantidad debe ser mayor que 0.&quot;,
+        &quot;errors&quot;: {
+          &quot;items.0.cantidad&quot;: [
+            &quot;El campo items.0.cantidad debe ser mayor que 0.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: id_proveedor&quot;,
+    &quot;Solicitud rechazada por validación&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU24-P02.png" alt="Evidencia CU24-P02"></details></article><article id="CU24-P03"><span class="tag ok">APROBADA</span><h2>CU24-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:34 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /compras/crear</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU24-P03.json">Registro JSON</a> · <a href="evidencias/CU24-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/compras/crear&quot;,
+      &quot;estado&quot;: 403
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU24-P03.png" alt="Evidencia CU24-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

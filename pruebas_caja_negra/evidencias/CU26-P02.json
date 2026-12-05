@@ -1,0 +1,47 @@
+{
+  "id": "CU26-P02",
+  "cu": "CU26",
+  "nombre": "Recordatorio con fecha inválida",
+  "rol": "recepcion",
+  "datos": {
+    "fecha_programada": "fecha-inválida"
+  },
+  "esperado": "Se rechaza la fecha inválida.",
+  "pasos": [
+    "Enviar POST /recordatorios"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/recordatorios",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "tipo": "CONTROL",
+        "fecha_programada": "fecha-inválida",
+        "hora_programada": "08:00",
+        "mensaje": "QA Inválido"
+      },
+      "respuesta": {
+        "message": "El campo fecha programada no es una fecha válida. (and 1 more error)",
+        "errors": {
+          "fecha_programada": [
+            "El campo fecha programada no es una fecha válida."
+          ],
+          "medio_envio": [
+            "El campo medio envio es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: fecha_programada"
+  ],
+  "fecha": "2026-12-05T04:45:20.951Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: fecha_programada",
+  "textoVisible": "Recepción y Fidelización\nRecordatorios CU26\nRecordatorios CU26\n\nEl correo automático avisa al equipo clínico. El contacto con el tutor se confirma manualmente.\n\nNuevo recordatorio\nCU26\nVENCEN HOY\n\n0\n\nPendientes de contacto manual\nPRÓXIMOS 7 DÍAS\n\n0\n\nAlertas preventivas cercanas\nTOTAL EN COLA\n\n8\n\nRecordatorios activos\nCONFIRMADOS DEL MES\n\n0\n\nContactos confirmados manualmente\nTodos los Tipos\nVacuna\nDesparasitación\nControl / Revisión\nCita Médica\nOtro\nPendientes\nSolo Pendientes\nCorreo interno enviado\nContacto confirmado manualmente\nEnviados históricos sin verificar\nCancelados\nFiltrar\nLimpiar\nFECHA PROGRAMADA\tPACIENTE & TUTOR\tTIPO & PROCEDIMIENTO\tVETERINARIO / PERSONAL\tINSTRUCCIONES / AVISO\tESTADO\tACCIONES\n\n12/12/2026\n08:00\n\t\nQA Paciente 261204\nTutor: Javier Delatorre\n📞 78538662\n\tControl\nQA Consulta 261204\n\t\nDr./a Alberto Domenech\n✉ juana.peres@example.net\n\t\n\nQA Recordatorio Pruebas\n\n\tPendiente\t\nEditar CU26\nConfirmar contacto manual",
+  "captura": "evidencias/CU26-P02.png"
+}

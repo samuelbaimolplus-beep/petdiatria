@@ -1,0 +1,61 @@
+{
+  "id": "CU11-P01",
+  "cu": "CU11",
+  "nombre": "Programar cirugía con valoración preoperatoria",
+  "rol": "vet",
+  "datos": {
+    "paciente": 22,
+    "fecha": "2026-12-12",
+    "cirugia": "QA Cirugía Pruebas"
+  },
+  "esperado": "La cirugía se registra con cirujano y clasificación ASA.",
+  "pasos": [
+    "Abrir /cirugias",
+    "Enviar POST /cirugias",
+    "Abrir /cirugias/9",
+    "Abrir /cirugias/9"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/cirugias",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/cirugias",
+      "estado": 200,
+      "redireccion": "/cirugias/9",
+      "datos": {
+        "id_paciente": 22,
+        "tipo_cirugia": "QA Cirugía Pruebas",
+        "fecha_programada": "2026-12-12T16:00",
+        "riesgo_asa": "ASA I",
+        "id_cirujano": 46,
+        "tipo_anestesia": "QA Anestesia Pruebas",
+        "ayuno_solidos_horas": 8,
+        "ayuno_liquidos_horas": 2,
+        "diagnostico_preoperatorio": "QA Valoración Pruebas"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/cirugias/9",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/cirugias/9",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Cirugía Pruebas"
+  ],
+  "fecha": "2026-12-05T04:56:21.753Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Cirugía Pruebas",
+  "textoVisible": "Panel principal\nQuirófano y Cirugías\nQA Paciente 261204\nFicha Quirúrgica #9\nFICHA QUIRÚRGICA #9\n·\n12 DIC. 2026, 16:00\nQA Cirugía Pruebas\nPROGRAMADA\nConsentimiento PDF\nDescargar\nIngresar a Quirófano\nCancelar\nQ\nQA Paciente 261204\nHEMBRA\n\nPerro · Pastor Aleman · 35 años\n\nVer Expediente Clínico Completo\nTUTOR RESPONSABLE\nJavier Delatorre\n\nCI / Doc: 2426515811747529\n\nTel: 78538662\n\nWhatsApp\nConsentimiento informado\nControles postquirúrgicos\nEvaluación Pre-Quirúrgica y Anestésica\nASA I\nDIAGNÓSTICO PREOPERATORIO:\n\nQA Valoración Pruebas\n\nCIRUJANO PRINCIPAL\nDr. Alberto Domenech\nANESTESIÓLOGO\nSin asignar\nPROTOCOLO ANESTÉSICO\nQA Anestesia Pruebas\nAYUNO REQUERIDO\nSólidos: 8h · Líquidos: 2h\nConsentimiento Informado Médico-Legal CU11\nPENDIENTE DE FIRMA\nRequiere autorización firmada antes de anestesiar\n\nPor normativa médico-legal, el tutor debe firmar el documento de autorización informada antes del inicio del acto quirúrgico.\n\nRegistrar Firma del Tutor\nDocumento Oficial PDF\nImprime el documento para archivo físico o firma manuscrita\nImprimir\nDescargar\nInforme Quirúrgico Postoperatorio y Recuperación\n\nEl informe postoperatorio se redactará una vez que la cirugía sea marcada como Finalizada.\n\nControles postquirúrgicos CU11\n\nSeguimiento de cicatrización, evolución clínica y retiro de puntos.\n\nNo se han registrado controles postoperatorios todavía.\n\nPermite asentar evaluaciones de la herida, retiro de suturas y evolución médica.",
+  "captura": "evidencias/CU11-P01.png"
+}

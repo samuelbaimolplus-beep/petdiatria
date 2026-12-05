@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-12-05",
+  "version": "1067bbd",
+  "casos_de_uso": 41,
+  "escenarios": 179,
+  "aprobados": 178,
+  "fallidos": 0,
+  "bloqueados": 1,
+  "instrumentacion": 2
+}

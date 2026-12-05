@@ -1,0 +1,43 @@
+{
+  "id": "CU02-P01",
+  "cu": "CU02",
+  "nombre": "Cerrar sesión e impedir reutilizar acceso: super",
+  "rol": "super",
+  "datos": {
+    "rol": "super"
+  },
+  "esperado": "La sesión termina y una página protegida solicita autenticación.",
+  "pasos": [
+    "Abrir /perfil",
+    "Enviar POST /logout",
+    "Abrir /perfil"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/perfil",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/logout",
+      "estado": 200,
+      "redireccion": "/login",
+      "datos": {}
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/perfil",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Sesión cerrada; recurso protegido redirige al inicio de sesión"
+  ],
+  "fecha": "2026-12-05T04:58:22.412Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Sesión cerrada; recurso protegido redirige al inicio de sesión",
+  "textoVisible": "Veterinaria La Petdiatría\n\nSistema de Gestión Clínica Veterinaria\n\nIniciar sesión CU01\n\nIngresa con tu cuenta del equipo de la clínica.\n\nNombre de usuario *\nContraseña *\nRecordar sesión\nIniciar sesión CU01\nRecuperar contraseña\nActivar cuenta\n\nAcceso seguro para personal autorizado\n\n© 2026 Veterinaria La Petdiatría · Sistema de gestión veterinaria",
+  "captura": "evidencias/CU02-P01.png"
+}

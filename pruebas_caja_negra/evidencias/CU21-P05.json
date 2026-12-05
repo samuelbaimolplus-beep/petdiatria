@@ -1,0 +1,79 @@
+{
+  "id": "CU21-P05",
+  "cu": "CU21",
+  "nombre": "Iniciar y finalizar servicio",
+  "rol": "domicilio",
+  "datos": {
+    "estados": [
+      "EN_ATENCION",
+      "COMPLETADO"
+    ]
+  },
+  "esperado": "La solicitud finaliza solo tras iniciar la atención y ya no admite cambios.",
+  "pasos": [
+    "Enviar POST /domicilios/6/cambiar-estado",
+    "Abrir /domicilios?todos=1&search=QA%20Domicilio",
+    "Enviar POST /domicilios/6/cambiar-estado",
+    "Abrir /domicilios?todos=1&search=QA%20Domicilio",
+    "Enviar POST /domicilios/6/cambiar-estado"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios/6/cambiar-estado",
+      "estado": 200,
+      "redireccion": "/domicilios?todos=1&search=QA%20Domicilio",
+      "datos": {
+        "estado": "EN_ATENCION"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/domicilios?todos=1&search=QA%20Domicilio",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios/6/cambiar-estado",
+      "estado": 200,
+      "redireccion": "/domicilios?todos=1&search=QA%20Domicilio",
+      "datos": {
+        "estado": "COMPLETADO"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/domicilios?todos=1&search=QA%20Domicilio",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios/6/cambiar-estado",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "estado": "EN_RUTA"
+      },
+      "respuesta": {
+        "message": "Transición no permitida para esta solicitud o cita cerrada.",
+        "errors": {
+          "estado": [
+            "Transición no permitida para esta solicitud o cita cerrada."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: EN_ATENCION",
+    "Operación aceptada (HTTP 200)",
+    "Visible: COMPLETADO",
+    "Solicitud rechazada por validación: estado"
+  ],
+  "fecha": "2026-12-05T04:47:18.090Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: EN_ATENCION; Operación aceptada (HTTP 200); Visible: COMPLETADO; Solicitud rechazada por validación: estado",
+  "textoVisible": "Solicitudes a domicilio CU21\n\nEstética móvil: el vehículo acondicionado llega al domicilio y la mascota recibe allí su atención.\n\nUnidades móviles CU22\n\nSERVICIOS HOY\n\n0\n\nProgramados para esta jornada\n\nEN RUTA\n\n0\n\nVehículos en desplazamiento\n\nPOR DESPACHAR\n\n0\n\nEn espera de salida\n\nCOMPLETADOS\n\n0\n\nServicios finalizados\n\nTodos los estados\nPendiente\nEn Ruta\nEn domicilio\nEn atención\nCompletado\nCancelado\nFiltrar\nLimpiar\nMis servicios asignados\nPersonal de estética móvil\n#DOM-6\nCOMPLETADO\nQA Paciente 261204 (Javier Delatorre)\n09:00\nQA Domicilio de atención\n\nRef: QA Portón principal\n\n78538662\nSERVICIOS:\nQA Baño 261204\nAbrir en Maps\nID / FECHA\tPACIENTE Y TUTOR\tDIRECCIÓN Y REFERENCIAS\tSERVICIOS\tCOSTO A DOMICILIO\tESTADO\tACCIÓN\n\n#DOM-6\n12/12/2026 09:00\n\t\n🐾 QA Paciente 261204\nJavier Delatorre · 78538662\n\t\nQA Domicilio de atención\n\nUnidad: QA261204\n\nRef: QA Portón principal\n\t\nQA Baño 261204\n\tBs. 30.00\tCOMPLETADO\t",
+  "captura": "evidencias/CU21-P05.png"
+}

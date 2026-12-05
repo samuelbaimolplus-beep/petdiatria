@@ -1,0 +1,58 @@
+{
+  "id": "CU19-P02",
+  "cu": "CU19",
+  "nombre": "Rechazar valores inválidos",
+  "rol": "admin",
+  "datos": {
+    "precio_venta": -1,
+    "stock_inicial": -1
+  },
+  "esperado": "Los importes y cantidades negativos se rechazan.",
+  "pasos": [
+    "Enviar POST /petshop"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/petshop",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "d759fed4-8862-4ae4-95f7-445ad42424bd",
+        "nombre": "QA Negativo",
+        "uso_catalogo": "PETSHOP",
+        "tipo": "ACCESORIO",
+        "precio_venta": -1,
+        "stock_inicial": -1,
+        "unidad_medida": "Unidad",
+        "stock_minimo": 0,
+        "estado": "ACTIVO"
+      },
+      "respuesta": {
+        "message": "El campo categoria es obligatorio. (and 3 more errors)",
+        "errors": {
+          "categoria": [
+            "El campo categoria es obligatorio."
+          ],
+          "precio_venta": [
+            "El campo precio venta debe ser al menos 0."
+          ],
+          "precio_compra": [
+            "El campo precio compra es obligatorio."
+          ],
+          "stock_inicial": [
+            "El campo stock inicial debe ser al menos 0."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:45:07.325Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación",
+  "textoVisible": "Productos\nVentas\nMovimientos\nMovimientos\nLotes y vencimientos\nPet Shop CU19\n\nCatálogo de productos, control de stock y ventas de mostrador.\n\nNueva venta\nHistorial de Ventas\nNuevo Producto CU19\n\nTOTAL PRODUCTOS\n\n8\n\nArtículos activos en catálogo\n\nVENTAS HOY\n\n0\n\nTickets emitidos hoy\n\nINGRESOS HOY\n\nBs 0.00\n\nRecaudación en tienda\n\nSTOCK CRÍTICO\n\n4\n\nProductos en stock mínimo o agotados\n\nLector de Código de Barras (POS)\nPistola Activa\n\nApunta con la pistola lectora o escribe el código EAN/ID y presiona Enter.\n\nAgregar\nTodas las categorías\nACCESORIOS\nESTETICA\nCon stock\nFiltrar\nLimpiar\nACCESORIOS\nApto: 100\nQA Producto Pruebas\nPRECIO\n\nBs 20.00\n\nVender",
+  "captura": "evidencias/CU19-P02.png"
+}

@@ -1,0 +1,10 @@
+PETDIATRÍA — CAJA NEGRA ACTUALIZADA 05/12/2026
+
+Abra index.html. Incluye 41 fichas con escenarios, entradas, pasos, resultados y evidencias actuales.
+Consulte entorno_actual.json para identificar la versión y el respaldo de partida.
+Los datos se prepararon en una base aislada y no alteran la base de uso.
+Los escenarios no ejecutados no se cuentan como aprobados. Las dependencias pendientes se muestran en el índice.
+Se omiten credenciales y cabeceras de autenticación de las evidencias compartidas.
+SHA256SUMS.txt permite comprobar la integridad del paquete.
+
+Las URL del servidor local se convierten en rutas relativas en las evidencias compartidas.

@@ -1,0 +1,26 @@
+{
+  "id": "CU07-P02",
+  "cu": "CU07",
+  "nombre": "Paciente inexistente",
+  "rol": "recepcion",
+  "datos": {
+    "paciente": 999999999
+  },
+  "esperado": "El sistema informa que el paciente no existe.",
+  "pasos": [
+    "Abrir /mascotas/999999999"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/mascotas/999999999",
+      "estado": 404
+    }
+  ],
+  "comprobaciones": [],
+  "fecha": "2026-12-05T04:48:04.801Z",
+  "estado": "APROBADA",
+  "obtenido": "Verificaciones del escenario satisfechas.",
+  "textoVisible": "CÓDIGO 404\nPágina o Registro no encontrado\n\nEl paciente, cita, historial clínico o enlace que estás buscando no existe, ha sido trasladado o no se encuentra disponible.\n\nVolver al Panel principal\nVer Citas",
+  "captura": "evidencias/CU07-P02.png"
+}

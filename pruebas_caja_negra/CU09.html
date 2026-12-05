@@ -1,0 +1,114 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU09 · GESTIONAR DIAGNOSTICOS Y TRATAMIENTOS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU09 · GESTIONAR DIAGNOSTICOS Y TRATAMIENTOS</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU9 – Gestionar diagnostico y tratamientos</li></ol><h3>Objetivo</h3><ol><li>Registrar los diagnósticos identificados y los tratamientos indicados durante una atención veterinaria.</li></ol><h3>Resumen</h3><ol><li>Permite al veterinario registrar el diagnóstico del paciente y el tratamiento correspondiente, incluyendo medicamentos, dosis, vía de administración y duración.</li></ol><h3>Actores</h3><ol><li>Veterinario.</li></ol><h3>Actor Iniciador</h3><ol><li>Veterinario.</li></ol><h3>Pre-Condición</h3><ol><li>La mascota debe estar registrada y debe existir una atención veterinaria en la que se registrará el diagnóstico y tratamiento.</li><li>El veterinario debe tener autorización para realizar esta operación.</li></ol><h3>Post-Condición</h3><ol><li>El diagnóstico y el tratamiento quedan registrados y asociados al paciente y a la atención correspondiente.</li></ol><h3>Flujo Principal</h3><ol><li>1. El veterinario selecciona la atención del paciente.</li><li>2. El sistema muestra la información clínica disponible.</li><li>3. El veterinario registra el diagnóstico.</li><li>4. El veterinario indica el tratamiento y, cuando corresponda, los medicamentos, dosis, vía de administración y duración.</li><li>5. El sistema valida la información ingresada.</li><li>6. El sistema guarda los datos asociados a la atención.</li><li>7. El sistema confirma el registro.</li></ol><h3>Flujo Secundario</h3><ol><li>Si la atención no existe o falta un dato clínico obligatorio, el sistema informa el problema y solicita corregir la información antes de guardar.</li></ol></details><article id="CU09-P01"><span class="tag ok">APROBADA</span><h2>CU09-P01 · Registrar diagnóstico y tratamiento</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:03 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;diagnostico&quot;: &quot;QA Diagnóstico Pruebas&quot;,
+  &quot;tratamiento&quot;: &quot;QA Tratamiento Pruebas&quot;
+}</pre><h3>Resultado esperado</h3><p>El diagnóstico y tratamiento quedan asociados a la atención.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/31</li><li>Enviar POST /atenciones/31/diagnosticos</li><li>Enviar POST /atenciones/31/tratamientos</li><li>Abrir /atenciones/31</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Operación aceptada (HTTP 200); Visible: QA Diagnóstico Pruebas; Visible: QA Tratamiento Pruebas</p><p><a href="evidencias/CU09-P01.json">Registro JSON</a> · <a href="evidencias/CU09-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/diagnosticos&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/atenciones/31&quot;,
+      &quot;datos&quot;: {
+        &quot;nombre&quot;: &quot;QA Diagnóstico Pruebas&quot;,
+        &quot;tipo&quot;: &quot;PRESUNTIVO&quot;,
+        &quot;descripcion&quot;: &quot;QA Descripción de prueba&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/tratamientos&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/atenciones/31&quot;,
+      &quot;datos&quot;: {
+        &quot;medicamento&quot;: &quot;QA Tratamiento Pruebas&quot;,
+        &quot;dosis&quot;: &quot;1 unidad&quot;,
+        &quot;frecuencia&quot;: &quot;Cada 24 horas&quot;,
+        &quot;via_administracion&quot;: &quot;ORAL&quot;,
+        &quot;duracion_dias&quot;: 3,
+        &quot;instrucciones&quot;: &quot;QA Indicación Pruebas&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Diagnóstico Pruebas&quot;,
+    &quot;Visible: QA Tratamiento Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU09-P01.png" alt="Evidencia CU09-P01"></details></article><article id="CU09-P02"><span class="tag ok">APROBADA</span><h2>CU09-P02 · Rechazar diagnóstico vacío y duración negativa</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:07 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El sistema exige los datos clínicos y una duración válida.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /atenciones/31/diagnosticos</li><li>Enviar POST /atenciones/31/tratamientos</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: nombre; Solicitud rechazada por validación</p><p><a href="evidencias/CU09-P02.json">Registro JSON</a> · <a href="evidencias/CU09-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/diagnosticos&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {},
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El nombre del diagnóstico es obligatorio. (and 1 more error)&quot;,
+        &quot;errors&quot;: {
+          &quot;nombre&quot;: [
+            &quot;El nombre del diagnóstico es obligatorio.&quot;
+          ],
+          &quot;tipo&quot;: [
+            &quot;El campo tipo es obligatorio.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/tratamientos&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;medicamento&quot;: &quot;QA Inválido&quot;,
+        &quot;duracion_dias&quot;: -1
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo duracion dias debe ser al menos 1.&quot;,
+        &quot;errors&quot;: {
+          &quot;duracion_dias&quot;: [
+            &quot;El campo duracion dias debe ser al menos 1.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: nombre&quot;,
+    &quot;Solicitud rechazada por validación&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU09-P02.png" alt="Evidencia CU09-P02"></details></article><article id="CU09-P03"><span class="tag ok">APROBADA</span><h2>CU09-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> spa · <strong>Ejecución:</strong> 05/12/2026 00:56:08 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;nombre&quot;: &quot;QA No autorizado&quot;,
+  &quot;tipo&quot;: &quot;PRESUNTIVO&quot;
+}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /atenciones/31/diagnosticos</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU09-P03.json">Registro JSON</a> · <a href="evidencias/CU09-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/diagnosticos&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;nombre&quot;: &quot;QA No autorizado&quot;,
+        &quot;tipo&quot;: &quot;PRESUNTIVO&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Solo el personal médico veterinario puede registrar diagnósticos.&quot;,
+        &quot;status&quot;: 403
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU09-P03.png" alt="Evidencia CU09-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

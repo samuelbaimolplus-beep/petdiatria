@@ -1,0 +1,47 @@
+{
+  "id": "CU25-P02",
+  "cu": "CU25",
+  "nombre": "Combo con precio inválido",
+  "rol": "admin",
+  "datos": {
+    "precio": -10
+  },
+  "esperado": "Se rechaza el precio negativo.",
+  "pasos": [
+    "Enviar POST /paquetes"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/paquetes",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "nombre": "QA Combo Inválido",
+        "precio": -10,
+        "servicios": [
+          {
+            "id_servicio": 13,
+            "cantidad_incluida": 1
+          }
+        ]
+      },
+      "respuesta": {
+        "message": "El campo precio debe ser al menos 0.",
+        "errors": {
+          "precio": [
+            "El campo precio debe ser al menos 0."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: precio"
+  ],
+  "fecha": "2026-12-05T04:45:17.000Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: precio",
+  "textoVisible": "Servicios\nPaquetes\nSuscripciones\nPaquetes de servicios CU25\nSuscripciones existentes\nCrear paquete\nCU25\nTodos los estados\nACTIVO\nINACTIVO\nFiltrar\nPaquete\tServicios\tAsistencias\tCosto\tEstado\tAcción\nQA Combo Pruebas\nCombo para una atención\tQA Baño 261204 × 1\n\t1\tBs 40.00\tActivo\tEditar paquete",
+  "captura": "evidencias/CU25-P02.png"
+}

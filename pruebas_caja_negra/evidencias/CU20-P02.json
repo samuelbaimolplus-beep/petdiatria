@@ -1,0 +1,78 @@
+{
+  "id": "CU20-P02",
+  "cu": "CU20",
+  "nombre": "Precio negativo y datos faltantes",
+  "rol": "admin",
+  "datos": {
+    "precio_base": -1
+  },
+  "esperado": "Se rechaza el precio inválido y los campos obligatorios vacíos.",
+  "pasos": [
+    "Enviar POST /servicios",
+    "Enviar POST /servicios"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/servicios",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "nombre": "QA Servicio Inválido",
+        "categoria": "ESTETICA",
+        "precio_base": -1,
+        "estado": "ACTIVO"
+      },
+      "respuesta": {
+        "message": "El campo precio base debe ser al menos 0. (and 2 more errors)",
+        "errors": {
+          "precio_base": [
+            "El campo precio base debe ser al menos 0."
+          ],
+          "duracion_minutos_defecto": [
+            "El campo duracion minutos defecto es obligatorio."
+          ],
+          "id_especie_defecto": [
+            "El campo id especie defecto es obligatorio."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/servicios",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "El campo nombre es obligatorio. (and 4 more errors)",
+        "errors": {
+          "nombre": [
+            "El campo nombre es obligatorio."
+          ],
+          "categoria": [
+            "El campo categoria es obligatorio."
+          ],
+          "precio_base": [
+            "El campo precio base es obligatorio."
+          ],
+          "duracion_minutos_defecto": [
+            "El campo duracion minutos defecto es obligatorio."
+          ],
+          "id_especie_defecto": [
+            "El campo id especie defecto es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: precio_base",
+    "Solicitud rechazada por validación: nombre"
+  ],
+  "fecha": "2026-12-05T04:44:59.193Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: precio_base; Solicitud rechazada por validación: nombre",
+  "textoVisible": "Servicios\nPaquetes\nSuscripciones\nCatálogo de servicios CU20\nPrecio base, duración y disponibilidad para nuevas prestaciones\nCrear servicio\nCU20\nTodos los estados\nACTIVO\nINACTIVO\nFiltrar\nServicio\tCategoría\tPrecio base\tDuración\tEstado\tAcción\nQA Servicio Registrado\n\tESTETICA\tBs 70.00\t1 regla(s)\tActivo\tVer / configurar",
+  "captura": "evidencias/CU20-P02.png"
+}

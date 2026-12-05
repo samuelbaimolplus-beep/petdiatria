@@ -1,0 +1,26 @@
+{
+  "id": "CU03-P03",
+  "cu": "CU03",
+  "nombre": "Restricción de permisos",
+  "rol": "recepcion",
+  "datos": {},
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Abrir /usuarios"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/usuarios",
+      "estado": 403
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:44:55.477Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "CÓDIGO 403\nAcceso Restringido\n\nTu rol actual no tiene autorización para ingresar a este módulo. Si consideras que deberías tener acceso, consulta con el Administrador de la clínica.\n\nVolver al Panel principal\nRegresar",
+  "captura": "evidencias/CU03-P03.png"
+}

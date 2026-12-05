@@ -1,0 +1,32 @@
+{
+  "id": "CU27-P02",
+  "cu": "CU27",
+  "nombre": "Restricción de permisos",
+  "rol": "recepcion",
+  "datos": {},
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /profesionales"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/profesionales",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "error": "Acceso denegado",
+        "message": "El rol actual no posee permisos en el servidor para acceder al recurso [profesionales]."
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:45:23.739Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "Recepción y Fidelización\nRecordatorios CU26\nRecordatorios CU26\n\nEl correo automático avisa al equipo clínico. El contacto con el tutor se confirma manualmente.\n\nNuevo recordatorio\nCU26\nVENCEN HOY\n\n0\n\nPendientes de contacto manual\nPRÓXIMOS 7 DÍAS\n\n0\n\nAlertas preventivas cercanas\nTOTAL EN COLA\n\n8\n\nRecordatorios activos\nCONFIRMADOS DEL MES\n\n0\n\nContactos confirmados manualmente\nTodos los Tipos\nVacuna\nDesparasitación\nControl / Revisión\nCita Médica\nOtro\nPendientes\nSolo Pendientes\nCorreo interno enviado\nContacto confirmado manualmente\nEnviados históricos sin verificar\nCancelados\nFiltrar\nLimpiar\nFECHA PROGRAMADA\tPACIENTE & TUTOR\tTIPO & PROCEDIMIENTO\tVETERINARIO / PERSONAL\tINSTRUCCIONES / AVISO\tESTADO\tACCIONES\n\n12/12/2026\n08:00\n\t\nQA Paciente 261204\nTutor: Javier Delatorre\n📞 78538662\n\tControl\nQA Consulta 261204\n\t\nDr./a Alberto Domenech\n✉ juana.peres@example.net\n\t\n\nQA Recordatorio Pruebas\n\n\tPendiente\t\nEditar CU26\nConfirmar contacto manual",
+  "captura": "evidencias/CU27-P02.png"
+}

@@ -1,0 +1,134 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU10 · GESTIONAR ESTUDIOS Y PROCEDIMIENTOS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU10 · GESTIONAR ESTUDIOS Y PROCEDIMIENTOS</h1><p>4 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU10 – Gestionar estudios y procedimiento</li></ol><h3>Objetivo</h3><ol><li>Registrar y consultar los estudios y procedimientos realizados a los pacientes.</li></ol><h3>Resumen</h3><ol><li>Permite registrar estudios como hemogramas, análisis de química sanguínea, radiografías, resonancias, ecografías y electrocardiogramas, además de los procedimientos realizados y sus observaciones.</li></ol><h3>Actores</h3><ol><li>Veterinario</li></ol><h3>Actor Iniciador</h3><ol><li>Veterinario</li></ol><h3>Pre-Condición</h3><ol><li>La mascota debe estar registrada. El usuario autorizado debe haber iniciado sesión y contar con los permisos necesarios. En la carga de estudios del historial clínico, el sistema puede crear una atención auxiliar si no existe una previa, en el flujo correspondiente.</li></ol><h3>Post-Condición</h3><ol><li>Los estudios y procedimientos quedan registrados y asociados al paciente y a su atención.</li></ol><h3>Flujo Principal</h3><ol><li>1. El veterinario selecciona al paciente y su atención, si existe; en el flujo correspondiente de carga de estudios puede crearse una atención auxiliar.</li><li>2. El sistema muestra la información clínica disponible.</li><li>3. El veterinario selecciona el tipo de estudio o procedimiento.</li><li>4. Registra los datos correspondientes y las observaciones. En la carga de estudios del historial clínico, el usuario autorizado puede adjuntar un archivo PDF o imagen admitida. El sistema lo relaciona con una atención veterinaria; en el flujo correspondiente puede crear una atención auxiliar si no existe una previa. Los formatos específicos admitidos y el límite de tamaño quedan pendientes de comprobar en el formulario.</li><li>5. El sistema valida la información.</li><li>6. El sistema guarda el registro asociado al paciente y a la atención.</li><li>7. El sistema confirma la operación.</li></ol><h3>Flujo Secundario</h3><ol><li>Si el paciente no existe, el sistema informa del problema e impide continuar. Si no existe una atención previa, en el flujo correspondiente de carga de estudios el sistema puede crear una atención auxiliar. Si faltan datos obligatorios o la información es incorrecta, solicita corregirla antes de guardar.</li></ol></details><article id="CU10-P01"><span class="tag ok">APROBADA</span><h2>CU10-P01 · Rechazar estudio incompleto</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:10 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El estudio requiere tipo y fecha válidos.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /historial-clinico/22/estudios</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: tipo_estudio</p><p><a href="evidencias/CU10-P01.json">Registro JSON</a> · <a href="evidencias/CU10-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22/estudios&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {},
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El tipo de estudio es obligatorio. (and 1 more error)&quot;,
+        &quot;errors&quot;: {
+          &quot;tipo_estudio&quot;: [
+            &quot;El tipo de estudio es obligatorio.&quot;
+          ],
+          &quot;archivo&quot;: [
+            &quot;Debes adjuntar un archivo (PDF o Imagen).&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: tipo_estudio&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU10-P01.png" alt="Evidencia CU10-P01"></details></article><article id="CU10-P02"><span class="tag ok">APROBADA</span><h2>CU10-P02 · Restricción de permisos</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:56:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo_estudio&quot;: &quot;QA No autorizado&quot;
+}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /historial-clinico/22/estudios</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU10-P02.json">Registro JSON</a> · <a href="evidencias/CU10-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22/estudios&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;tipo_estudio&quot;: &quot;QA No autorizado&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Solo el personal médico veterinario tiene permiso para adjuntar estudios clínicos.&quot;,
+        &quot;status&quot;: 403
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU10-P02.png" alt="Evidencia CU10-P02"></details></article><article id="CU10-P03"><span class="tag ok">APROBADA</span><h2>CU10-P03 · Adjuntar estudio y registrar procedimiento</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:57:34 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;estudio&quot;: &quot;QA Hemograma Adjunto&quot;,
+  &quot;archivo&quot;: &quot;estudio-prueba.png&quot;
+}</pre><h3>Resultado esperado</h3><p>El estudio adjunto y el procedimiento quedan consultables en el historial.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /historial-clinico/22</li><li>Abrir /historial-clinico/22</li><li>Seleccionar pestaña LÍNEA DE TIEMPO
+3</li><li>Seleccionar pestaña DIAGNÓSTICOS CU09
+1</li><li>Seleccionar pestaña TRATAMIENTOS CU09
+1</li><li>Seleccionar pestaña ESTUDIOS Y LAB CU10
+1</li><li>Enviar POST /historial-clinico/22/entradas/30/procedimientos</li><li>Abrir /historial-clinico/22</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Hemograma Adjunto; Operación aceptada (HTTP 200); Visible: QA Procedimiento Pruebas</p><p><a href="evidencias/CU10-P03.json">Registro JSON</a> · <a href="evidencias/CU10-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22/estudios&quot;,
+      &quot;estado&quot;: 200,
+      &quot;archivo&quot;: &quot;estudio-prueba.png&quot;
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22/entradas/30/procedimientos&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;datos&quot;: {
+        &quot;descripcion&quot;: &quot;QA Procedimiento Pruebas&quot;,
+        &quot;fecha_hora&quot;: &quot;2026-12-05T00:10&quot;,
+        &quot;observaciones&quot;: &quot;QA Evolución estable&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Hemograma Adjunto&quot;,
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Procedimiento Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU10-P03.png" alt="Evidencia CU10-P03"></details></article><article id="CU10-P04"><span class="tag ok">APROBADA</span><h2>CU10-P04 · Consultar estudio adjunto y registrar procedimiento</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:58:02 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;paciente&quot;: 22
+}</pre><h3>Resultado esperado</h3><p>El estudio adjunto se consulta y el procedimiento queda en la entrada clínica.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /historial-clinico/22</li><li>Seleccionar pestaña LÍNEA DE TIEMPO
+3</li><li>Seleccionar pestaña DIAGNÓSTICOS CU09
+1</li><li>Seleccionar pestaña TRATAMIENTOS CU09
+1</li><li>Seleccionar pestaña ESTUDIOS Y LAB CU10
+1</li><li>Abrir /historial-clinico/22</li><li>Enviar POST /historial-clinico/22/entradas/30/procedimientos</li><li>Abrir /historial-clinico/22</li></ol><h3>Resultado obtenido</h3><p>Visible: QA Hemograma Adjunto; Operación aceptada (HTTP 200); Visible: QA Procedimiento Pruebas</p><p><a href="evidencias/CU10-P04.json">Registro JSON</a> · <a href="evidencias/CU10-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22/entradas/30/procedimientos&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;datos&quot;: {
+        &quot;descripcion&quot;: &quot;QA Procedimiento Pruebas&quot;,
+        &quot;fecha_hora&quot;: &quot;2026-12-05T00:10&quot;,
+        &quot;observaciones&quot;: &quot;QA Evolución estable&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/historial-clinico/22&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: QA Hemograma Adjunto&quot;,
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Procedimiento Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU10-P04.png" alt="Evidencia CU10-P04"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

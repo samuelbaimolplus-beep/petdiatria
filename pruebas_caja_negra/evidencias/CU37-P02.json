@@ -1,0 +1,18 @@
+{
+  "id": "CU37-P02",
+  "cu": "CU37",
+  "nombre": "Confirmación de pago en PayPal",
+  "rol": "recepcion",
+  "datos": {
+    "medio": "PayPal Sandbox"
+  },
+  "esperado": "La confirmación debe verificarse mediante la integración de PayPal.",
+  "pasos": [],
+  "respuestas": [],
+  "comprobaciones": [],
+  "fecha": "2026-12-05T04:56:58.723Z",
+  "estado": "BLOQUEADA",
+  "obtenido": "Pendiente de Client ID y Secret de PayPal Sandbox. No se simuló una confirmación ni se registró un pago como confirmado.",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\n\nCaja y Cobros\n\nPago con PayPal CU37\n\nGenera un enlace de PayPal para una atención.\n\nVolver a cobros\n\nSandbox · Pago simulado, sin cargo real.\n\nLos pagos de prueba aún no están disponibles. Solicita su habilitación al administrador del sistema.\nBuscar atención por número\nBuscar\nAtención #31\n\nQA Paciente 261204\n\nSaldo pendiente: Bs 230.00\n\nImporte a aplicar a la atención (Bs)\n\nPuedes abonar una parte del saldo. El importe se comprobará antes de crear el enlace.\n\nNota interna (opcional)\n\nEsta nota queda en caja y no se envía a PayPal.\n\nGenerar enlace de PayPal\n\nGenerar el enlace todavía no registra un ingreso. El pago se registra después de su confirmación.",
+  "captura": "evidencias/CU37-P02.png"
+}

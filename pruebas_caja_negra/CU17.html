@@ -1,0 +1,242 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU17 · GESTIONAR PAGOS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU17 · GESTIONAR PAGOS</h1><p>6 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU17 – Gestionar pagos</li></ol><h3>Objetivo</h3><ol><li>Registrar los pagos que realizan los propietarios por servicios y productos y, cuando corresponda, aplicarlos a una atención.</li></ol><h3>Resumen</h3><ol><li>Permite registrar y consultar pagos realizados mediante efectivo, tarjeta, QR o transferencia, admitiendo pagos parciales, anticipados y la combinación de diferentes métodos de pago.</li></ol><h3>Actores</h3><ol><li>Superadministrador, Administrador y Recepcionista.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador, Administrador o Recepcionista autorizado.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con permisos para gestionar pagos.</li></ol><h3>Post-Condición</h3><ol><li>El pago queda registrado con su importe y método o métodos utilizados. Cuando se aplica a una cuenta o atención, se actualiza el saldo pendiente. Si corresponde a un anticipo, queda disponible para su aplicación posterior.</li></ol><h3>Flujo Principal</h3><ol><li>El actor accede a la gestión de pagos.</li><li>Selecciona la cuenta o atención correspondiente, o la opción de registrar un anticipo.</li><li>El sistema muestra los cargos, pagos aplicados y el saldo pendiente, cuando corresponda.</li><li>El actor ingresa el importe del pago y selecciona uno o varios métodos de pago: efectivo, tarjeta, QR o transferencia.</li><li>El sistema valida los importes ingresados y los métodos seleccionados.</li><li>El sistema registra el pago y sus métodos correspondientes.</li><li>Si el pago se aplica a una cuenta o atención, el sistema actualiza el saldo pendiente. Si es un anticipo, conserva el importe para su aplicación posterior.</li><li>El sistema confirma la operación y muestra el resultado correspondiente.</li></ol><h3>Flujo Secundario</h3><ol><li>Si el importe ingresado es inválido o excede el saldo al que pretende aplicarse, el sistema rechaza la operación y solicita corregirlo.</li><li>Si el pago es parcial, el sistema registra el abono y conserva el saldo pendiente.</li><li>Si el pago utiliza varios métodos, el sistema verifica que la suma de los importes registrados corresponda al total del pago.</li><li>Si el pago es anticipado, el sistema conserva el importe registrado para su posterior aplicación a una cuenta o atención.</li></ol></details><article id="CU17-P01"><span class="tag ok">APROBADA</span><h2>CU17-P01 · Registrar anticipo y evitar duplicación por reenvío</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:56:49 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;propietario&quot;: 51,
+  &quot;monto&quot;: 20,
+  &quot;medio&quot;: &quot;EFECTIVO&quot;
+}</pre><h3>Resultado esperado</h3><p>El anticipo genera comprobante; repetir la misma operación conserva un solo pago.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cobro</li><li>Enviar POST /caja/cobro</li><li>Abrir /caja</li><li>Enviar POST /caja/cobro</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: 20.00; Operación aceptada (HTTP 200)</p><p><a href="evidencias/CU17-P01.json">Registro JSON</a> · <a href="evidencias/CU17-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/caja&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;47ecc5f3-141b-46b8-9372-46b2d0005035&quot;,
+        &quot;es_anticipo&quot;: 1,
+        &quot;id_propietario&quot;: 51,
+        &quot;id_metodo_pago&quot;: 1,
+        &quot;monto&quot;: 20,
+        &quot;concepto&quot;: &quot;QA Anticipo Pruebas&quot;,
+        &quot;observaciones&quot;: &quot;QA Anticipo Pruebas&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/caja&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;47ecc5f3-141b-46b8-9372-46b2d0005035&quot;,
+        &quot;es_anticipo&quot;: 1,
+        &quot;id_propietario&quot;: 51,
+        &quot;id_metodo_pago&quot;: 1,
+        &quot;monto&quot;: 20,
+        &quot;concepto&quot;: &quot;QA Anticipo Pruebas&quot;,
+        &quot;observaciones&quot;: &quot;QA Anticipo Pruebas&quot;
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: 20.00&quot;,
+    &quot;Operación aceptada (HTTP 200)&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU17-P01.png" alt="Evidencia CU17-P01"></details></article><article id="CU17-P02"><span class="tag ok">APROBADA</span><h2>CU17-P02 · Rechazar monto negativo y medio inexistente</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:56:54 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;monto&quot;: -5,
+  &quot;medio&quot;: 999999
+}</pre><h3>Resultado esperado</h3><p>No se registra el pago inválido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cobro</li><li>Enviar POST /caja/cobro</li><li>Enviar POST /caja/cobro</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación; Solicitud rechazada por validación</p><p><a href="evidencias/CU17-P02.json">Registro JSON</a> · <a href="evidencias/CU17-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;9eed8742-8f6a-49d1-8481-e7301f9290e2&quot;,
+        &quot;id_propietario&quot;: 51,
+        &quot;id_metodo_pago&quot;: 1,
+        &quot;monto&quot;: -5,
+        &quot;concepto&quot;: &quot;QA Inválido&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo monto debe ser al menos 0.01.&quot;,
+        &quot;errors&quot;: {
+          &quot;monto&quot;: [
+            &quot;El campo monto debe ser al menos 0.01.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;e7b85e6a-f3b4-49b7-98c0-4deb3dc3f169&quot;,
+        &quot;id_propietario&quot;: 51,
+        &quot;id_metodo_pago&quot;: 999999,
+        &quot;monto&quot;: 5,
+        &quot;concepto&quot;: &quot;QA Inválido&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El valor seleccionado para id metodo pago no es válido.&quot;,
+        &quot;errors&quot;: {
+          &quot;id_metodo_pago&quot;: [
+            &quot;El valor seleccionado para id metodo pago no es válido.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación&quot;,
+    &quot;Solicitud rechazada por validación&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU17-P02.png" alt="Evidencia CU17-P02"></details></article><article id="CU17-P03"><span class="tag ok">APROBADA</span><h2>CU17-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:55 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;id_propietario&quot;: 51,
+  &quot;monto&quot;: 1
+}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /caja/cobro</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU17-P03.json">Registro JSON</a> · <a href="evidencias/CU17-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_propietario&quot;: 51,
+        &quot;monto&quot;: 1
+      },
+      &quot;respuesta&quot;: {
+        &quot;error&quot;: &quot;Acceso denegado&quot;,
+        &quot;message&quot;: &quot;El rol actual no posee permisos en el servidor para acceder al recurso [caja].&quot;
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU17-P03.png" alt="Evidencia CU17-P03"></details></article><article id="CU17-P04"><span class="tag ok">APROBADA</span><h2>CU17-P04 · Verificar que reenviar el anticipo conserva un solo registro</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:58:43 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;concepto&quot;: &quot;QA Anticipo Pruebas&quot;
+}</pre><h3>Resultado esperado</h3><p>El historial conserva un único anticipo de 20 después del reenvío.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja?search=QA%20Anticipo%20Pruebas</li><li>Enviar POST /caja/cobro</li><li>Abrir /caja?search=QA%20Anticipo%20Pruebas</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: 20.00; Un registro antes y después; importe 20.00</p><p><a href="evidencias/CU17-P04.json">Registro JSON</a> · <a href="evidencias/CU17-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja?search=QA%20Anticipo%20Pruebas&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/caja&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;47ecc5f3-141b-46b8-9372-46b2d0005035&quot;,
+        &quot;es_anticipo&quot;: 1,
+        &quot;id_propietario&quot;: 51,
+        &quot;id_metodo_pago&quot;: 1,
+        &quot;monto&quot;: 20,
+        &quot;concepto&quot;: &quot;QA Anticipo Pruebas&quot;,
+        &quot;observaciones&quot;: &quot;QA Anticipo Pruebas&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja?search=QA%20Anticipo%20Pruebas&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: 20.00&quot;,
+    &quot;Un registro antes y después; importe 20.00&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU17-P04.png" alt="Evidencia CU17-P04"></details></article><article id="CU17-P05"><span class="tag ok">APROBADA</span><h2>CU17-P05 · Cobrar cargo con dos medios de pago</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:58:47 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;cargo&quot;: 5,
+  &quot;monto&quot;: 90,
+  &quot;efectivo&quot;: 40,
+  &quot;QR&quot;: 50
+}</pre><h3>Resultado esperado</h3><p>El cargo se liquida con dos pagos y conserva sus comprobantes.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cobro?id_cargo=5</li><li>Enviar POST /caja/cobro</li><li>Abrir /caja?search=QA%20Pago%20dividido%20Pruebas</li><li>Abrir /caja/cargos</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: 90.00; Visible: Saldo Bs 0.00</p><p><a href="evidencias/CU17-P05.json">Registro JSON</a> · <a href="evidencias/CU17-P05.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro?id_cargo=5&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cobro&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/caja&quot;,
+      &quot;datos&quot;: {
+        &quot;clave_operacion&quot;: &quot;3a8f64cc-aacf-4281-8c85-ecc6e27ed5cb&quot;,
+        &quot;id_cargo&quot;: 5,
+        &quot;id_propietario&quot;: 51,
+        &quot;id_metodo_pago&quot;: 1,
+        &quot;id_segundo_metodo&quot;: 4,
+        &quot;monto_segundo_metodo&quot;: 50,
+        &quot;monto&quot;: 90,
+        &quot;concepto&quot;: &quot;QA Pago dividido Pruebas&quot;,
+        &quot;referencia&quot;: &quot;QA-QR-261204&quot;,
+        &quot;observaciones&quot;: &quot;QA Pago dividido Pruebas&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja?search=QA%20Pago%20dividido%20Pruebas&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cargos&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: 90.00&quot;,
+    &quot;Visible: Saldo Bs 0.00&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU17-P05.png" alt="Evidencia CU17-P05"></details></article><article id="CU17-P06"><span class="tag ok">APROBADA</span><h2>CU17-P06 · Consultar comprobante del pago dividido</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:58:57 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;pago&quot;: 32,
+  &quot;efectivo&quot;: 40,
+  &quot;QR&quot;: 50,
+  &quot;total&quot;: 90
+}</pre><h3>Resultado esperado</h3><p>El comprobante desglosa 40 en efectivo y 50 en QR; el cargo queda saldado.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja?search=QA%20Pago%20dividido%20Pruebas</li><li>Abrir /caja/cargos</li></ol><h3>Resultado obtenido</h3><p>Visible: 90.00; Visible: Saldo Bs 0.00; Comprobante: efectivo 40.00 + QR 50.00 = 90.00; cargo saldado</p><p><a href="evidencias/CU17-P06.json">Registro JSON</a> · <a href="evidencias/CU17-P06.png">Captura</a> · <a href="evidencias/CU17-P06.html">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja?search=QA%20Pago%20dividido%20Pruebas&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/pagos/32/comprobante?formato=html&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cargos&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: 90.00&quot;,
+    &quot;Visible: Saldo Bs 0.00&quot;,
+    &quot;Comprobante: efectivo 40.00 + QR 50.00 = 90.00; cargo saldado&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU17-P06.png" alt="Evidencia CU17-P06"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

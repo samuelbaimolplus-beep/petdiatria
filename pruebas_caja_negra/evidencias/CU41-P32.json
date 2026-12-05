@@ -1,0 +1,36 @@
+{
+  "id": "CU41-P32",
+  "cu": "CU41",
+  "nombre": "Exportar DOCX con dependencia ZIP habilitada",
+  "rol": "admin",
+  "datos": {
+    "formato": "docx"
+  },
+  "esperado": "El documento Office se genera y contiene un contenedor ZIP válido.",
+  "pasos": [
+    "Abrir /reportes"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/reportes",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/reportes/exportar/ventas?formato=docx",
+      "estado": 200,
+      "tipoContenido": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "bytes": 1700
+    }
+  ],
+  "comprobaciones": [
+    "Documento Office válido; 1700 bytes"
+  ],
+  "fecha": "2026-12-05T04:58:13.453Z",
+  "estado": "APROBADA",
+  "archivo": "evidencias/CU41-P32.docx",
+  "obtenido": "Documento Office válido; 1700 bytes",
+  "textoVisible": "Resumen de reportes\nVacunaciones\nPacientes atendidos\nVentas del Pet Shop\nAdministración\nReportes\nReportes\n\nMétricas operativas, financieras y de rendimiento clínico en tiempo real\n\nImprimir Reporte\nReportes personalizados\nVacunaciones\nPacientes atendidos\nBuscar reporte o módulo\nVentas del Pet Shop\nInventario y ventas\nCitas y pacientes\nAgenda y Atención\nDetalle de pagos\nCaja y Pagos\nEgresos de caja\nCaja y Pagos\nCierres y arqueos\nCaja y Pagos\nPacientes por especie y raza\nClientes y Mascotas\nCompras por proveedor\nCompras y Proveedores\nInternaciones y altas\nGestión Clínica\nCatálogo de inventario\nInventario y Productos\nLotes y vencimientos\nInventario y Productos\nMovimientos de inventario\nInventario y Productos\nAtenciones estéticas\nServicios Especiales\nVisitas y traslados\nServicios Especiales\nUnidades móviles\nServicios Especiales\nDirectorio de profesionales\nServicios Profesionales\nTurnos de profesionales\nServicios Profesionales\nResumen de atenciones\nReportes Generales\nIngresos\nVentas del período\nProductos con stock crítico\nRANGO RÁPIDO:\nHoy\nÚltimos 7 días\nMes Actual\nDesde:\nHasta:\nAplicar\nINGRESOS DEL PERÍODO\n\nBs. 20.00\n\n1 cobro(s) realizados\nATENCIONES MÉDICAS\n\n4\n\n3 concluidas con éxito\nINMUNIZACIONES\n\n0\n\nDosis registradas\nSTOCK CRÍTICO\n\n8\n\n0 lotes por vencer\nVentas e ingresos\nAtenciones y Vacunas\nInventario y Lotes Críticos\nEvolución de Ingresos CU41\n\nComportamiento financiero en el rango de fechas seleccionado\n\nDescargar ingresos\nMétodos de Pago\n\nDistribución porcentual de recaudación\n\nTotal Recaudado:\nBs. 20.00\nVentas del período: Bs. 280.00\n\nProductos vendidos y servicios de atenciones finalizadas; los pagos se muestran por separado arriba.\n\nDescargar ventas\nTipo\tOperación\tFecha\tConceptos\tMonto (Bs.)\nServicios\t#32\t2026-12-05 00:57:59\tQA Baño 261204 × 1\t50.00\nServicios\t#31\t2026-12-05 00:57:54\tQA Consulta 261204 × 1; QA Servicio Registrado × 2\t230.00",
+  "captura": "evidencias/CU41-P32.png"
+}

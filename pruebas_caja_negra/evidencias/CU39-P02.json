@@ -1,0 +1,74 @@
+{
+  "id": "CU39-P02",
+  "cu": "CU39",
+  "nombre": "Rechazar salida superior al stock y ajuste sin motivo",
+  "rol": "admin",
+  "datos": {
+    "cantidad": 999999
+  },
+  "esperado": "Se rechaza la salida que dejaría stock negativo y se exige justificación.",
+  "pasos": [
+    "Abrir /petshop/movimientos",
+    "Enviar POST /petshop/movimientos",
+    "Enviar POST /petshop/movimientos"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/petshop/movimientos",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/petshop/movimientos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "b53d9e2f-cf51-4432-a50d-d32e69d2fd45",
+        "id_producto": 22,
+        "tipo_movimiento": "SALIDA",
+        "cantidad": 999999,
+        "motivo": "AJUSTE",
+        "justificacion": "QA Stock insuficiente"
+      },
+      "respuesta": {
+        "message": "Existencia insuficiente; no se permite saldo negativo.",
+        "errors": {
+          "cantidad": [
+            "Existencia insuficiente; no se permite saldo negativo."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/petshop/movimientos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "clave_operacion": "de2b3827-ca0a-4427-9ad0-7125305c9546",
+        "id_producto": 22,
+        "tipo_movimiento": "ENTRADA",
+        "cantidad": 1,
+        "motivo": "AJUSTE"
+      },
+      "respuesta": {
+        "message": "El campo justificacion es obligatorio.",
+        "errors": {
+          "justificacion": [
+            "El campo justificacion es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación",
+    "Solicitud rechazada por validación: justificacion"
+  ],
+  "fecha": "2026-12-05T04:56:38.192Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación; Solicitud rechazada por validación: justificacion",
+  "textoVisible": "Productos\nVentas\nMovimientos\n← Volver al catálogo\nMovimientos del Pet Shop\nEntradas, salidas, bajas y ajustes; historial conservado\nLotes y vencimientos\nProducto\nTodos\nAcondicionador\nArena aglomerante 4 kg\nCepillo doble para pelaje\nCollar Antipulgas\nCorrea ajustable talla M\nJuguete mordedor\nQA Producto Pruebas\nShampoo Antipulgas\nTipo\nTodos\nENTRADA\nSALIDA\nMotivo\nTodos\nINICIAL\nCOMPRA\nVENTA\nUSO_ATENCION\nAJUSTE\nBAJA_DANO\nBAJA_VENCIMIENTO\nREGULARIZACION\nDesde\nHasta\nResponsable\nTodos\nJuan Perez\nSofia Garcia\nClara Méndez\nÓscar Gallego\nFiltrar\nFecha\tProducto / lote\tTipo y motivo\tCantidad\tOrigen\tResponsable / justificación\n2026-12-05 00:56:37\tQA Producto Pruebas\nSin lote\tENTRADA\nAJUSTE\t2.00\t#36\tÓscar\nQA Ajuste CU39\n2026-12-05 00:45:04\tQA Producto Pruebas\nSin lote\tENTRADA\nINICIAL\t100.00\t#34\tÓscar\nExistencia inicial al registrar el producto\n2026-11-21 16:00:00\tCorrea ajustable talla M\nSin lote\tSALIDA\nBAJA_DANO\t-1.00\t#32\tClara\nConteo de demostración: una unidad separada por cierre defectuoso.\n2026-11-16 10:55:00\tCorrea ajustable talla M\nSin lote\tSALIDA\nVENTA\t-1.00\t#22\nDetalle de venta #10\tClara\n\n2026-11-14 09:55:00\tCepillo doble para pelaje\nSin lote\tSALIDA\nVENTA\t-1.00\t#21\nDetalle de venta #9\tClara\n\n2026-11-14 10:55:00\tArena aglomerante 4 kg\nSin lote\tSALIDA\nVENTA\t-1.00\t#19\nDetalle de venta #8\tClara\n\n2026-11-13 09:55:00\tArena aglomerante 4 kg\nSin lote\tSALIDA\nVENTA\t-2.00\t#18\nDetalle de venta #7\tClara\n\n2026-11-11 10:00:00\tCorrea ajustable talla M\nSin lote\tENTRADA\nCOMPRA\t9.00\t#16\nDetalle de compra #13\tClara\n\n2026-11-11 10:00:00\tCepillo doble para pelaje\nSin lote\tENTRADA\nCOMPRA\t11.00\t#15\nDetalle de compra #12\tClara\n\n2026-11-11 10:00:00\tArena aglomerante 4 kg\nSin lote\tENTRADA\nCOMPRA\t18.00\t#14\nDetalle de compra #11\tClara\n\n2026-01-20 11:00:00\tCollar Antipulgas\nSin lote\tSALIDA\nVENTA\t-1.00\t#6\nDetalle de venta #1\tJuan\n\nRegistrar ajuste o baja CU39\nCompras, ventas y consumos generan su movimiento desde la operación correspondiente.\nProducto *\nSelecciona\nAcondicionador\nArena aglomerante 4 kg\nCepillo doble para pelaje\nCollar Antipulgas\nCorrea ajustable talla M\nJuguete mordedor\nQA Producto Pruebas\nShampoo Antipulgas\nLote\nSin lote\nTipo *\nEntrada\nSalida\nCantidad *\nMotivo *\nAjuste justificado\nBaja por daño\nBaja por vencimiento\nMovimiento corregido (opcional)\nJustificación *\nGuardar movimiento",
+  "captura": "evidencias/CU39-P02.png"
+}

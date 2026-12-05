@@ -1,0 +1,52 @@
+{
+  "id": "CU17-P04",
+  "cu": "CU17",
+  "nombre": "Verificar que reenviar el anticipo conserva un solo registro",
+  "rol": "recepcion",
+  "datos": {
+    "concepto": "QA Anticipo Pruebas"
+  },
+  "esperado": "El historial conserva un único anticipo de 20 después del reenvío.",
+  "pasos": [
+    "Abrir /caja?search=QA%20Anticipo%20Pruebas",
+    "Enviar POST /caja/cobro",
+    "Abrir /caja?search=QA%20Anticipo%20Pruebas"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja?search=QA%20Anticipo%20Pruebas",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cobro",
+      "estado": 200,
+      "redireccion": "/caja",
+      "datos": {
+        "clave_operacion": "47ecc5f3-141b-46b8-9372-46b2d0005035",
+        "es_anticipo": 1,
+        "id_propietario": 51,
+        "id_metodo_pago": 1,
+        "monto": 20,
+        "concepto": "QA Anticipo Pruebas",
+        "observaciones": "QA Anticipo Pruebas"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/caja?search=QA%20Anticipo%20Pruebas",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: 20.00",
+    "Un registro antes y después; importe 20.00"
+  ],
+  "fecha": "2026-12-05T04:58:43.426Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: 20.00; Un registro antes y después; importe 20.00",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nCaja y Cobros\n\nControl de ingresos, cobro de atenciones, egresos de caja chica y arqueo.\n\nHistorial de PayPal\nCU37\nCuentas por Cobrar\nRegistrar Egreso\nNuevo Cobro\n\nINGRESOS HOY\n\nBs 20.00\n\nCobrado en la jornada\n\nEGRESOS HOY\n\nBs 0.00\n\nGastos caja chica\n\nSALDO NETO\n\nBs 20.00\n\nIngresos - Egresos\n\nPOR COBRAR\n\n5\n\nFinalizadas sin liquidar\n\nESTADO DE CAJA\n\nAbierta\nMovimientos activos\n\nTurno de caja activo\n\nTodos los métodos\nEFECTIVO\nTARJETA_CREDITO\nTARJETA_DEBITO\nQR\nPAYPAL SANDBOX\nTodos los estados\nCompletado\nAnulado\nFiltrar\nLimpiar\nRECIBO\tFECHA Y HORA\tCLIENTE / PACIENTE\tCONCEPTO\tMÉTODO DE PAGO\tMONTO TOTAL\tESTADO\tACCIONES\n#REC-00031\t05/12/2026 00:56\t\nQA Propietario Pruebas\n\tQA Anticipo Pruebas\t\nEfectivo\n\tBs 20.00\tCompletado\t\nDescargar\nEgresos de Caja Chica Recientes\n\nGastos operativos menores y salidas de efectivo registradas\n\nNuevo Egreso\nFECHA Y HORA\tCONCEPTO\tCATEGORÍA\tCOMPROBANTE\tREGISTRADO POR\tESTADO\tMONTO\nNo hay egresos de caja chica registrados recientemente.",
+  "captura": "evidencias/CU17-P04.png"
+}

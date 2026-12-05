@@ -1,0 +1,26 @@
+{
+  "id": "CU18-P02",
+  "cu": "CU18",
+  "nombre": "Restricción de permisos",
+  "rol": "vet",
+  "datos": {},
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Abrir /caja/cierre"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cierre",
+      "estado": 403
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:56:56.582Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "CÓDIGO 403\nAcceso Restringido\n\nTu rol actual no tiene autorización para ingresar a este módulo. Si consideras que deberías tener acceso, consulta con el Administrador de la clínica.\n\nVolver al Panel principal\nRegresar",
+  "captura": "evidencias/CU18-P02.png"
+}

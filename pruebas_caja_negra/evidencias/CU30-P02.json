@@ -1,0 +1,69 @@
+{
+  "id": "CU30-P02",
+  "cu": "CU30",
+  "nombre": "Bloqueo superpuesto o que afecta cita",
+  "rol": "recepcion",
+  "datos": {
+    "rango": "14:30-15:30 y 09:30-10:30"
+  },
+  "esperado": "El sistema rechaza ambas superposiciones.",
+  "pasos": [
+    "Enviar POST /citas/bloqueos",
+    "Enviar POST /citas/bloqueos"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/citas/bloqueos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "id_profesional": 46,
+        "fecha_inicio": "2026-12-12",
+        "hora_inicio": "14:30",
+        "fecha_fin": "2026-12-12",
+        "hora_fin": "15:30",
+        "motivo": "QA Repetido"
+      },
+      "respuesta": {
+        "message": "El período se superpone con otro bloqueo.",
+        "errors": {
+          "fecha_hora_inicio": [
+            "El período se superpone con otro bloqueo."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/citas/bloqueos",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "id_profesional": 46,
+        "fecha_inicio": "2026-12-12",
+        "hora_inicio": "09:30",
+        "fecha_fin": "2026-12-12",
+        "hora_fin": "10:30",
+        "motivo": "QA Conflicto cita"
+      },
+      "respuesta": {
+        "message": "Debe reprogramar primero la cita #46.",
+        "errors": {
+          "fecha_hora_inicio": [
+            "Debe reprogramar primero la cita #46."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación",
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:46:54.418Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación; Solicitud rechazada por validación",
+  "textoVisible": "Profesionales\n/\nAlberto Domenech\nAlberto Domenech\nActivo\n\nEspecialidad: Veterinaria general · Matrícula: QA-vet-261204\n\nVolver\nDatos Generales y Profesionales\nServicios asignados (2)\nHorarios de trabajo (7)\nBloqueos y Ausencias (1)\nModificar períodos de ausencia\nEditar bloqueo #5 — QA Bloqueo Pruebas\nHistorial de Bloqueos y Ausencias CU30\n\nVacaciones, licencias o permisos que impiden agendar citas.\n\nBloqueo\n\n12 dic. 2026, 14:00 — 12 dic. 2026, 15:00\n\nMotivo: QA Bloqueo Pruebas",
+  "captura": "evidencias/CU30-P02.png"
+}

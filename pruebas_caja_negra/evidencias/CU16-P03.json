@@ -1,0 +1,44 @@
+{
+  "id": "CU16-P03",
+  "cu": "CU16",
+  "nombre": "Impedir descuento de recepción sin autorización",
+  "rol": "recepcion",
+  "datos": {
+    "monto": 100,
+    "descuento": 10
+  },
+  "esperado": "El descuento requiere autorización de administrador.",
+  "pasos": [
+    "Abrir /caja/cargos",
+    "Enviar POST /caja/cargos"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cargos",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cargos",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "id_propietario": 51,
+        "concepto": "QA Descuento no autorizado",
+        "monto": 100,
+        "descuento": 10
+      },
+      "respuesta": {
+        "message": "Error en la petición.",
+        "status": 403
+      }
+    }
+  ],
+  "comprobaciones": [],
+  "fecha": "2026-12-05T04:57:49.017Z",
+  "estado": "APROBADA",
+  "obtenido": "Verificaciones del escenario satisfechas.",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nVolver a Caja\nCargos y anticipos CU16 CU17\nRegistrar anticipo\nAgregar cargo\nCargos registrados\n\nQA Cargo Pruebas · QA Propietario Pruebas\n\nMonto Bs 100.00 · Descuento Bs 10.00 · Saldo Bs 90.00\n\nCobrar o aplicar anticipo\nEditar cargo\n\nDesparasitacion · Carlos Mendoza\n\nMonto Bs 150.00 · Descuento Bs 10.00 · Saldo Bs 140.00\n\nCobrar o aplicar anticipo\nEditar cargo\n\nBaño y Corte · Maria Lopez\n\nMonto Bs 130.00 · Descuento Bs 0.00 · Saldo Bs 130.00\n\nCobrar o aplicar anticipo\nEditar cargo\n\nConsulta Veterinaria · Juan Perez\n\nMonto Bs 100.00 · Descuento Bs 0.00 · Saldo Bs 0.00\n\nAnticipos registrados\n\nRecibo #31 · QA Propietario Pruebas · Disponible Bs 20.00",
+  "captura": "evidencias/CU16-P03.png"
+}

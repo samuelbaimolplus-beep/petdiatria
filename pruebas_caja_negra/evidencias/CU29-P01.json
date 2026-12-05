@@ -1,0 +1,50 @@
+{
+  "id": "CU29-P01",
+  "cu": "CU29",
+  "nombre": "Registrar turno contiguo",
+  "rol": "admin",
+  "datos": {
+    "dia": 1,
+    "desde": "18:00",
+    "hasta": "19:00"
+  },
+  "esperado": "El turno válido se agrega sin superposición.",
+  "pasos": [
+    "Abrir /profesionales/47",
+    "Enviar POST /profesionales/47/horario",
+    "Abrir /profesionales/47"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/profesionales/47",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/profesionales/47/horario",
+      "estado": 200,
+      "redireccion": "/profesionales/47",
+      "datos": {
+        "dia_semana": 1,
+        "hora_inicio": "18:00",
+        "hora_fin": "19:00",
+        "estado": "ACTIVO"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/profesionales/47",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Turno contiguo hasta 19:00 conservado"
+  ],
+  "fecha": "2026-12-05T04:45:26.880Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Turno contiguo hasta 19:00 conservado",
+  "textoVisible": "Profesionales\n/\nAlba Collado\nAlba Collado Archuleta\nActivo\n\nEspecialidad: Estética · Matrícula: QA-spa-261204\n\nVolver\nDesactivar (Baja Lógica)\nDatos Generales y Profesionales\nServicios asignados (2)\nHorarios de trabajo (8)\nBloqueos y Ausencias (0)\nConsultar disponibilidad\nAusencias y bloqueos\nHorarios de trabajo CU29\n\nDías y franjas horarias en las que el especialista atiende citas.\n\nAgregar Turno\nDÍA DE LA SEMANA\tHORA INICIO\tHORA FIN\tESTADO\tACCIÓN\nLunes\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nMartes\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nMiércoles\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nJueves\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nViernes\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nSábado\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nDomingo\t08:00\t18:00\tActivo\t\nEditar turno\nEliminar\n\nLunes\t18:00\t19:00\tActivo\t\nEditar turno\nEliminar\nModificar períodos de ausencia",
+  "captura": "evidencias/CU29-P01.png"
+}

@@ -1,0 +1,77 @@
+{
+  "id": "CU21-P02",
+  "cu": "CU21",
+  "nombre": "Rechazar servicio clínico y unidad ocupada",
+  "rol": "recepcion",
+  "datos": {
+    "servicio": "clínico; unidad ocupada"
+  },
+  "esperado": "No se programa un domicilio clínico ni se reserva una unidad en el mismo intervalo.",
+  "pasos": [
+    "Enviar POST /domicilios",
+    "Enviar POST /domicilios"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "id_profesional": 48,
+        "id_vehiculo": 5,
+        "fecha": "2026-12-12",
+        "hora": "09:00",
+        "direccion": "QA Domicilio de atención",
+        "referencia": "QA Portón principal",
+        "servicios": [
+          12
+        ]
+      },
+      "respuesta": {
+        "message": "El valor seleccionado para servicios.0 no es válido.",
+        "errors": {
+          "servicios.0": [
+            "El valor seleccionado para servicios.0 no es válido."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/domicilios",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22,
+        "id_profesional": 47,
+        "id_vehiculo": 5,
+        "fecha": "2026-12-12",
+        "hora": "09:00",
+        "direccion": "QA Domicilio de atención",
+        "referencia": "QA Portón principal",
+        "servicios": [
+          13
+        ]
+      },
+      "respuesta": {
+        "message": "La unidad móvil no está disponible durante todo el intervalo. Elija otra unidad u horario.",
+        "errors": {
+          "id_vehiculo": [
+            "La unidad móvil no está disponible durante todo el intervalo. Elija otra unidad u horario."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación",
+    "Solicitud rechazada por validación: id_vehiculo"
+  ],
+  "fecha": "2026-12-05T04:47:10.724Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación; Solicitud rechazada por validación: id_vehiculo",
+  "textoVisible": "Solicitudes a domicilio CU21\n\nEstética móvil: el vehículo acondicionado llega al domicilio y la mascota recibe allí su atención.\n\nUnidades móviles CU22\nNueva solicitud CU21\n\nSERVICIOS HOY\n\n0\n\nProgramados para esta jornada\n\nEN RUTA\n\n0\n\nVehículos en desplazamiento\n\nPOR DESPACHAR\n\n4\n\nEn espera de salida\n\nCOMPLETADOS\n\n0\n\nServicios finalizados\n\nTodos los estados\nPendiente\nEn Ruta\nEn domicilio\nEn atención\nCompletado\nCancelado\nFiltrar\nLimpiar\nID / FECHA\tPACIENTE Y TUTOR\tDIRECCIÓN Y REFERENCIAS\tSERVICIOS\tCOSTO A DOMICILIO\tESTADO\tACCIÓN\n\n#DOM-6\n12/12/2026 09:00\n\t\n🐾 QA Paciente 261204\nJavier Delatorre · 78538662\n\t\nQA Domicilio de atención\n\nUnidad: QA261204\n\nRef: QA Portón principal\n\t\nQA Baño 261204\n\tBs. 30.00\tPENDIENTE\t\nIniciar desplazamiento\nCancelar solicitud",
+  "captura": "evidencias/CU21-P02.png"
+}

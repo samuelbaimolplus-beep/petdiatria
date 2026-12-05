@@ -1,0 +1,28 @@
+{
+  "id": "CU01-P02",
+  "cu": "CU01",
+  "nombre": "Inicio de sesión con credenciales válidas",
+  "rol": "admin",
+  "datos": {
+    "rol": "admin"
+  },
+  "esperado": "La cuenta activa accede con su rol asignado.",
+  "pasos": [
+    "Abrir /perfil"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/perfil",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Visible: qa_admin_261204"
+  ],
+  "fecha": "2026-12-05T04:44:09.595Z",
+  "estado": "APROBADA",
+  "obtenido": "Visible: qa_admin_261204",
+  "textoVisible": "Usuario\nMi Cuenta & Seguridad\nPerfil y Seguridad de la Cuenta\n\nGestiona tus datos de acceso, correo enlazado para códigos OTP y cambio de contraseña.\n\nQA\nÓscar Gallego Rendón\n\n@qa_admin_261204\n\nADMIN\n\nEstado de Cuenta: ACTIVO\n\nÚltimo Acceso: 05/12/2026 00:44\n\nEnlace de Seguridad OTP\n\nMantén siempre actualizado tu correo electrónico personal o profesional. Si alguna vez olvidas tu clave, el código OTP de verificación se enviará a esa dirección.\n\nCorreo Electrónico y Contacto\n\nDirección enlazada para autenticación de seguridad y códigos OTP.\n\nEnlazado a OTP\nCorreo Electrónico (Para recuperación OTP) *\n\nA este correo llegarán los códigos OTP\n\nTeléfono de Contacto\nGuardar Datos de Contacto\nCambiar Contraseña\n\nActualiza tu contraseña periódicamente para mantener tu cuenta protegida.\n\nContraseña Actual *\nNueva Contraseña *\n\nMínimo 8 caracteres\n\nConfirmar Nueva Contraseña *\nActualizar Contraseña\nAutenticación de Dos Factores (2FA)\n\nCompatible con Google Authenticator, Microsoft Authenticator y 1Password.\n\nNo configurado\n\nPara activar 2FA, escanea el siguiente código QR con Google Authenticator o ingresa la clave manual. Luego escribe el código de 6 dígitos que genera la app para confirmar.\n\nPaso 1: Escanea el código o escribe la clave secreta\n\nClave secreta manual:\n\nIOZ3ITEWJ26K5DGL\n\nPaso 2: Confirma el código de 6 dígitos\n\nActivar 2FA",
+  "captura": "evidencias/CU01-P02.png"
+}

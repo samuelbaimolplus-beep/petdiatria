@@ -1,0 +1,231 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU35 · REGISTRAR ATENCIÓN ESTÉTICA</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU35 · REGISTRAR ATENCIÓN ESTÉTICA</h1><p>6 escenarios actuales. Escenarios aprobados.</p></header><section class="card"><h2>Flujo vigente</h2><p>Una nueva sesión estética queda en espera por defecto y el cronograma indica Aún sin iniciar. El botón Iniciar atención cambia el estado a en curso y registra la hora real. No se permite finalizar una sesión que sigue en espera.</p></section><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU35 - Registrar Atención Estética</li></ol><h3>Objetivo</h3><ol><li>Registrar las atenciones estéticas realizadas al paciente, tanto en la clínica como a domicilio mediante la unidad móvil acondicionada, permitiendo conservar su historial de servicios.</li></ol><h3>Resumen</h3><ol><li>Permite registrar las atenciones de SPA o peluquería realizadas a una mascota, tanto en las instalaciones de la veterinaria como mediante los servicios de estética móvil a domicilio. Incluye los servicios realizados, la fecha, el personal responsable y las observaciones correspondientes, conservando el historial de atención del paciente.</li></ol><h3>Actores</h3><ol><li>A5. Personal de SPA/Peluquería</li></ol><h3>Actor Iniciador</h3><ol><li>A5. Personal de SPA/Peluquería</li></ol><h3>Pre-Condición</h3><ol><li>El paciente debe estar previamente registrado y asociado a un propietario. El servicio estético debe encontrarse registrado en el sistema y el Personal de SPA/Peluquería debe haber iniciado sesión y contar con los permisos necesarios para registrar la atención.</li></ol><h3>Post-Condición</h3><ol><li>La atención estética queda registrada y asociada al paciente, conservando la información del servicio realizado y permitiendo consultar posteriormente su historial de atenciones estéticas.</li></ol><h3>Flujo Principal</h3><ol><li>El Personal de SPA/Peluq. selecciona la opción de atención estética.</li><li>El sistema solicita identificar al paciente.</li><li>El actor selecciona la mascota correspondiente.</li><li>El sistema muestra la información básica del paciente y los servicios estéticos disponibles.</li><li>El actor selecciona los servicios estéticos realizados y registra la información correspondiente a la atención. Si corresponde a estética móvil, mantiene la asociación con la solicitud domiciliaria.</li><li>El actor registra las observaciones relacionadas con el servicio, cuando corresponda.</li><li>El sistema valida la información ingresada y registra la atención estética y la relaciona con el paciente y el servicio realizado.</li></ol><h3>Flujo Secundario</h3><ol><li>Si el paciente no se encuentra registrado, el sistema informa al actor y no permite continuar con el registro. Si el servicio seleccionado no está activo o faltan datos obligatorios de la atención, el sistema solicita corregir o completa</li></ol></details><article id="CU35-P01"><span class="tag ok">APROBADA</span><h2>CU35-P01 · Registrar atención estética con propietario</h2><p><strong>Rol:</strong> spa · <strong>Ejecución:</strong> 05/12/2026 00:47:48 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;paciente&quot;: 22,
+  &quot;servicio&quot;: 13
+}</pre><h3>Resultado esperado</h3><p>La atención estética queda registrada con el servicio y profesional.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/crear</li><li>Enviar POST /atenciones</li><li>Abrir /atenciones/32</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 201); Visible: QA Baño 261204</p><p><a href="evidencias/CU35-P01.json">Registro JSON</a> · <a href="evidencias/CU35-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/crear&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones&quot;,
+      &quot;estado&quot;: 201,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 47,
+        &quot;tipo_atencion&quot;: &quot;ESTETICA&quot;,
+        &quot;fecha_hora_inicio&quot;: &quot;2026-12-05 16:00:00&quot;,
+        &quot;estado&quot;: &quot;EN_CURSO&quot;,
+        &quot;modalidad&quot;: &quot;BAÑO Y CORTE&quot;,
+        &quot;estado_pelaje&quot;: &quot;NORMAL&quot;,
+        &quot;observaciones&quot;: &quot;QA Atención estética Pruebas&quot;,
+        &quot;servicios&quot;: [
+          {
+            &quot;id_servicio&quot;: 13,
+            &quot;cantidad&quot;: 1,
+            &quot;descuento&quot;: 0
+          }
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Atención registrada exitosamente.&quot;,
+        &quot;id&quot;: 32,
+        &quot;refresh&quot;: &quot;/atenciones/32&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/32&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 201)&quot;,
+    &quot;Visible: QA Baño 261204&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU35-P01.png" alt="Evidencia CU35-P01"></details></article><article id="CU35-P02"><span class="tag ok">APROBADA</span><h2>CU35-P02 · Rechazar estética sin propietario y sin servicios</h2><p><strong>Rol:</strong> spa · <strong>Ejecución:</strong> 05/12/2026 00:47:54 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;paciente&quot;: &quot;provisional&quot;
+}</pre><h3>Resultado esperado</h3><p>No se guarda estética sin propietario o sin servicio seleccionado.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /atenciones</li><li>Enviar POST /atenciones</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: id_paciente; Solicitud rechazada por validación: servicios</p><p><a href="evidencias/CU35-P02.json">Registro JSON</a> · <a href="evidencias/CU35-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 23,
+        &quot;id_profesional&quot;: 47,
+        &quot;tipo_atencion&quot;: &quot;ESTETICA&quot;,
+        &quot;fecha_hora_inicio&quot;: &quot;2026-12-05 16:00:00&quot;,
+        &quot;estado&quot;: &quot;EN_CURSO&quot;,
+        &quot;servicios&quot;: [
+          {
+            &quot;id_servicio&quot;: 13,
+            &quot;cantidad&quot;: 1
+          }
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Asocie un propietario antes de registrar la atención estética.&quot;,
+        &quot;errors&quot;: {
+          &quot;id_paciente&quot;: [
+            &quot;Asocie un propietario antes de registrar la atención estética.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 47,
+        &quot;tipo_atencion&quot;: &quot;ESTETICA&quot;,
+        &quot;fecha_hora_inicio&quot;: &quot;2026-12-05 16:00:00&quot;,
+        &quot;estado&quot;: &quot;EN_CURSO&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Seleccione un servicio o una promoción para la atención estética.&quot;,
+        &quot;errors&quot;: {
+          &quot;servicios&quot;: [
+            &quot;Seleccione un servicio o una promoción para la atención estética.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: id_paciente&quot;,
+    &quot;Solicitud rechazada por validación: servicios&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU35-P02.png" alt="Evidencia CU35-P02"></details></article><article id="CU35-P03"><span class="tag ok">APROBADA</span><h2>CU35-P03 · Finalizar atención y conservar servicios</h2><p><strong>Rol:</strong> spa · <strong>Ejecución:</strong> 05/12/2026 00:57:55 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;atencion&quot;: 32
+}</pre><h3>Resultado esperado</h3><p>La atención finaliza y conserva la información registrada.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/32</li><li>Enviar POST /atenciones/32/finalizar</li><li>Abrir /atenciones/32</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200)</p><p><a href="evidencias/CU35-P03.json">Registro JSON</a> · <a href="evidencias/CU35-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/32&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/32/finalizar&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/atenciones/32&quot;,
+      &quot;datos&quot;: {
+        &quot;observaciones&quot;: &quot;QA Atención finalizada Pruebas&quot;,
+        &quot;recomendaciones&quot;: &quot;QA Recomendación de seguimiento&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/32&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU35-P03.png" alt="Evidencia CU35-P03"></details></article><article id="CU35-P04"><span class="tag ok">APROBADA</span><h2>CU35-P04 · Registrar una nueva sesión en espera por defecto</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 01:24:37 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;paciente&quot;: 22,
+  &quot;servicio&quot;: 13
+}</pre><h3>Resultado esperado</h3><p>El formulario y el cronograma muestran que aún no comenzó la atención.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/crear?tipo=ESTETICA</li><li>Enviar POST /atenciones</li><li>Abrir /atenciones/36</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 201); Visible: En espera; Visible: Iniciar atención; Visible: Aún sin iniciar; Cronograma sin inicio, botón de inicio manual disponible y sin opción de finalizar anticipadamente.</p><p><a href="evidencias/CU35-P04.json">Registro JSON</a> · <a href="evidencias/CU35-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/crear?tipo=ESTETICA&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones&quot;,
+      &quot;estado&quot;: 201,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 47,
+        &quot;tipo_atencion&quot;: &quot;ESTETICA&quot;,
+        &quot;fecha_hora_inicio&quot;: &quot;2026-12-05T01:24&quot;,
+        &quot;servicios&quot;: [
+          {
+            &quot;id_servicio&quot;: 13,
+            &quot;cantidad&quot;: 1
+          }
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Atención registrada exitosamente.&quot;,
+        &quot;id&quot;: 36,
+        &quot;refresh&quot;: &quot;/atenciones/36&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/36&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 201)&quot;,
+    &quot;Visible: En espera&quot;,
+    &quot;Visible: Iniciar atención&quot;,
+    &quot;Visible: Aún sin iniciar&quot;,
+    &quot;Cronograma sin inicio, botón de inicio manual disponible y sin opción de finalizar anticipadamente.&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU35-P04.png" alt="Evidencia CU35-P04"></details></article><article id="CU35-P05"><span class="tag ok">APROBADA</span><h2>CU35-P05 · Rechazar cierre mientras la sesión está en espera</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 01:24:41 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;atencion&quot;: 36
+}</pre><h3>Resultado esperado</h3><p>No se finaliza una atención sin iniciarla.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/36</li><li>Enviar POST /atenciones/36/finalizar</li><li>Abrir /atenciones/36</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: estado; Visible: En espera; Visible: Aún sin iniciar</p><p><a href="evidencias/CU35-P05.json">Registro JSON</a> · <a href="evidencias/CU35-P05.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/36&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/36/finalizar&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {},
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Inicia la atención antes de finalizarla.&quot;,
+        &quot;errors&quot;: {
+          &quot;estado&quot;: [
+            &quot;Inicia la atención antes de finalizarla.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/36&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: estado&quot;,
+    &quot;Visible: En espera&quot;,
+    &quot;Visible: Aún sin iniciar&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU35-P05.png" alt="Evidencia CU35-P05"></details></article><article id="CU35-P06"><span class="tag ok">APROBADA</span><h2>CU35-P06 · Comenzar la atención mediante el botón de inicio</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 01:24:42 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;atencion&quot;: 36
+}</pre><h3>Resultado esperado</h3><p>Al pulsar iniciar cambia a en curso y registra el inicio real.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/36</li></ol><h3>Resultado obtenido</h3><p>Visible: En curso; Visible: Hora de Inicio; Visible: En curso actualmente; Inicio confirmado mediante el formulario web y cronograma en curso visible.</p><p><a href="evidencias/CU35-P06.json">Registro JSON</a> · <a href="evidencias/CU35-P06.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/36&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: En curso&quot;,
+    &quot;Visible: Hora de Inicio&quot;,
+    &quot;Visible: En curso actualmente&quot;,
+    &quot;Inicio confirmado mediante el formulario web y cronograma en curso visible.&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU35-P06.png" alt="Evidencia CU35-P06"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

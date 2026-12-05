@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de ventas · 2026-11-01 a 2026-12-05</title>
+    <style>
+        body { font: 10px DejaVu Sans, sans-serif; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th, td { border: 1px solid #aaa; padding: 4px; overflow-wrap: break-word; }
+        th { background: #eee; }
+            </style>
+<script id="browser-logger-active">
+(function() {
+    const ENDPOINT = '/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
+    function toSafeValue(value, seen) {
+        if (value === null || typeof value !== 'object') {
+            return value;
+        }
+        if (value instanceof Error) {
+            return { name: value.name, message: value.message, stack: value.stack };
+        }
+        // Date has no own enumerable keys, so the walk below would collapse it to {}.
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+        seen.add(value);
+        if (Array.isArray(value)) {
+            return value.map((item) => toSafeValue(item, seen));
+        }
+        const plain = {};
+        for (const key of Object.keys(value)) {
+            if (key === 'toJSON') continue;
+            try {
+                plain[key] = toSafeValue(value[key], seen);
+            } catch (e) {
+                plain[key] = '[Unreadable]';
+            }
+        }
+        return plain;
+    }
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        return JSON.stringify(toSafeValue(obj, new WeakSet()));
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: toSafeValue(event.reason, new WeakSet())
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+<body>
+        <h1>Reporte de ventas · 2026-11-01 a 2026-12-05</h1>
+        <div class="reporte-tabla">
+    <table>
+        <thead><tr><th>Tipo</th><th>ID operación</th><th>Fecha</th><th>Conceptos</th><th>Monto (Bs.)</th></tr></thead>
+        <tbody><tr><td>Servicios</td><td>22</td><td>2026-11-19 11:30:00</td><td>Control preventivo y seguimiento × 1</td><td>90.00</td></tr><tr><td>Servicios</td><td>21</td><td>2026-11-18 10:30:00</td><td>Control preventivo y seguimiento × 1</td><td>90.00</td></tr><tr><td>Servicios</td><td>26</td><td>2026-11-18 09:45:00</td><td>Baño y cepillado básico × 1</td><td>65.00</td></tr><tr><td>Servicios</td><td>25</td><td>2026-11-17 11:45:00</td><td>Baño y cepillado básico × 1</td><td>65.00</td></tr><tr><td>Servicios</td><td>20</td><td>2026-11-17 09:30:00</td><td>Control preventivo y seguimiento × 1</td><td>90.00</td></tr><tr><td>Servicios</td><td>19</td><td>2026-11-16 11:30:00</td><td>Control preventivo y seguimiento × 1</td><td>90.00</td></tr><tr><td>Productos</td><td>8</td><td>2026-11-16 10:55:00</td><td>Correa ajustable talla M × 1.00</td><td>35.00</td></tr><tr><td>Servicios</td><td>24</td><td>2026-11-16 10:45:00</td><td>Baño y cepillado básico × 1</td><td>65.00</td></tr><tr><td>Productos</td><td>6</td><td>2026-11-14 10:55:00</td><td>Arena aglomerante 4 kg × 1.00</td><td>49.00</td></tr><tr><td>Servicios</td><td>18</td><td>2026-11-14 10:30:00</td><td>Control preventivo y seguimiento × 1</td><td>90.00</td></tr><tr><td>Productos</td><td>7</td><td>2026-11-14 09:55:00</td><td>Cepillo doble para pelaje × 1.00</td><td>29.00</td></tr><tr><td>Servicios</td><td>23</td><td>2026-11-14 09:45:00</td><td>Baño y cepillado básico × 1</td><td>65.00</td></tr><tr><td>Productos</td><td>5</td><td>2026-11-13 09:55:00</td><td>Arena aglomerante 4 kg × 2.00</td><td>98.00</td></tr><tr><td>Servicios</td><td>17</td><td>2026-11-13 09:30:00</td><td>Control preventivo y seguimiento × 1</td><td>90.00</td></tr><tr><td>Servicios</td><td>9</td><td>2026-11-01 23:07:47</td><td>Vacunacion × 1; Consulta general × 1</td><td>250.00</td></tr><tr><td>Servicios</td><td>8</td><td>2026-11-01 02:33:10</td><td>Vacunacion × 1</td><td>150.00</td></tr><tr><td>Servicios</td><td>7</td><td>2026-11-01 01:42:58</td><td>Consulta general × 1</td><td>100.00</td></tr><tr><td>Servicios</td><td>6</td><td>2026-11-01 01:42:57</td><td>Consulta general × 1</td><td>100.00</td></tr></tbody>
+    </table>
+    </div>
+    </body>
+</html>

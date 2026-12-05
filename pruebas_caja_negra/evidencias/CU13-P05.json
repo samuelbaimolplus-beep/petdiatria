@@ -1,0 +1,54 @@
+{
+  "id": "CU13-P05",
+  "cu": "CU13",
+  "nombre": "Filtrar profesionales para perro y servicio estético",
+  "rol": "recepcion",
+  "datos": {
+    "paciente": 22,
+    "servicio": 13
+  },
+  "esperado": "Aparece personal habilitado para estética canina y se excluye la especialidad exclusivamente felina.",
+  "pasos": [
+    "Abrir /citas"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/citas",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/seleccion/profesionales?contexto=citas&id_paciente=22&servicios%5B%5D=13&tipo=ESTETICA",
+      "estado": 200,
+      "respuesta": {
+        "profesionales": [
+          {
+            "id": 46,
+            "nombre": "Alberto Domenech",
+            "especialidad": "Veterinaria general"
+          },
+          {
+            "id": 47,
+            "nombre": "Alba Collado",
+            "especialidad": "Estética"
+          },
+          {
+            "id": 48,
+            "nombre": "Francisca Zambrano",
+            "especialidad": "Estética"
+          }
+        ],
+        "mensaje": null
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Profesional estético habilitado presente; profesional exclusivamente felino excluido para perro."
+  ],
+  "fecha": "2026-12-05T04:59:14.376Z",
+  "estado": "APROBADA",
+  "obtenido": "Profesional estético habilitado presente; profesional exclusivamente felino excluido para perro.",
+  "textoVisible": "RECEPCIÓN Y CONSULTORIOS · AGENDA CLÍNICA\nAgenda y Citas\n\nControl de horarios, citas programadas por médico veterinario o estética, y atención directa de urgencias.\n\nConsultar disponibilidad CU14\nRegistrar urgencia CU15\nAgendar cita CU13\nCITAS HOY\n\n0\n\nProgramadas en agenda\n\nCONFIRMADAS\n\n0\n\nListas para ser atendidas\n\nEN ATENCIÓN\n\n0\n\nPacientes en consultorio\n\nPENDIENTES\n\n0\n\nPor confirmar llegada\n\nHoy\nSábado, 5 De Diciembre De 2026\nAgenda del Día\nLista Detallada\nAusencias y bloqueos CU30\nTodos los profesionales\nDr(a). Sofia Garcia (Veterinaria General)\nDr(a). Pedro Fernandez (Estetica Canina)\nDr(a). Laura Gonzales (Veterinaria Especialista)\nDr(a). Diego Rodriguez (Estetica Felina)\nDr(a). Lucía Arce (Medicina veterinaria general)\nDr(a). Matías Soliz (Estética canina y felina)\nDr(a). Alberto Domenech (Veterinaria general)\nDr(a). Alba Collado (Estética)\nDr(a). Francisca Zambrano (Estética)\nDr(a). Ignacio Abeyta (Estética Felina)\nTodos los estados\nConfirmada\nPendiente\nEn Atención\nCompletada\nCancelada\nInasistencia\nFiltrar\nAgenda del día\n0 citas registradas para este día\n08:00\nSin citas programadas a las 08:00\n09:00\nSin citas programadas a las 09:00\n10:00\nSin citas programadas a las 10:00\n11:00\nSin citas programadas a las 11:00\n12:00\nSin citas programadas a las 12:00\n13:00\nSin citas programadas a las 13:00\n14:00\nSin citas programadas a las 14:00\n15:00\nSin citas programadas a las 15:00\n16:00\nSin citas programadas a las 16:00\n17:00\nSin citas programadas a las 17:00\n18:00\nSin citas programadas a las 18:00",
+  "captura": "evidencias/CU13-P05.png"
+}

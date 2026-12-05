@@ -1,0 +1,95 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU32 · REGISTRAR SERVICIOS REALIZADOS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU32 · REGISTRAR SERVICIOS REALIZADOS</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><section class="card"><h2>Flujo vigente</h2><p>Los servicios conservan sus importes al rechazar un descuento excesivo. Los descuentos manuales requieren autorización; la prueba positiva utiliza Superadministrador y no presupone ese permiso para todos los actores clínicos.</p></section><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU32 - Registrar Servicios Realizados</li></ol><h3>Objetivo</h3><ol><li>Registrar los servicios realizados durante la atención de una mascota, permitiendo mantener actualizado su historial de servicios y relacionarlos con la atención correspondiente.</li></ol><h3>Resumen</h3><ol><li>Permite registrar los servicios veterinarios y estéticos efectivamente realizados durante una atención, incluyendo los servicios de estética móvil a domicilio.</li></ol><h3>Actores</h3><ol><li>Veterinario, Personal SPA/Peluquería.</li></ol><h3>Actor Iniciador</h3><ol><li>Veterinario, Personal SPA/Peluquería, según la atención.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con los permisos correspondientes. Deben existir una mascota y una atención registrada.</li></ol><h3>Post-Condición</h3><ol><li>Los servicios realizados quedan asociados a la atención y disponibles para su consulta y cobro.</li></ol><h3>Flujo Principal</h3><ol><li>El actor selecciona la opción de registrar servicios realizados.</li><li>El sistema solicita la identificación del paciente y de la atención correspondiente.</li><li>El actor selecciona el servicio realizado.</li><li>El sistema muestra la información del servicio seleccionado.</li><li>El actor registra los datos correspondientes al servicio realizado.</li><li>El sistema valida la información ingresada.</li><li>El sistema registra el servicio y lo relaciona con el paciente y la atención correspondiente.</li></ol><h3>Flujo Secundario</h3><ol><li>Si el paciente o la atención no se encuentran registrados, el sistema informa al actor y no permite continuar con el registro. Si el servicio seleccionado no se encuentra disponible o faltan datos obligatorios, el sistema solicita corregir o completar la información antes de guardar. El sistema no permite agregar un servicio inactivo a una nueva operación y solicita seleccionar uno disponible.</li></ol></details><article id="CU32-P01"><span class="tag ok">APROBADA</span><h2>CU32-P01 · Agregar servicio y recalcular importe</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 00:56:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;servicio&quot;: 14,
+  &quot;cantidad&quot;: 2,
+  &quot;descuento&quot;: 10
+}</pre><h3>Resultado esperado</h3><p>El servicio queda en la atención y el total asciende a 230.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/31</li><li>Enviar POST /atenciones/31/servicios</li><li>Abrir /atenciones/31</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Servicio Registrado; Visible: 230.00</p><p><a href="evidencias/CU32-P01.json">Registro JSON</a> · <a href="evidencias/CU32-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/servicios&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/atenciones/31&quot;,
+      &quot;datos&quot;: {
+        &quot;id_servicio&quot;: 14,
+        &quot;cantidad&quot;: 2,
+        &quot;descuento&quot;: 10
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Servicio Registrado&quot;,
+    &quot;Visible: 230.00&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU32-P01.png" alt="Evidencia CU32-P01"></details></article><article id="CU32-P02"><span class="tag ok">APROBADA</span><h2>CU32-P02 · Rechazar cantidades y descuentos inválidos</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:56:15 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;cantidad&quot;: 0,
+  &quot;descuento&quot;: 9999
+}</pre><h3>Resultado esperado</h3><p>No se agrega un servicio con cantidad cero ni con descuento excesivo.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /atenciones/31/servicios</li><li>Enviar POST /atenciones/31/servicios</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación; Solicitud rechazada por validación</p><p><a href="evidencias/CU32-P02.json">Registro JSON</a> · <a href="evidencias/CU32-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/servicios&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_servicio&quot;: 14,
+        &quot;cantidad&quot;: 0,
+        &quot;descuento&quot;: 0
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo cantidad debe estar entre 1 y 2147483647.&quot;,
+        &quot;errors&quot;: {
+          &quot;cantidad&quot;: [
+            &quot;El campo cantidad debe estar entre 1 y 2147483647.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31/servicios&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_servicio&quot;: 14,
+        &quot;cantidad&quot;: 1,
+        &quot;descuento&quot;: 9999
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El descuento requiere autorización de un administrador o superadministrador.&quot;,
+        &quot;errors&quot;: {
+          &quot;descuento&quot;: [
+            &quot;El descuento requiere autorización de un administrador o superadministrador.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación&quot;,
+    &quot;Solicitud rechazada por validación&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU32-P02.png" alt="Evidencia CU32-P02"></details></article><article id="CU32-P03"><span class="tag ok">APROBADA</span><h2>CU32-P03 · Consultar efecto del descuento excesivo</h2><p><strong>Rol:</strong> vet · <strong>Ejecución:</strong> 05/12/2026 00:57:52 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;atencion&quot;: 31
+}</pre><h3>Resultado esperado</h3><p>El registro permite documentar el efecto del descuento aceptado.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /atenciones/31</li></ol><h3>Resultado obtenido</h3><p>Visible: QA Servicio Registrado</p><p><a href="evidencias/CU32-P03.json">Registro JSON</a> · <a href="evidencias/CU32-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/atenciones/31&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: QA Servicio Registrado&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU32-P03.png" alt="Evidencia CU32-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

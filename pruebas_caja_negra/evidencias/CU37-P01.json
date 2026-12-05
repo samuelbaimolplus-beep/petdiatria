@@ -1,0 +1,34 @@
+{
+  "id": "CU37-P01",
+  "cu": "CU37",
+  "nombre": "Consultar flujo disponible de pago electrónico",
+  "rol": "recepcion",
+  "datos": {
+    "atencion": 31
+  },
+  "esperado": "El sistema permite consultar el flujo y refleja que PayPal no está habilitado para confirmar el pago.",
+  "pasos": [
+    "Abrir /caja/cobro?id_atencion=31",
+    "Abrir /caja/paypal?id_atencion=31"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cobro?id_atencion=31",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/caja/paypal?id_atencion=31",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Visible: PayPal"
+  ],
+  "fecha": "2026-12-05T04:56:57.000Z",
+  "estado": "APROBADA",
+  "obtenido": "Visible: PayPal",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\n\nCaja y Cobros\n\nPago con PayPal CU37\n\nGenera un enlace de PayPal para una atención.\n\nVolver a cobros\n\nSandbox · Pago simulado, sin cargo real.\n\nLos pagos de prueba aún no están disponibles. Solicita su habilitación al administrador del sistema.\nBuscar atención por número\nBuscar\nAtención #31\n\nQA Paciente 261204\n\nSaldo pendiente: Bs 230.00\n\nImporte a aplicar a la atención (Bs)\n\nPuedes abonar una parte del saldo. El importe se comprobará antes de crear el enlace.\n\nNota interna (opcional)\n\nEsta nota queda en caja y no se envía a PayPal.\n\nGenerar enlace de PayPal\n\nGenerar el enlace todavía no registra un ingreso. El pago se registra después de su confirmación.",
+  "captura": "evidencias/CU37-P01.png"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "CU07-P01",
+  "cu": "CU07",
+  "nombre": "Consultar historial de servicios",
+  "rol": "recepcion",
+  "datos": {
+    "paciente": 22
+  },
+  "esperado": "La ficha muestra las atenciones médicas y estéticas realizadas.",
+  "pasos": [
+    "Abrir /mascotas/22"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/mascotas/22",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Visible: QA Consulta 261204",
+    "Visible: QA Baño 261204"
+  ],
+  "fecha": "2026-12-05T04:47:58.562Z",
+  "estado": "APROBADA",
+  "obtenido": "Visible: QA Consulta 261204; Visible: QA Baño 261204",
+  "textoVisible": "Panel principal\nClientes\nJavier Delatorre\nMascotas\nQA Paciente 261204\nQA\nCLIENTES\n·\nJAVIER DELATORRE\n·\nFICHA CLÍNICA\nQA Paciente 261204\nHEMBRA\nActivo\nCarnet de vacunación\nDescargar\nEditar Mascota\nHistorial de servicios CU07\n\nServicios clínicos, baños, cortes de peluquería y atenciones\n\nNuevo recordatorio\nCU26\nPerfil Biológico y Características\n\nDatos morfológicos y registro de identificación\n\nID: #22\nESPECIE\n\nPerro\n\nRAZA\n\nPastor Aleman\n\nEDAD ESTIMADA\n\n35 años\n\nFECHA NACIMIENTO\n\n1991-04-20\n\nTAMAÑO\n\nGRANDE\n\nCONDICIÓN REPRODUCTIVA\n\nCASTRADO\n\nCOLOR / MARCAS\n\nmagenta\n\nTIPO DE PELAJE\n\nS/D\n\nREDES SOCIALES\n\nAutorizado\n\nMicrochip Electrónico\n\n2928591189759168\n\nComportamiento y Particularidades\nCOMPORTAMIENTO HABITUAL\n\nLaudantium velit impedit laborum dolores esse.\n\nRECOMENDACIONES DE MANEJO\n\nSin recomendaciones especiales.\n\nSEÑAS / CARACTERÍSTICAS PARTICULARES\n\nDolore voluptatem qui minus blanditiis.\n\nPROPIETARIO RESPONSABLE\nVer Perfil >\nJD\nJavier Delatorre\n\nCI: 2426515811747529\n\n78538662\nSin correo\nSin dirección\nFICHA MÉDICA INICIAL\nAlergias Conocidas:\nNinguna reportada\nEnfermedades Previas:\nSin antecedentes\nMedicamentos Habituales:\nNinguno\nHistorial de servicios CU07\n\nServicios de peluquería/SPA, baños, controles y atenciones recibidas por QA Paciente 261204\n\n6 Registros\nFECHA\tSERVICIO / TRATAMIENTO\tCATEGORÍA\tPROFESIONAL A CARGO\tESTADO\tDETALLE / MOTIVO\n12/12/2026 11:00\tQA Consulta 261204\tVETERINARIA\tAlberto Domenech\tCancelada\tSin observaciones\n12/12/2026 11:00\tQA Baño 261204\tESTETICA\tAlberto Domenech\tCancelada\tSin observaciones\n12/12/2026 09:00\tQA Baño 261204\tESTETICA\tFrancisca Zambrano\tCompletada\tSin observaciones\n05/12/2026 16:00\tQA Baño 261204\tESTETICA\tAlba Collado\tEn curso\tSin observaciones\n05/12/2026 15:00\tQA Consulta 261204\tVETERINARIA\tAlberto Domenech\tEn curso\tSin observaciones\n05/12/2026 00:47\tAtención médica\tVETERINARIA\tAlberto Domenech\tCompletada\tSin observaciones\n04/12/2026 08:00\tQA Consulta 261204\tVETERINARIA\tAlberto Domenech\tInasistencia\tSin observaciones",
+  "captura": "evidencias/CU07-P01.png"
+}

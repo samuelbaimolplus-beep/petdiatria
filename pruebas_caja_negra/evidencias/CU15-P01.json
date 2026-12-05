@@ -1,0 +1,50 @@
+{
+  "id": "CU15-P01",
+  "cu": "CU15",
+  "nombre": "Registrar urgencia de paciente sin propietario",
+  "rol": "recepcion",
+  "datos": {
+    "paciente": 23,
+    "motivo": "QA Urgencia Pruebas"
+  },
+  "esperado": "La urgencia se registra sin exigir cita previa ni propietario.",
+  "pasos": [
+    "Abrir /atenciones/urgente",
+    "Enviar POST /atenciones/urgente",
+    "Abrir /atenciones/33"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/urgente",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones/urgente",
+      "estado": 200,
+      "redireccion": "/atenciones/33",
+      "datos": {
+        "id_paciente": 23,
+        "id_profesional": 46,
+        "id_servicio": 12,
+        "motivo_urgencia": "QA Urgencia Pruebas"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/33",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Provisional 261204",
+    "Visible: QA Urgencia Pruebas"
+  ],
+  "fecha": "2026-12-05T04:47:55.362Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Provisional 261204; Visible: QA Urgencia Pruebas",
+  "textoVisible": "Atención urgente — QA Urgencia Pruebas\nAtenciones\n/\nFolio #ATN-0033\nAtención #ATN-0033\nEn curso\n\nPaciente: QA Provisional 261204 (Perro) · Propietario: Pendiente de identificar\n\nVolver\nCancelar Atención\nFinalizar atención\nParticipantes\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de Inicio\n\n5 dic. 2026, 00:47\n\nHora de Cierre / Fin\n\nEn curso actualmente\n\nPACIENTE Y TUTOR\n\nQA Provisional 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 6517449448862043 · Sexo: MACHO\n\nPropietario / Tutor\n\nPendiente de identificar\n\nTel: Sin teléfono\n\nPROFESIONALES ASIGNADOS CU33\n+ Asignar\n\nAlberto Domenech\n\nVeterinaria general\n\nPRINCIPAL\nServicios realizados y cargos CU32\n+ Agregar Servicio\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\t\nQA Consulta 261204\t1\tBs. 100.00\t—\tBs. 100.00\t\n\nTotal Final de la Atención:\tBs. 100.00\t\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\n+ Nueva Observación\n\nNo se han registrado observaciones en la bitácora de esta atención.",
+  "captura": "evidencias/CU15-P01.png"
+}

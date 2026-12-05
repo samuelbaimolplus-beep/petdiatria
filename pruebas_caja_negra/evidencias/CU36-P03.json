@@ -1,0 +1,36 @@
+{
+  "id": "CU36-P03",
+  "cu": "CU36",
+  "nombre": "Restricción de permisos",
+  "rol": "vet",
+  "datos": {
+    "estado": "INASISTENCIA"
+  },
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /citas/45/cambiar-estado"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/citas/45/cambiar-estado",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "estado": "INASISTENCIA"
+      },
+      "respuesta": {
+        "message": "Error en la petición.",
+        "status": 403
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:47:01.137Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "Inicio\n\nBienvenido de nuevo, Alberto Domenech.\n\nSáb., 5 dic. 2026\nAccesos rápidos\nAtenciones\nHistorial clínico\nAgenda\nCirugías\n\nPACIENTES / MASCOTAS\n\n19\n\nAnimales en clínica (CU10)\n\nPROPIETARIOS\n\n18\n\nClientes registrados (CU9)\n\nHISTORIAL CLÍNICO\n\nCU20\n\nAcceso médico autorizado\n\nESPECIES ATENDIDAS\n\n6\n\nEspecies en catálogo activo\n\nCitas programadas para hoy\n\nControl de admisiones y atenciones del día\n\nVer agenda completa →\nNo hay citas registradas para hoy\n\nLos turnos agendados para esta fecha se mostrarán aquí de forma cronológica.\n\nVer agenda\nSala de Espera y Atenciones en Curso\n\nMascotas listas para consultorio o baño\n\n4 en espera\nB\n\nBruno\n\nAtendido por: Matías\n\nEn curso\nVer\nL\n\nLuna\n\nAtendido por: Sofia\n\nEn curso\nVer\nL\n\nLuna\n\nAtendido por: Personal de turno\n\nEn curso\nVer\nR\n\nRocky\n\nAtendido por: Sofia\n\nEn espera\nVer\nAlertas de Inventario\n0 alertas\n\nInventario al día sin alertas activas.\n\nRecordatorios (7 días)\nControles / Vacunas\n\nNo hay recordatorios pendientes para esta semana.\n\nCarga de trabajo de hoy\n\nDistribución horaria de consultas y procedimientos agendados (8:00 a 19:00)\n\nCarga regular sin saturación\nAbrir calendario\n0\ncitas programadas en total\nCompletadas (0)\nRestantes / En curso (0)\n08:00: 0 cita(s) (0 comp. / 0 rest.)\n8h\n09:00: 0 cita(s) (0 comp. / 0 rest.)\n9h\n10:00: 0 cita(s) (0 comp. / 0 rest.)\n10h\n11:00: 0 cita(s) (0 comp. / 0 rest.)\n11h\n12:00: 0 cita(s) (0 comp. / 0 rest.)\n12h\n13:00: 0 cita(s) (0 comp. / 0 rest.)\n13h\n14:00: 0 cita(s) (0 comp. / 0 rest.)\n14h\n15:00: 0 cita(s) (0 comp. / 0 rest.)\n15h\n16:00: 0 cita(s) (0 comp. / 0 rest.)\n16h\n17:00: 0 cita(s) (0 comp. / 0 rest.)\n17h\n18:00: 0 cita(s) (0 comp. / 0 rest.)\n18h\n19:00: 0 cita(s) (0 comp. / 0 rest.)\n19h\nCitas por Estado\n\nÚltimos 7 días de actividad médica\n\n7 días\nIngresos Diarios de Caja\n\nComportamiento financiero en los últimos 30 días\n\n30 días",
+  "captura": "evidencias/CU36-P03.png"
+}

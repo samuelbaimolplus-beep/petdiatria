@@ -1,0 +1,73 @@
+{
+  "id": "CU23-P01",
+  "cu": "CU23",
+  "nombre": "Registrar proveedor y actualizar contacto",
+  "rol": "admin",
+  "datos": {
+    "nombre": "QA Proveedor Pruebas",
+    "nit": "QA261204NIT"
+  },
+  "esperado": "Se registra el proveedor y se conserva al actualizar el contacto.",
+  "pasos": [
+    "Abrir /compras/proveedores",
+    "Enviar POST /compras/proveedores",
+    "Abrir /compras/proveedores?search=QA261204NIT",
+    "Enviar POST /compras/proveedores/9",
+    "Abrir /compras/proveedores?search=QA261204NIT"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/compras/proveedores",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/compras/proveedores",
+      "estado": 200,
+      "redireccion": "/compras/proveedores",
+      "datos": {
+        "nombre": "QA Proveedor Pruebas",
+        "nit": "QA261204NIT",
+        "telefono": "71234567",
+        "email": "qa.proveedor@example.test",
+        "estado": "ACTIVO",
+        "tipo_productos": "MEDICAMENTOS"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/compras/proveedores?search=QA261204NIT",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/compras/proveedores/9",
+      "estado": 200,
+      "redireccion": "/compras/proveedores",
+      "datos": {
+        "_method": "PUT",
+        "nombre": "QA Proveedor Pruebas",
+        "nit": "QA261204NIT",
+        "telefono": "70001122",
+        "estado": "ACTIVO"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/compras/proveedores?search=QA261204NIT",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Proveedor Pruebas",
+    "Operación aceptada (HTTP 200)",
+    "Visible: 70001122"
+  ],
+  "fecha": "2026-12-05T04:45:08.119Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Proveedor Pruebas; Operación aceptada (HTTP 200); Visible: 70001122",
+  "textoVisible": "Compras\nProveedores\nProveedores CU23\nVer compras\nTodos los estados\nACTIVO\nINACTIVO\nFiltrar\nQA Proveedor Pruebas · ACTIVO\nNIT QA261204NIT · MEDICAMENTOS · 70001122 · qa.proveedor@example.test\nCompras asociadas (0)\nRegistrar compra\nCU24\nEditar / desactivar proveedor\nRegistrar proveedor CU23\nNombre o razón social *\nNIT\nTeléfono\nCorreo\nDirección\nTipo de productos que provee\nEstado\nACTIVO\nINACTIVO\nRegistrar proveedor\nCU23",
+  "captura": "evidencias/CU23-P01.png"
+}

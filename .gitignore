@@ -52,10 +52,10 @@ Thumbs.db
 /storage/app/public/*
 !/storage/app/public/.gitignore
 
-# Evidencias y documentos locales; el respaldo de migración está en database/respaldos/.
-/pruebas_caja_negra/
+# Documentos locales; se publica el informe oficial de caja negra y su ZIP.
 /Pruebas_caja_negra_Petdiatria_41_CU/
 /revision_diagramas/
 /*.zip
+!/Pruebas_caja_negra_Petdiatria_41_CU.zip
 /*.docx
 /*.pdf

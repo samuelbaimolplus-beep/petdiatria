@@ -1,0 +1,52 @@
+{
+  "id": "CU39-P01",
+  "cu": "CU39",
+  "nombre": "Registrar ajuste justificado y verificar historial",
+  "rol": "admin",
+  "datos": {
+    "producto": 22,
+    "cantidad": 2,
+    "motivo": "AJUSTE"
+  },
+  "esperado": "El ajuste queda en el historial con cantidad, responsable y justificación.",
+  "pasos": [
+    "Abrir /petshop/movimientos",
+    "Enviar POST /petshop/movimientos",
+    "Abrir /petshop/movimientos?id_producto=22"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/petshop/movimientos",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/petshop/movimientos",
+      "estado": 200,
+      "redireccion": "/petshop/movimientos",
+      "datos": {
+        "clave_operacion": "9da820d6-183a-4fc2-ba3c-9dab70ba919d",
+        "id_producto": 22,
+        "tipo_movimiento": "ENTRADA",
+        "cantidad": 2,
+        "motivo": "AJUSTE",
+        "justificacion": "QA Ajuste CU39"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/petshop/movimientos?id_producto=22",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Ajuste CU39"
+  ],
+  "fecha": "2026-12-05T04:56:36.680Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Ajuste CU39",
+  "textoVisible": "Productos\nVentas\nMovimientos\n← Volver al catálogo\nMovimientos del Pet Shop\nEntradas, salidas, bajas y ajustes; historial conservado\nLotes y vencimientos\nProducto\nTodos\nAcondicionador\nArena aglomerante 4 kg\nCepillo doble para pelaje\nCollar Antipulgas\nCorrea ajustable talla M\nJuguete mordedor\nQA Producto Pruebas\nShampoo Antipulgas\nTipo\nTodos\nENTRADA\nSALIDA\nMotivo\nTodos\nINICIAL\nCOMPRA\nVENTA\nUSO_ATENCION\nAJUSTE\nBAJA_DANO\nBAJA_VENCIMIENTO\nREGULARIZACION\nDesde\nHasta\nResponsable\nTodos\nJuan Perez\nSofia Garcia\nClara Méndez\nÓscar Gallego\nFiltrar\nFecha\tProducto / lote\tTipo y motivo\tCantidad\tOrigen\tResponsable / justificación\n2026-12-05 00:56:37\tQA Producto Pruebas\nSin lote\tENTRADA\nAJUSTE\t2.00\t#36\tÓscar\nQA Ajuste CU39\n2026-12-05 00:45:04\tQA Producto Pruebas\nSin lote\tENTRADA\nINICIAL\t100.00\t#34\tÓscar\nExistencia inicial al registrar el producto\nRegistrar ajuste o baja CU39\nCompras, ventas y consumos generan su movimiento desde la operación correspondiente.\nProducto *\nSelecciona\nAcondicionador\nArena aglomerante 4 kg\nCepillo doble para pelaje\nCollar Antipulgas\nCorrea ajustable talla M\nJuguete mordedor\nQA Producto Pruebas\nShampoo Antipulgas\nLote\nSin lote\nTipo *\nEntrada\nSalida\nCantidad *\nMotivo *\nAjuste justificado\nBaja por daño\nBaja por vencimiento\nMovimiento corregido (opcional)\nJustificación *\nGuardar movimiento",
+  "captura": "evidencias/CU39-P01.png"
+}

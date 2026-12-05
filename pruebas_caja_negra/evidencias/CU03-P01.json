@@ -1,0 +1,61 @@
+{
+  "id": "CU03-P01",
+  "cu": "CU03",
+  "nombre": "Rechazar usuario incompleto",
+  "rol": "super",
+  "datos": {
+    "nombre_usuario": "qa_incompleto"
+  },
+  "esperado": "El sistema exige los datos obligatorios del usuario.",
+  "pasos": [
+    "Abrir /usuarios",
+    "Enviar POST /usuarios"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/usuarios",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/usuarios",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "nombre_usuario": "qa_incompleto"
+      },
+      "respuesta": {
+        "message": "El campo documento es obligatorio. (and 5 more errors)",
+        "errors": {
+          "documento": [
+            "El campo documento es obligatorio."
+          ],
+          "nombre": [
+            "El campo nombre es obligatorio."
+          ],
+          "apellido1": [
+            "El campo apellido1 es obligatorio."
+          ],
+          "email": [
+            "El correo electrónico es obligatorio para enviar el código OTP de activación."
+          ],
+          "id_rol": [
+            "El campo id rol es obligatorio."
+          ],
+          "estado": [
+            "El campo estado es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:44:51.019Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación",
+  "textoVisible": "Usuarios\nRoles y permisos\nAccesos\nBitácora\nConfiguración\nPlantillas\nADMINISTRACIÓN · SEGURIDAD DEL SISTEMA\nUsuarios\n\nAdministra las cuentas del personal y los roles que tienen asignados.\n\nCrear usuario CU03\nTOTAL USUARIOS\n\n22\n\nCuentas creadas\n\nUSUARIOS ACTIVOS\n\n19\n\nCon acceso habilitado\n\nBAJA LÓGICA\n\n3\n\nDesactivados temporalmente\n\nROLES ACTIVOS\n\n7\n\nPerfiles configurados\n\nTodos los roles\nADMIN\nESTETICO\nQA_ROL_PRUEBAS\nRECEPCION\nSUPER_ADMIN\nTRANSPORTE\nVETERINARIO\nTodos los estados\nSolo Activos\nSolo Inactivos\nFiltrar\nUSUARIO\tNOMBRE Y APELLIDOS\tDOCUMENTO / CONTACTO\tROL ASIGNADO\tESTADO / ACTIVACIÓN\tACCIONES\n\nQA\nqa_inactivo_261204\nID: #23\n\t\n\nAdrián Del Río\n\nSin correo registrado\n\n\t\nCI: 6659911494765312\n74847266\n\tRECEPCION\t\nVerificado\n\t\n\n\nQA\nqa_domicilio_261204\nID: #22\n\t\n\nFrancisca Zambrano\n\ndavid93@example.com\n\n\t\nCI: 1242861653285900\n\tTRANSPORTE\t\nVerificado\n\t\n\n\nQA\nqa_spa_261204\nID: #21\n\t\n\nAlba Collado Archuleta\n\ncuevas.vega@example.org\n\n\t\nCI: 4228474078361468\n\tESTETICO\t\nVerificado\n\t\n\n\nQA\nqa_vet_261204\nID: #20\n\t\n\nAlberto Domenech\n\njuana.peres@example.net\n\n\t\nCI: 0470497420706193\n77016543\n\tVETERINARIO\t\nVerificado\n\t\n\n\nQA\nqa_recepcion_261204\nID: #19\n\t\n\nGuillermo Delgado Gálvez\n\nluisa86@example.com\n\n\t\nCI: 3622164542206285\n72701869\n\tRECEPCION\t\nVerificado\n\t\n\n\nQA\nqa_admin_261204\nID: #18\n\t\n\nÓscar Gallego Rendón\n\ngael05@example.net\n\n\t\nCI: 9138869216232646\n\tADMIN\t\nVerificado\n\t\n\n\nQA\nqa_super_261204\nTú\nID: #17\n\t\n\nLara Hernádez\n\ncandela.valero@example.net\n\n\t\nCI: 6027230469656831\n\tSUPER_ADMIN\t\nVerificado\n\t\n—\n\n\nCA\ncaja_demo_261121\nID: #16\n\t\n\nClara Méndez Vaca\n\nSin correo registrado\n\n\t\nCI: DEMO-261121-CAJA\n\tSIN_ROL\t\nPendiente Activación\n\t\n\n\nUS\nusuario\nID: #14\n\t\n\nUsuario Local\n\nSin correo registrado\n\n\t\nCI: LOCAL-USUARIO\n\tSUPER_ADMIN\t\nVerificado\n\t\n\n\nJU\nJULIANPEREZ\nID: #13\n\t\n\nKilo Samuel Jola\n\nsamuelbaimol@gmail.com\n\n\t\nCI: 554433227272\n727373\n\tADMIN\t\nPendiente Activación\n\t\n\nShowing 1 to 10 of 22 results\n\n1\n2\n3",
+  "captura": "evidencias/CU03-P01.png"
+}

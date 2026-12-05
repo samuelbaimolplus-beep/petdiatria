@@ -1,0 +1,31 @@
+{
+  "id": "CU18-P07",
+  "cu": "CU18",
+  "nombre": "Consultar un período válido con la fecha y hora actuales",
+  "rol": "admin",
+  "datos": {
+    "desde": "2026-12-05T00:00",
+    "hasta": "2026-12-05T01:02:28"
+  },
+  "esperado": "Un rango válido muestra el período y conserva el historial de cierres.",
+  "pasos": [
+    "Abrir /caja/cierre?desde=2026-12-05T00:00&hasta=2026-12-05T01:02:28"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cierre?desde=2026-12-05T00:00&hasta=2026-12-05T01:02:28",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Visible: Historial de cierres",
+    "Visible: Cierre #",
+    "Consulta aceptada con límite final no futuro e historial de cierre conservado."
+  ],
+  "fecha": "2026-12-05T05:02:26.374Z",
+  "estado": "APROBADA",
+  "obtenido": "Visible: Historial de cierres; Visible: Cierre #; Consulta aceptada con límite final no futuro e historial de cierre conservado.",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nCierres de caja\nArqueo y cierre de caja CU18\n\nSelecciona un día o turno. El inicio se incluye y el fin se excluye. Todas las horas corresponden a Bolivia.\n\nDesde\nHasta\nRevisar período\nMovimientos pendientes del período\n\n1 pagos y 0 egresos.\n\nMétodo\tIngresos\nEFECTIVO\tBs 40.00\nQR\tBs 50.00\n\nIngresos: Bs 90.00\n\nEgresos: Bs 0.00\n\nSaldo neto: Bs 90.00\n\nEfectivo esperado: Bs 40.00\n\nConsultar movimientos incluidos\nEfectivo contado (Bs)\n\nNo incluyas QR, transferencias o PayPal en el efectivo físico. Si hay diferencias, revisa los movimientos antes de cerrar.\n\nObservaciones\nConfirmar cierre CU18\nHistorial de cierres\n\nCierre #3 — 2026-12-05 00:59:08 — Bs 20.00\n\nCierre #2 — 2026-11-13 13:00:00 — Bs 188.00\n\nCierre #1 — 2026-01-20 18:00:00 — Bs 230.00 (histórico)\n\nVolver a caja",
+  "captura": "evidencias/CU18-P07.png"
+}

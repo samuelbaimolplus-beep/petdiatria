@@ -1,0 +1,57 @@
+{
+  "id": "CU38-P04",
+  "cu": "CU38",
+  "nombre": "Comprobar efecto de repetir un lote",
+  "rol": "admin",
+  "datos": {
+    "lote": "QA-LOTE-ADICIONAL"
+  },
+  "esperado": "El lote repetido no debe crear otro registro ni alterar silenciosamente su vencimiento.",
+  "pasos": [
+    "Abrir /inventario/lotes?id_producto=21",
+    "Enviar POST /inventario/lotes",
+    "Abrir /inventario/lotes?id_producto=21"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/inventario/lotes?id_producto=21",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/inventario/lotes",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "ambito": "inventario",
+        "id_producto": 21,
+        "numero_lote": "QA-LOTE-ADICIONAL",
+        "fecha_vencimiento": "2029-12-31",
+        "estado": "ACTIVO"
+      },
+      "respuesta": {
+        "message": "El lote existente está inactivo, pendiente de revisión o tiene otro vencimiento.",
+        "errors": {
+          "numero_lote": [
+            "El lote existente está inactivo, pendiente de revisión o tiene otro vencimiento."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/inventario/lotes?id_producto=21",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Filas antes: 1; filas después: 1",
+    "Solicitud rechazada por validación"
+  ],
+  "fecha": "2026-12-05T04:58:20.294Z",
+  "estado": "APROBADA",
+  "obtenido": "Filas antes: 1; filas después: 1; Solicitud rechazada por validación",
+  "textoVisible": "Medicamentos e insumos\nLotes y vencimientos\nMovimientos\nAlertas\n← Volver al catálogo\nLotes y vencimientos CU38\nLas cantidades se registran mediante compras o movimientos; una baja conserva el historial.\nNúmero de lote\nProducto\nTodos\nAcondicionador\nAntiparasitario veterinario oral\nDesparasitante Interno\nGasas estériles 10 × 10 cm\nQA Medicamento Pruebas\nShampoo Antipulgas\nVacuna Rabia\nVacuna Triple\nVacuna antirrábica veterinaria\nVencimiento\nTodos\nVencidos\nHoy a 30 días\nEstado\nTodos\nACTIVO\nINACTIVO\nFiltrar\nProducto / lote\tVencimiento\tSaldo\tSituación\tEstado\nQA Medicamento Pruebas · QA-LOTE-ADICIONAL\t2028-11-30\t0.00\tSin alerta\tACTIVO\nQA Medicamento Pruebas · QA-LOTE-MED-1\t2028-12-31\t102.00\tSin alerta\tACTIVO\nQA Medicamento Pruebas · QA-COMPRA-261204\t2028-12-31\t10.00\tSin alerta\tACTIVO\nProducto *\nAcondicionador\nAntiparasitario veterinario oral\nDesparasitante Interno\nGasas estériles 10 × 10 cm\nQA Medicamento Pruebas\nShampoo Antipulgas\nVacuna Rabia\nVacuna Triple\nVacuna antirrábica veterinaria\nNúmero de lote *\nVencimiento *\nRegistrar lote sin existencias",
+  "captura": "evidencias/CU38-P04.png"
+}

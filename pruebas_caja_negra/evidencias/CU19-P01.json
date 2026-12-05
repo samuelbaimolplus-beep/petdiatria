@@ -1,0 +1,67 @@
+{
+  "id": "CU19-P01",
+  "cu": "CU19",
+  "nombre": "Registrar producto con existencia inicial",
+  "rol": "admin",
+  "datos": {
+    "nombre": "QA Producto Pruebas",
+    "precio": 20,
+    "stock_inicial": 100
+  },
+  "esperado": "El producto se registra y muestra su existencia inicial.",
+  "pasos": [
+    "Abrir /petshop/crear",
+    "Enviar POST /petshop",
+    "Abrir /petshop/productos/22",
+    "Abrir /petshop?search=QA%20Producto%20Pruebas"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/petshop/crear",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/petshop",
+      "estado": 200,
+      "redireccion": "/petshop/productos/22",
+      "datos": {
+        "clave_operacion": "6de55661-f034-4e60-94ec-d6a22704351a",
+        "nombre": "QA Producto Pruebas",
+        "uso_catalogo": "PETSHOP",
+        "tipo": "ACCESORIO",
+        "categoria": "ACCESORIOS",
+        "unidad_medida": "Unidad",
+        "precio_venta": 20,
+        "precio_compra": 10,
+        "stock_minimo": 5,
+        "estado": "ACTIVO",
+        "stock_inicial": 100,
+        "control_lotes": 0,
+        "lote_numero": null,
+        "lote_vencimiento": null,
+        "principio_activo": null
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/petshop/productos/22",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/petshop?search=QA%20Producto%20Pruebas",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Producto Pruebas"
+  ],
+  "fecha": "2026-12-05T04:45:04.112Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Producto Pruebas",
+  "textoVisible": "Productos\nVentas\nMovimientos\nMovimientos\nLotes y vencimientos\nPet Shop CU19\n\nCatálogo de productos, control de stock y ventas de mostrador.\n\nNueva venta\nHistorial de Ventas\nNuevo Producto CU19\n\nTOTAL PRODUCTOS\n\n8\n\nArtículos activos en catálogo\n\nVENTAS HOY\n\n0\n\nTickets emitidos hoy\n\nINGRESOS HOY\n\nBs 0.00\n\nRecaudación en tienda\n\nSTOCK CRÍTICO\n\n4\n\nProductos en stock mínimo o agotados\n\nLector de Código de Barras (POS)\nPistola Activa\n\nApunta con la pistola lectora o escribe el código EAN/ID y presiona Enter.\n\nAgregar\nTodas las categorías\nACCESORIOS\nESTETICA\nCon stock\nFiltrar\nLimpiar\nACCESORIOS\nApto: 100\nQA Producto Pruebas\nPRECIO\n\nBs 20.00\n\nVender",
+  "captura": "evidencias/CU19-P01.png"
+}

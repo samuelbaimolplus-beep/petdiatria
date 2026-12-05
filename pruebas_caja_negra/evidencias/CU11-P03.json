@@ -1,0 +1,36 @@
+{
+  "id": "CU11-P03",
+  "cu": "CU11",
+  "nombre": "Restricción de permisos",
+  "rol": "spa",
+  "datos": {
+    "id_paciente": 22
+  },
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /cirugias"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/cirugias",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "id_paciente": 22
+      },
+      "respuesta": {
+        "error": "Acceso denegado",
+        "message": "El rol actual no posee permisos en el servidor para acceder al recurso [cirugias]."
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:56:27.187Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "Inicio\n\nBienvenido de nuevo, Alba Collado Archuleta.\n\nSáb., 5 dic. 2026\nAccesos rápidos\nAtenciones\nAgenda\nClientes y mascotas\n\nMASCOTAS REGISTRADAS\n\n19\n\nPacientes en sistema (CU10)\n\nPROPIETARIOS\n\n18\n\nClientes registrados (CU9)\n\nHISTORIAL SERVICIOS\n\nCU13\n\nHistorial de estética y baños\n\nESTADO SISTEMA\n\nACTIVO\n\nCiclo 1: Gestión Base Operativa\n\nCitas programadas para hoy\n\nControl de admisiones y atenciones del día\n\nVer agenda completa →\nNo hay citas registradas para hoy\n\nLos turnos agendados para esta fecha se mostrarán aquí de forma cronológica.\n\nVer agenda\nSala de Espera y Atenciones en Curso\n\nMascotas listas para consultorio o baño\n\n7 en espera\nQ\n\nQA Paciente 261204\n\nAtendido por: Alba\n\nEn curso\nVer\nQ\n\nQA Paciente 261204\n\nAtendido por: Alberto\n\nEn curso\nVer\nQ\n\nQA Provisional 261204\n\nAtendido por: Alberto\n\nEn curso\nVer\nB\n\nBruno\n\nAtendido por: Matías\n\nEn curso\nVer\nL\n\nLuna\n\nAtendido por: Sofia\n\nEn curso\nVer\nAlertas de Inventario\n0 alertas\n\nInventario al día sin alertas activas.\n\nRecordatorios (7 días)\nControles / Vacunas\n\nNo hay recordatorios pendientes para esta semana.\n\nCarga de trabajo de hoy\n\nDistribución horaria de consultas y procedimientos agendados (8:00 a 19:00)\n\nCarga regular sin saturación\nAbrir calendario\n0\ncitas programadas en total\nCompletadas (0)\nRestantes / En curso (0)\n08:00: 0 cita(s) (0 comp. / 0 rest.)\n8h\n09:00: 0 cita(s) (0 comp. / 0 rest.)\n9h\n10:00: 0 cita(s) (0 comp. / 0 rest.)\n10h\n11:00: 0 cita(s) (0 comp. / 0 rest.)\n11h\n12:00: 0 cita(s) (0 comp. / 0 rest.)\n12h\n13:00: 0 cita(s) (0 comp. / 0 rest.)\n13h\n14:00: 0 cita(s) (0 comp. / 0 rest.)\n14h\n15:00: 0 cita(s) (0 comp. / 0 rest.)\n15h\n16:00: 0 cita(s) (0 comp. / 0 rest.)\n16h\n17:00: 0 cita(s) (0 comp. / 0 rest.)\n17h\n18:00: 0 cita(s) (0 comp. / 0 rest.)\n18h\n19:00: 0 cita(s) (0 comp. / 0 rest.)\n19h\nCitas por Estado\n\nÚltimos 7 días de actividad médica\n\n7 días\nIngresos Diarios de Caja\n\nComportamiento financiero en los últimos 30 días\n\n30 días",
+  "captura": "evidencias/CU11-P03.png"
+}

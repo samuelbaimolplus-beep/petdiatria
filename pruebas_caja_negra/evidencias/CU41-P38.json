@@ -1,0 +1,351 @@
+{
+  "id": "CU41-P38",
+  "cu": "CU41",
+  "nombre": "Conservar contenido de reportes después de solicitudes inválidas",
+  "rol": "admin",
+  "datos": {},
+  "esperado": "Los reportes consultados antes y después de los rechazos conservan el mismo contenido.",
+  "pasos": [
+    "Abrir /reportes"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/reportes",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/reportes/exportar/ventas?desde=2026-11-01&hasta=2026-12-05&formato=json",
+      "estado": 200,
+      "respuesta": {
+        "columnas": [
+          "Tipo",
+          "ID operación",
+          "Fecha",
+          "Conceptos",
+          "Monto (Bs.)"
+        ],
+        "filas": [
+          [
+            "Servicios",
+            32,
+            "2026-12-05 00:57:59",
+            "QA Baño 261204 × 1",
+            "50.00"
+          ],
+          [
+            "Servicios",
+            31,
+            "2026-12-05 00:57:54",
+            "QA Consulta 261204 × 1; QA Servicio Registrado × 2",
+            "230.00"
+          ],
+          [
+            "Servicios",
+            22,
+            "2026-11-19 11:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Servicios",
+            21,
+            "2026-11-18 10:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Servicios",
+            26,
+            "2026-11-18 09:45:00",
+            "Baño y cepillado básico × 1",
+            "65.00"
+          ],
+          [
+            "Servicios",
+            25,
+            "2026-11-17 11:45:00",
+            "Baño y cepillado básico × 1",
+            "65.00"
+          ],
+          [
+            "Servicios",
+            20,
+            "2026-11-17 09:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Servicios",
+            19,
+            "2026-11-16 11:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Productos",
+            8,
+            "2026-11-16 10:55:00",
+            "Correa ajustable talla M × 1.00",
+            "35.00"
+          ],
+          [
+            "Servicios",
+            24,
+            "2026-11-16 10:45:00",
+            "Baño y cepillado básico × 1",
+            "65.00"
+          ],
+          [
+            "Productos",
+            6,
+            "2026-11-14 10:55:00",
+            "Arena aglomerante 4 kg × 1.00",
+            "49.00"
+          ],
+          [
+            "Servicios",
+            18,
+            "2026-11-14 10:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Productos",
+            7,
+            "2026-11-14 09:55:00",
+            "Cepillo doble para pelaje × 1.00",
+            "29.00"
+          ],
+          [
+            "Servicios",
+            23,
+            "2026-11-14 09:45:00",
+            "Baño y cepillado básico × 1",
+            "65.00"
+          ],
+          [
+            "Productos",
+            5,
+            "2026-11-13 09:55:00",
+            "Arena aglomerante 4 kg × 2.00",
+            "98.00"
+          ],
+          [
+            "Servicios",
+            17,
+            "2026-11-13 09:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Servicios",
+            9,
+            "2026-11-01 23:07:47",
+            "Vacunacion × 1; Consulta general × 1",
+            "250.00"
+          ],
+          [
+            "Servicios",
+            8,
+            "2026-11-01 02:33:10",
+            "Vacunacion × 1",
+            "150.00"
+          ],
+          [
+            "Servicios",
+            7,
+            "2026-11-01 01:42:58",
+            "Consulta general × 1",
+            "100.00"
+          ],
+          [
+            "Servicios",
+            6,
+            "2026-11-01 01:42:57",
+            "Consulta general × 1",
+            "100.00"
+          ]
+        ]
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/reportes/exportar/ventas?desde=2026-12-06&hasta=2026-12-05&formato=csv",
+      "estado": 422,
+      "respuesta": {
+        "message": "La fecha inicial no puede ser posterior a la fecha final.",
+        "errors": {
+          "hasta": [
+            "La fecha inicial no puede ser posterior a la fecha final."
+          ]
+        }
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/reportes/exportar/ventas?desde=2026-11-01&hasta=2026-12-05&formato=json",
+      "estado": 200,
+      "respuesta": {
+        "columnas": [
+          "Tipo",
+          "ID operación",
+          "Fecha",
+          "Conceptos",
+          "Monto (Bs.)"
+        ],
+        "filas": [
+          [
+            "Servicios",
+            32,
+            "2026-12-05 00:57:59",
+            "QA Baño 261204 × 1",
+            "50.00"
+          ],
+          [
+            "Servicios",
+            31,
+            "2026-12-05 00:57:54",
+            "QA Consulta 261204 × 1; QA Servicio Registrado × 2",
+            "230.00"
+          ],
+          [
+            "Servicios",
+            22,
+            "2026-11-19 11:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Servicios",
+            21,
+            "2026-11-18 10:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Servicios",
+            26,
+            "2026-11-18 09:45:00",
+            "Baño y cepillado básico × 1",
+            "65.00"
+          ],
+          [
+            "Servicios",
+            25,
+            "2026-11-17 11:45:00",
+            "Baño y cepillado básico × 1",
+            "65.00"
+          ],
+          [
+            "Servicios",
+            20,
+            "2026-11-17 09:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Servicios",
+            19,
+            "2026-11-16 11:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Productos",
+            8,
+            "2026-11-16 10:55:00",
+            "Correa ajustable talla M × 1.00",
+            "35.00"
+          ],
+          [
+            "Servicios",
+            24,
+            "2026-11-16 10:45:00",
+            "Baño y cepillado básico × 1",
+            "65.00"
+          ],
+          [
+            "Productos",
+            6,
+            "2026-11-14 10:55:00",
+            "Arena aglomerante 4 kg × 1.00",
+            "49.00"
+          ],
+          [
+            "Servicios",
+            18,
+            "2026-11-14 10:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Productos",
+            7,
+            "2026-11-14 09:55:00",
+            "Cepillo doble para pelaje × 1.00",
+            "29.00"
+          ],
+          [
+            "Servicios",
+            23,
+            "2026-11-14 09:45:00",
+            "Baño y cepillado básico × 1",
+            "65.00"
+          ],
+          [
+            "Productos",
+            5,
+            "2026-11-13 09:55:00",
+            "Arena aglomerante 4 kg × 2.00",
+            "98.00"
+          ],
+          [
+            "Servicios",
+            17,
+            "2026-11-13 09:30:00",
+            "Control preventivo y seguimiento × 1",
+            "90.00"
+          ],
+          [
+            "Servicios",
+            9,
+            "2026-11-01 23:07:47",
+            "Vacunacion × 1; Consulta general × 1",
+            "250.00"
+          ],
+          [
+            "Servicios",
+            8,
+            "2026-11-01 02:33:10",
+            "Vacunacion × 1",
+            "150.00"
+          ],
+          [
+            "Servicios",
+            7,
+            "2026-11-01 01:42:58",
+            "Consulta general × 1",
+            "100.00"
+          ],
+          [
+            "Servicios",
+            6,
+            "2026-11-01 01:42:57",
+            "Consulta general × 1",
+            "100.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Contenido JSON idéntico antes y después del rechazo"
+  ],
+  "fecha": "2026-12-05T04:59:10.448Z",
+  "estado": "APROBADA",
+  "obtenido": "Contenido JSON idéntico antes y después del rechazo",
+  "textoVisible": "Resumen de reportes\nVacunaciones\nPacientes atendidos\nVentas del Pet Shop\nAdministración\nReportes\nReportes\n\nMétricas operativas, financieras y de rendimiento clínico en tiempo real\n\nImprimir Reporte\nReportes personalizados\nVacunaciones\nPacientes atendidos\nBuscar reporte o módulo\nVentas del Pet Shop\nInventario y ventas\nCitas y pacientes\nAgenda y Atención\nDetalle de pagos\nCaja y Pagos\nEgresos de caja\nCaja y Pagos\nCierres y arqueos\nCaja y Pagos\nPacientes por especie y raza\nClientes y Mascotas\nCompras por proveedor\nCompras y Proveedores\nInternaciones y altas\nGestión Clínica\nCatálogo de inventario\nInventario y Productos\nLotes y vencimientos\nInventario y Productos\nMovimientos de inventario\nInventario y Productos\nAtenciones estéticas\nServicios Especiales\nVisitas y traslados\nServicios Especiales\nUnidades móviles\nServicios Especiales\nDirectorio de profesionales\nServicios Profesionales\nTurnos de profesionales\nServicios Profesionales\nResumen de atenciones\nReportes Generales\nIngresos\nVentas del período\nProductos con stock crítico\nRANGO RÁPIDO:\nHoy\nÚltimos 7 días\nMes Actual\nDesde:\nHasta:\nAplicar\nINGRESOS DEL PERÍODO\n\nBs. 110.00\n\n2 cobro(s) realizados\nATENCIONES MÉDICAS\n\n4\n\n3 concluidas con éxito\nINMUNIZACIONES\n\n0\n\nDosis registradas\nSTOCK CRÍTICO\n\n8\n\n0 lotes por vencer\nVentas e ingresos\nAtenciones y Vacunas\nInventario y Lotes Críticos\nEvolución de Ingresos CU41\n\nComportamiento financiero en el rango de fechas seleccionado\n\nDescargar ingresos\nMétodos de Pago\n\nDistribución porcentual de recaudación\n\nTotal Recaudado:\nBs. 110.00\nVentas del período: Bs. 280.00\n\nProductos vendidos y servicios de atenciones finalizadas; los pagos se muestran por separado arriba.\n\nDescargar ventas\nTipo\tOperación\tFecha\tConceptos\tMonto (Bs.)\nServicios\t#32\t2026-12-05 00:57:59\tQA Baño 261204 × 1\t50.00\nServicios\t#31\t2026-12-05 00:57:54\tQA Consulta 261204 × 1; QA Servicio Registrado × 2\t230.00",
+  "captura": "evidencias/CU41-P38.png"
+}

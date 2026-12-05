@@ -1,0 +1,1208 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU41 · GENERAR REPORTES DEL SISTEMA</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU41 · GENERAR REPORTES DEL SISTEMA</h1><p>38 escenarios actuales. Escenarios aprobados.</p></header><section class="card"><h2>Flujo vigente</h2><p>Se verifican consultas, rangos, formatos de exportación y permisos mediante los escenarios de esta ficha. La cobertura de estos escenarios no equivale a verificar todas las combinaciones posibles del diseñador de reportes.</p></section><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU41 - Generar reportes del sistema</li></ol><h3>Objetivo</h3><ol><li>Generar reportes sobre las operaciones administrativas, comerciales, clínicas y de inventario de la veterinaria.</li></ol><h3>Resumen</h3><ol><li>Permite consultar y generar reportes de ventas, ingresos, pagos, atenciones, pacientes atendidos, vacunaciones, servicios realizados, productos e inventarios, utilizando criterios de búsqueda y filtros según el tipo de información.</li></ol><h3>Actores</h3><ol><li>Superadministrador y Administrador.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador o Administrador.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con los permisos correspondientes para consultar los reportes solicitados.</li></ol><h3>Post-Condición</h3><ol><li>Si los criterios y el formato solicitado son válidos, el reporte queda generado y disponible para su consulta o exportación, sin modificar los datos almacenados. Si los parámetros son inválidos, no se genera ni exporta ningún reporte.</li></ol><h3>Flujo Principal</h3><ol><li>El actor selecciona «Generar reportes del sistema».</li><li>El sistema muestra los tipos de reportes disponibles.</li><li>El actor selecciona el tipo de reporte que desea generar.</li><li>El sistema presenta los filtros correspondientes, como fechas, estados, categorías o profesionales.</li><li>El actor establece los criterios de consulta.</li><li>El sistema valida los criterios ingresados, comprobando que correspondan al reporte seleccionado y que las fechas sean válidas, con la fecha inicial menor o igual a la fecha final.</li><li>Si los criterios son válidos, el sistema consulta la información registrada.</li><li>El sistema organiza los resultados y calcula los totales correspondientes.</li><li>El sistema muestra el reporte generado.</li><li>El actor consulta el reporte o solicita su exportación en uno de los formatos disponibles.</li><li>Si se solicita una exportación, el sistema valida el formato seleccionado y genera el archivo correspondiente a partir del reporte válido.</li></ol><h3>Flujo Secundario</h3><ol><li>FS1. Criterios inválidos: Si los filtros ingresados son incorrectos o la fecha inicial es posterior a la fecha final, el sistema informa el error y solicita corregir los parámetros. No realiza la consulta ni genera el reporte.</li><li>FS2. Sin resultados: Si no existen registros que cumplan los criterios válidos, el sistema informa que no se encontraron resultados.</li><li>FS3. Formato inválido: Si el formato de exportación solicitado no está disponible o no es válido, el sistema rechaza la exportación y solicita seleccionar un formato permitido. No genera ningún archivo.</li><li>FS4. Error de generación o exportación: Si ocurre un error durante la generación del reporte o su exportación, el sistema informa al actor y cancela la operación correspondiente, sin modificar los datos almacenados.</li></ol></details><article id="CU41-P01"><span class="tag ok">APROBADA</span><h2>CU41-P01 · Consultar opciones de reportes</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:56:58 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>Se muestran tipos de reportes y sus filtros.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Visible: Reportes</p><p><a href="evidencias/CU41-P01.json">Registro JSON</a> · <a href="evidencias/CU41-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: Reportes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P01.png" alt="Evidencia CU41-P01"></details></article><article id="CU41-P02"><span class="tag ok">APROBADA</span><h2>CU41-P02 · Rechazar exportación directa con fechas invertidas: ventas</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:02 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ventas&quot;,
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;,
+  &quot;formato&quot;: &quot;csv&quot;
+}</pre><h3>Resultado esperado</h3><p>La descarga directa responde con error comprensible y no contiene archivo.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>HTTP 422 con mensaje; sin archivo adjunto</p><p><a href="evidencias/CU41-P02.json">Registro JSON</a> · <a href="evidencias/CU41-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-12-06&amp;hasta=2026-12-05&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;HTTP 422 con mensaje; sin archivo adjunto&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P02.png" alt="Evidencia CU41-P02"></details></article><article id="CU41-P03"><span class="tag ok">APROBADA</span><h2>CU41-P03 · Rechazar exportación directa con fechas invertidas: ingresos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:05 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ingresos&quot;,
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;,
+  &quot;formato&quot;: &quot;csv&quot;
+}</pre><h3>Resultado esperado</h3><p>La descarga directa responde con error comprensible y no contiene archivo.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>HTTP 422 con mensaje; sin archivo adjunto</p><p><a href="evidencias/CU41-P03.json">Registro JSON</a> · <a href="evidencias/CU41-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ingresos?desde=2026-12-06&amp;hasta=2026-12-05&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;HTTP 422 con mensaje; sin archivo adjunto&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P03.png" alt="Evidencia CU41-P03"></details></article><article id="CU41-P04"><span class="tag ok">APROBADA</span><h2>CU41-P04 · Rechazar exportación directa con fechas invertidas: atenciones</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:06 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;atenciones&quot;,
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;,
+  &quot;formato&quot;: &quot;csv&quot;
+}</pre><h3>Resultado esperado</h3><p>La descarga directa responde con error comprensible y no contiene archivo.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>HTTP 422 con mensaje; sin archivo adjunto</p><p><a href="evidencias/CU41-P04.json">Registro JSON</a> · <a href="evidencias/CU41-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/atenciones?desde=2026-12-06&amp;hasta=2026-12-05&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;HTTP 422 con mensaje; sin archivo adjunto&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P04.png" alt="Evidencia CU41-P04"></details></article><article id="CU41-P05"><span class="tag ok">APROBADA</span><h2>CU41-P05 · Rechazar exportación directa con fechas invertidas: inventario</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:07 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;inventario&quot;,
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;,
+  &quot;formato&quot;: &quot;csv&quot;
+}</pre><h3>Resultado esperado</h3><p>La descarga directa responde con error comprensible y no contiene archivo.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>HTTP 422 con mensaje; sin archivo adjunto</p><p><a href="evidencias/CU41-P05.json">Registro JSON</a> · <a href="evidencias/CU41-P05.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/inventario?desde=2026-12-06&amp;hasta=2026-12-05&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;HTTP 422 con mensaje; sin archivo adjunto&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P05.png" alt="Evidencia CU41-P05"></details></article><article id="CU41-P06"><span class="tag ok">APROBADA</span><h2>CU41-P06 · Rechazar exportación directa con fechas invertidas: vacunaciones</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:08 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;vacunaciones&quot;,
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;,
+  &quot;formato&quot;: &quot;csv&quot;
+}</pre><h3>Resultado esperado</h3><p>La descarga directa responde con error comprensible y no contiene archivo.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>HTTP 422 con mensaje; sin archivo adjunto</p><p><a href="evidencias/CU41-P06.json">Registro JSON</a> · <a href="evidencias/CU41-P06.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/vacunaciones?desde=2026-12-06&amp;hasta=2026-12-05&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;HTTP 422 con mensaje; sin archivo adjunto&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P06.png" alt="Evidencia CU41-P06"></details></article><article id="CU41-P07"><span class="tag ok">APROBADA</span><h2>CU41-P07 · Rechazar exportación directa con fechas invertidas: pacientes_atendidos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:09 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;pacientes_atendidos&quot;,
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;,
+  &quot;formato&quot;: &quot;csv&quot;
+}</pre><h3>Resultado esperado</h3><p>La descarga directa responde con error comprensible y no contiene archivo.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>HTTP 422 con mensaje; sin archivo adjunto</p><p><a href="evidencias/CU41-P07.json">Registro JSON</a> · <a href="evidencias/CU41-P07.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/pacientes_atendidos?desde=2026-12-06&amp;hasta=2026-12-05&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;HTTP 422 con mensaje; sin archivo adjunto&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P07.png" alt="Evidencia CU41-P07"></details></article><article id="CU41-P08"><span class="tag ok">APROBADA</span><h2>CU41-P08 · Rechazar consulta con fechas invertidas: /reportes</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:10 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>La consulta rechaza el rango inválido.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P08.json">Registro JSON</a> · <a href="evidencias/CU41-P08.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes?desde=2026-12-06&amp;hasta=2026-12-05&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P08.png" alt="Evidencia CU41-P08"></details></article><article id="CU41-P09"><span class="tag ok">APROBADA</span><h2>CU41-P09 · Rechazar consulta con fechas invertidas: /reportes/vacunaciones</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:10 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>La consulta rechaza el rango inválido.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P09.json">Registro JSON</a> · <a href="evidencias/CU41-P09.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/vacunaciones?desde=2026-12-06&amp;hasta=2026-12-05&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P09.png" alt="Evidencia CU41-P09"></details></article><article id="CU41-P10"><span class="tag ok">APROBADA</span><h2>CU41-P10 · Rechazar consulta con fechas invertidas: /reportes/pacientes-atendidos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2026-12-06&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>La consulta rechaza el rango inválido.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P10.json">Registro JSON</a> · <a href="evidencias/CU41-P10.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/pacientes-atendidos?desde=2026-12-06&amp;hasta=2026-12-05&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 152,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P10.png" alt="Evidencia CU41-P10"></details></article><article id="CU41-P11"><span class="tag ok">APROBADA</span><h2>CU41-P11 · Rechazar tipo inexistente</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;ruta&quot;: &quot;/reportes/exportar/no_permitido?formato=csv&quot;
+}</pre><h3>Resultado esperado</h3><p>Se rechaza el criterio inválido y no se adjunta ningún reporte.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P11.json">Registro JSON</a> · <a href="evidencias/CU41-P11.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/no_permitido?formato=csv&quot;,
+      &quot;estado&quot;: 404,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 81,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El tipo de reporte solicitado no está disponible.&quot;,
+        &quot;status&quot;: 404
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P11.png" alt="Evidencia CU41-P11"></details></article><article id="CU41-P12"><span class="tag ok">APROBADA</span><h2>CU41-P12 · Rechazar formato no permitido</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;ruta&quot;: &quot;/reportes/exportar/ventas?formato=exe&quot;
+}</pre><h3>Resultado esperado</h3><p>Se rechaza el criterio inválido y no se adjunta ningún reporte.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P12.json">Registro JSON</a> · <a href="evidencias/CU41-P12.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?formato=exe&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 158,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El formato de exportación solicitado no es compatible.&quot;,
+        &quot;errors&quot;: {
+          &quot;formato&quot;: [
+            &quot;El formato de exportación solicitado no es compatible.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P12.png" alt="Evidencia CU41-P12"></details></article><article id="CU41-P13"><span class="tag ok">APROBADA</span><h2>CU41-P13 · Rechazar fecha imposible</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-02-30&amp;hasta=2026-03-01&amp;formato=csv&quot;
+}</pre><h3>Resultado esperado</h3><p>Se rechaza el criterio inválido y no se adjunta ningún reporte.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P13.json">Registro JSON</a> · <a href="evidencias/CU41-P13.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-02-30&amp;hasta=2026-03-01&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 134,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial debe ser una fecha válida.&quot;,
+        &quot;errors&quot;: {
+          &quot;desde&quot;: [
+            &quot;La fecha inicial debe ser una fecha válida.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P13.png" alt="Evidencia CU41-P13"></details></article><article id="CU41-P14"><span class="tag ok">APROBADA</span><h2>CU41-P14 · Rechazar fecha sin formato válido</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:12 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=no-es-fecha&amp;formato=csv&quot;
+}</pre><h3>Resultado esperado</h3><p>Se rechaza el criterio inválido y no se adjunta ningún reporte.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P14.json">Registro JSON</a> · <a href="evidencias/CU41-P14.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=no-es-fecha&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 134,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial debe ser una fecha válida.&quot;,
+        &quot;errors&quot;: {
+          &quot;desde&quot;: [
+            &quot;La fecha inicial debe ser una fecha válida.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P14.png" alt="Evidencia CU41-P14"></details></article><article id="CU41-P15"><span class="tag ok">APROBADA</span><h2>CU41-P15 · Rechazar profesional inexistente</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:12 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;ruta&quot;: &quot;/reportes/exportar/vacunaciones?profesional=9999999&amp;formato=csv&quot;
+}</pre><h3>Resultado esperado</h3><p>Se rechaza el criterio inválido y no se adjunta ningún reporte.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P15.json">Registro JSON</a> · <a href="evidencias/CU41-P15.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/vacunaciones?profesional=9999999&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 158,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El valor seleccionado para profesional no es válido.&quot;,
+        &quot;errors&quot;: {
+          &quot;profesional&quot;: [
+            &quot;El valor seleccionado para profesional no es válido.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P15.png" alt="Evidencia CU41-P15"></details></article><article id="CU41-P16"><span class="tag ok">APROBADA</span><h2>CU41-P16 · Consultar rango válido y reportes específicos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:12 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2026-11-01&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>Los reportes válidos se muestran con sus filtros.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes?desde=2026-11-01&amp;hasta=2026-12-05</li><li>Abrir /reportes/vacunaciones?desde=2026-11-01&amp;hasta=2026-12-05</li><li>Abrir /reportes/pacientes-atendidos?desde=2026-11-01&amp;hasta=2026-12-05</li></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P16.json">Registro JSON</a> · <a href="evidencias/CU41-P16.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes?desde=2026-11-01&amp;hasta=2026-12-05&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/vacunaciones?desde=2026-11-01&amp;hasta=2026-12-05&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/pacientes-atendidos?desde=2026-11-01&amp;hasta=2026-12-05&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P16.png" alt="Evidencia CU41-P16"></details></article><article id="CU41-P17"><span class="tag ok">APROBADA</span><h2>CU41-P17 · Exportar reporte válido en CSV</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:15 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ventas&quot;,
+  &quot;formato&quot;: &quot;csv&quot;,
+  &quot;desde&quot;: &quot;2026-11-01&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>Se genera un archivo no vacío en el formato permitido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Archivo csv verificado: 1404 bytes</p><p><a href="evidencias/CU41-P17.json">Registro JSON</a> · <a href="evidencias/CU41-P17.png">Captura</a> · <a href="evidencias/CU41-P17.csv">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=csv&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;text/csv; charset=UTF-8&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=\&quot;reporte_ventas_20261205_005716.csv\&quot;&quot;,
+      &quot;bytes&quot;: 1404
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Archivo csv verificado: 1404 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P17.png" alt="Evidencia CU41-P17"></details></article><article id="CU41-P18"><span class="tag ok">APROBADA</span><h2>CU41-P18 · Exportar reporte válido en TSV</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:16 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ventas&quot;,
+  &quot;formato&quot;: &quot;tsv&quot;,
+  &quot;desde&quot;: &quot;2026-11-01&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>Se genera un archivo no vacío en el formato permitido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Archivo tsv verificado: 1404 bytes</p><p><a href="evidencias/CU41-P18.json">Registro JSON</a> · <a href="evidencias/CU41-P18.png">Captura</a> · <a href="evidencias/CU41-P18.tsv">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=tsv&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;text/tab-separated-values; charset=UTF-8&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_ventas_20261205_005717.tsv&quot;,
+      &quot;bytes&quot;: 1404
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Archivo tsv verificado: 1404 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P18.png" alt="Evidencia CU41-P18"></details></article><article id="CU41-P19"><span class="tag ok">APROBADA</span><h2>CU41-P19 · Exportar reporte válido en JSON</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:17 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ventas&quot;,
+  &quot;formato&quot;: &quot;json&quot;,
+  &quot;desde&quot;: &quot;2026-11-01&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>Se genera un archivo no vacío en el formato permitido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Archivo json verificado: 1539 bytes</p><p><a href="evidencias/CU41-P19.json">Registro JSON</a> · <a href="evidencias/CU41-P19.png">Captura</a> · <a href="evidencias/CU41-P19.json">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_ventas_20261205_005717.json&quot;,
+      &quot;bytes&quot;: 1539
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Archivo json verificado: 1539 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P19.png" alt="Evidencia CU41-P19"></details></article><article id="CU41-P20"><span class="tag ok">APROBADA</span><h2>CU41-P20 · Exportar reporte válido en XLSX</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:18 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ventas&quot;,
+  &quot;formato&quot;: &quot;xlsx&quot;,
+  &quot;desde&quot;: &quot;2026-11-01&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>Se genera un archivo no vacío en el formato permitido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Archivo xlsx verificado: 2186 bytes</p><p><a href="evidencias/CU41-P20.json">Registro JSON</a> · <a href="evidencias/CU41-P20.png">Captura</a> · <a href="evidencias/CU41-P20.xlsx">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=xlsx&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_ventas_20261205_005718.xlsx&quot;,
+      &quot;bytes&quot;: 2186
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Archivo xlsx verificado: 2186 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P20.png" alt="Evidencia CU41-P20"></details></article><article id="CU41-P21"><span class="tag ok">APROBADA</span><h2>CU41-P21 · Exportar reporte válido en DOCX</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:19 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ventas&quot;,
+  &quot;formato&quot;: &quot;docx&quot;,
+  &quot;desde&quot;: &quot;2026-11-01&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>Se genera un archivo no vacío en el formato permitido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Archivo docx verificado: 1631 bytes</p><p><a href="evidencias/CU41-P21.json">Registro JSON</a> · <a href="evidencias/CU41-P21.png">Captura</a> · <a href="evidencias/CU41-P21.docx">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=docx&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/vnd.openxmlformats-officedocument.wordprocessingml.document&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_ventas_20261205_005719.docx&quot;,
+      &quot;bytes&quot;: 1631
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Archivo docx verificado: 1631 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P21.png" alt="Evidencia CU41-P21"></details></article><article id="CU41-P22"><span class="tag ok">APROBADA</span><h2>CU41-P22 · Exportar reporte válido en PDF</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:20 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ventas&quot;,
+  &quot;formato&quot;: &quot;pdf&quot;,
+  &quot;desde&quot;: &quot;2026-11-01&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>Se genera un archivo no vacío en el formato permitido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Archivo pdf verificado: 3983 bytes</p><p><a href="evidencias/CU41-P22.json">Registro JSON</a> · <a href="evidencias/CU41-P22.png">Captura</a> · <a href="evidencias/CU41-P22.pdf">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=pdf&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/pdf&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_ventas_20261205_005721.pdf&quot;,
+      &quot;bytes&quot;: 3983
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Archivo pdf verificado: 3983 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P22.png" alt="Evidencia CU41-P22"></details></article><article id="CU41-P23"><span class="tag ok">APROBADA</span><h2>CU41-P23 · Exportar reporte válido en HTML</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:23 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ventas&quot;,
+  &quot;formato&quot;: &quot;html&quot;,
+  &quot;desde&quot;: &quot;2026-11-01&quot;,
+  &quot;hasta&quot;: &quot;2026-12-05&quot;
+}</pre><h3>Resultado esperado</h3><p>Se genera un archivo no vacío en el formato permitido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Archivo html verificado: 10160 bytes</p><p><a href="evidencias/CU41-P23.json">Registro JSON</a> · <a href="evidencias/CU41-P23.png">Captura</a> · <a href="evidencias/CU41-P23.html">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=html&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;text/html; charset=UTF-8&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_ventas_20261205_005724.html&quot;,
+      &quot;bytes&quot;: 10160
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Archivo html verificado: 10160 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P23.png" alt="Evidencia CU41-P23"></details></article><article id="CU41-P24"><span class="tag ok">APROBADA</span><h2>CU41-P24 · Exportar JSON válido: ingresos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:24 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;ingresos&quot;,
+  &quot;formato&quot;: &quot;json&quot;
+}</pre><h3>Resultado esperado</h3><p>El tipo permitido devuelve un reporte JSON válido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>JSON válido con 1275 bytes</p><p><a href="evidencias/CU41-P24.json">Registro JSON</a> · <a href="evidencias/CU41-P24.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ingresos?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_ingresos_20261205_005725.json&quot;,
+      &quot;bytes&quot;: 1275
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;JSON válido con 1275 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P24.png" alt="Evidencia CU41-P24"></details></article><article id="CU41-P25"><span class="tag ok">APROBADA</span><h2>CU41-P25 · Exportar JSON válido: atenciones</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:25 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;atenciones&quot;,
+  &quot;formato&quot;: &quot;json&quot;
+}</pre><h3>Resultado esperado</h3><p>El tipo permitido devuelve un reporte JSON válido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>JSON válido con 1622 bytes</p><p><a href="evidencias/CU41-P25.json">Registro JSON</a> · <a href="evidencias/CU41-P25.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/atenciones?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_atenciones_20261205_005726.json&quot;,
+      &quot;bytes&quot;: 1622
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;JSON válido con 1622 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P25.png" alt="Evidencia CU41-P25"></details></article><article id="CU41-P26"><span class="tag ok">APROBADA</span><h2>CU41-P26 · Exportar JSON válido: inventario</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:26 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;inventario&quot;,
+  &quot;formato&quot;: &quot;json&quot;
+}</pre><h3>Resultado esperado</h3><p>El tipo permitido devuelve un reporte JSON válido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>JSON válido con 1303 bytes</p><p><a href="evidencias/CU41-P26.json">Registro JSON</a> · <a href="evidencias/CU41-P26.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/inventario?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_inventario_20261205_005727.json&quot;,
+      &quot;bytes&quot;: 1303
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;JSON válido con 1303 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P26.png" alt="Evidencia CU41-P26"></details></article><article id="CU41-P27"><span class="tag ok">APROBADA</span><h2>CU41-P27 · Exportar JSON válido: vacunaciones</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:27 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;vacunaciones&quot;,
+  &quot;formato&quot;: &quot;json&quot;
+}</pre><h3>Resultado esperado</h3><p>El tipo permitido devuelve un reporte JSON válido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>JSON válido con 323 bytes</p><p><a href="evidencias/CU41-P27.json">Registro JSON</a> · <a href="evidencias/CU41-P27.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/vacunaciones?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_vacunaciones_20261205_005727.json&quot;,
+      &quot;bytes&quot;: 323
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;JSON válido con 323 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P27.png" alt="Evidencia CU41-P27"></details></article><article id="CU41-P28"><span class="tag ok">APROBADA</span><h2>CU41-P28 · Exportar JSON válido: pacientes_atendidos</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:28 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;pacientes_atendidos&quot;,
+  &quot;formato&quot;: &quot;json&quot;
+}</pre><h3>Resultado esperado</h3><p>El tipo permitido devuelve un reporte JSON válido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>JSON válido con 2363 bytes</p><p><a href="evidencias/CU41-P28.json">Registro JSON</a> · <a href="evidencias/CU41-P28.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/pacientes_atendidos?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_pacientes_atendidos_20261205_005728.json&quot;,
+      &quot;bytes&quot;: 2363
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;JSON válido con 2363 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P28.png" alt="Evidencia CU41-P28"></details></article><article id="CU41-P29"><span class="tag ok">APROBADA</span><h2>CU41-P29 · Aceptar fechas iguales y período sin resultados</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:57:28 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;desde&quot;: &quot;2099-01-01&quot;,
+  &quot;hasta&quot;: &quot;2099-01-01&quot;
+}</pre><h3>Resultado esperado</h3><p>El rango de un día es válido y el reporte representa la ausencia de registros.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Rango igual aceptado; revisar respuesta sin resultados</p><p><a href="evidencias/CU41-P29.json">Registro JSON</a> · <a href="evidencias/CU41-P29.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2099-01-01&amp;hasta=2099-01-01&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/json&quot;,
+      &quot;descarga&quot;: &quot;attachment; filename=reporte_ventas_20261205_005728.json&quot;,
+      &quot;bytes&quot;: 82,
+      &quot;respuesta&quot;: {
+        &quot;columnas&quot;: [
+          &quot;Tipo&quot;,
+          &quot;ID operación&quot;,
+          &quot;Fecha&quot;,
+          &quot;Conceptos&quot;,
+          &quot;Monto (Bs.)&quot;
+        ],
+        &quot;filas&quot;: []
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Rango igual aceptado; revisar respuesta sin resultados&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P29.png" alt="Evidencia CU41-P29"></details></article><article id="CU41-P30"><span class="tag note">INSTRUMENTACIÓN</span><h2>CU41-P30 · Impedir consulta y descarga sin permiso</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:57:29 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe HTTP 403 en ambas entradas.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Expected values to be strictly equal:
+
+200 !== 403
+</p><p><strong>Revisión del instrumento:</strong> La precondición del instrumento era incorrecta: la matriz vigente asigna GESTIONAR_REPORTES y VER_REPORTES a RECEPCION. CU41-P39 comprueba consulta y CSV autorizados; CU41-P35 comprueba el rechazo para estética sin permiso. Se conserva el intento original y su respuesta HTTP 200.</p><p><a href="evidencias/CU41-P30.json">Registro JSON</a> · <a href="evidencias/CU41-P30.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;text/html; charset=utf-8&quot;,
+      &quot;descarga&quot;: null,
+      &quot;bytes&quot;: 154427
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P30.png" alt="Evidencia CU41-P30"></details></article><article id="CU41-P31"><span class="tag ok">APROBADA</span><h2>CU41-P31 · Exportar XLSX con dependencia ZIP habilitada</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:58:09 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;formato&quot;: &quot;xlsx&quot;
+}</pre><h3>Resultado esperado</h3><p>El documento Office se genera y contiene un contenedor ZIP válido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Documento Office válido; 2255 bytes</p><p><a href="evidencias/CU41-P31.json">Registro JSON</a> · <a href="evidencias/CU41-P31.png">Captura</a> · <a href="evidencias/CU41-P31.xlsx">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?formato=xlsx&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet&quot;,
+      &quot;bytes&quot;: 2255
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Documento Office válido; 2255 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P31.png" alt="Evidencia CU41-P31"></details></article><article id="CU41-P32"><span class="tag ok">APROBADA</span><h2>CU41-P32 · Exportar DOCX con dependencia ZIP habilitada</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:58:13 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;formato&quot;: &quot;docx&quot;
+}</pre><h3>Resultado esperado</h3><p>El documento Office se genera y contiene un contenedor ZIP válido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Documento Office válido; 1700 bytes</p><p><a href="evidencias/CU41-P32.json">Registro JSON</a> · <a href="evidencias/CU41-P32.png">Captura</a> · <a href="evidencias/CU41-P32.docx">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?formato=docx&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;application/vnd.openxmlformats-officedocument.wordprocessingml.document&quot;,
+      &quot;bytes&quot;: 1700
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Documento Office válido; 1700 bytes&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P32.png" alt="Evidencia CU41-P32"></details></article><article id="CU41-P33"><span class="tag ok">APROBADA</span><h2>CU41-P33 · Rechazar tipo inexistente sin generar archivo</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:58:14 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;tipo&quot;: &quot;no_permitido&quot;
+}</pre><h3>Resultado esperado</h3><p>El tipo inexistente se rechaza con HTTP 404 o 422 sin archivo.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Tipo inexistente rechazado con HTTP 404; sin archivo</p><p><a href="evidencias/CU41-P33.json">Registro JSON</a> · <a href="evidencias/CU41-P33.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/no_permitido?formato=csv&quot;,
+      &quot;estado&quot;: 404,
+      &quot;cabeceras&quot;: {
+        &quot;cache-control&quot;: &quot;no-cache, private&quot;,
+        &quot;content-type&quot;: &quot;application/json&quot;
+      },
+      &quot;respuesta&quot;: &quot;{\&quot;message\&quot;:\&quot;El tipo de reporte solicitado no est\\u00e1 disponible.\&quot;,\&quot;status\&quot;:404}&quot;
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Tipo inexistente rechazado con HTTP 404; sin archivo&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P33.png" alt="Evidencia CU41-P33"></details></article><article id="CU41-P34"><span class="tag ok">APROBADA</span><h2>CU41-P34 · Rechazar filtro con tipo de dato incorrecto</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:58:15 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;paciente&quot;: [
+    &quot;QA&quot;
+  ]
+}</pre><h3>Resultado esperado</h3><p>El filtro de texto no admite una lista.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU41-P34.json">Registro JSON</a> · <a href="evidencias/CU41-P34.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/vacunaciones?paciente[]=QA&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;cabeceras&quot;: {
+        &quot;cache-control&quot;: &quot;no-cache, private&quot;,
+        &quot;content-type&quot;: &quot;application/json&quot;
+      },
+      &quot;respuesta&quot;: &quot;{\&quot;message\&quot;:\&quot;El campo paciente debe ser texto.\&quot;,\&quot;errors\&quot;:{\&quot;paciente\&quot;:[\&quot;El campo paciente debe ser texto.\&quot;]}}&quot;
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P34.png" alt="Evidencia CU41-P34"></details></article><article id="CU41-P35"><span class="tag ok">APROBADA</span><h2>CU41-P35 · Rechazar reportes para estética</h2><p><strong>Rol:</strong> spa · <strong>Ejecución:</strong> 05/12/2026 00:58:15 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El rol sin permiso no puede consultar ni exportar.</p><h3>Pasos ejecutados</h3><ol></ol><h3>Resultado obtenido</h3><p>Consulta y descarga rechazadas con HTTP 403</p><p><a href="evidencias/CU41-P35.json">Registro JSON</a> · <a href="evidencias/CU41-P35.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 403,
+      &quot;cabeceras&quot;: {
+        &quot;cache-control&quot;: &quot;no-cache, private&quot;,
+        &quot;content-type&quot;: &quot;application/json&quot;
+      },
+      &quot;respuesta&quot;: &quot;{\&quot;error\&quot;:\&quot;Acceso denegado\&quot;,\&quot;message\&quot;:\&quot;El rol actual no posee permisos en el servidor para acceder al recurso [reportes].\&quot;}&quot;
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?formato=csv&quot;,
+      &quot;estado&quot;: 403,
+      &quot;cabeceras&quot;: {
+        &quot;cache-control&quot;: &quot;no-cache, private&quot;,
+        &quot;content-type&quot;: &quot;application/json&quot;
+      },
+      &quot;respuesta&quot;: &quot;{\&quot;error\&quot;:\&quot;Acceso denegado\&quot;,\&quot;message\&quot;:\&quot;El rol actual no posee permisos en el servidor para acceder al recurso [reportes].\&quot;}&quot;
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Consulta y descarga rechazadas con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P35.png" alt="Evidencia CU41-P35"></details></article><article id="CU41-P36"><span class="tag ok">APROBADA</span><h2>CU41-P36 · Consultar matriz de permisos por nombre visible</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 00:58:49 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>La matriz permite identificar los roles con permiso de reportes.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /usuarios?tab=roles</li></ol><h3>Resultado obtenido</h3><p>{&quot;headers&quot;:[&quot;\n                                    \n                                        Rol Institucional\n                                                                                    \n                                                CERRAR_CAJA\n                                                \n                                                    Cerrar un período de caja\n                                                \n                                            \n                                                                                    \n                                                CREAR_CITA\n                                                \n                                                    Permite crear citas\n                                                \n                                            \n                                                                                    \n                                                CREAR_USUARIO\n                                                \n                                                    Permite crear usuarios\n                                                \n                                            \n                                                                                    \n                                                EDITAR_CITA\n                                                \n                                                    Permite editar citas\n                                                \n                                            \n                                                                                    \n                                                ELIMINAR_CITA\n                                                \n                                                    Permite eliminar citas\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_ACCESOS\n                                                \n                                                    Modificar accesos\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_ATENCIONES\n                                                \n                                                    Gestionar atenciones\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_AUDITORIA\n                                                \n                                                    Modificar auditoria\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_CAJA\n                                                \n                                                    Gestionar caja\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_CIRUGIAS\n                                                \n                                                    Gestionar cirugias\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_CITAS\n                                                \n                                                    Gestionar citas\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_CLIENTES\n                                                \n                                                    Gestionar clientes\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_COMPRAS\n                                                \n                                                    Gestionar compras\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_CONFIGURACION\n                                                \n                                                    Gestionar configuracion\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_HISTORIAL_CLINICO\n                                                \n                                                    Gestionar historial_clinico\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_INTERNACIONES\n                                                \n                                                    Gestionar internaciones\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_INVENTARIO\n                                                \n                                                    Permite gestionar inventario\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_PAQUETES\n                                                \n                                                    Gestionar paquetes\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_PETSHOP\n                                                \n                                                    Gestionar petshop\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_PROFESIONALES\n                                                \n                                                    Gestionar profesionales\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_RECORDATORIOS\n                                                \n                                                    Gestionar recordatorios\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_REPORTES\n                                                \n                                                    Gestionar reportes\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_SERVICIOS\n                                                \n                                                    Gestionar servicios\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_SERVICIO_DOMICILIO\n                                                \n                                                    Gestionar servicio_domicilio\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_USUARIOS\n                                                \n                                                    Modificar usuarios\n                                                \n                                            \n                                                                                    \n                                                GESTIONAR_VEHICULOS\n                                                \n                                                    Gestionar vehiculos\n                                                \n                                            \n                                                                                    \n                                                VER_ACCESOS\n                                                \n                                                    Consultar accesos\n                                                \n                                            \n                                                                                    \n                                                VER_ATENCIONES\n                                                \n                                                    Consultar atenciones\n                                                \n                                            \n                                                                                    \n                                                VER_AUDITORIA\n                                                \n                                                    Consultar auditoria\n                                                \n                                            \n                                                                                    \n                                                VER_CAJA\n                                                \n                                                    Consultar caja\n                                                \n                                            \n                                                                                    \n                                                VER_CIRUGIAS\n                                                \n                                                    Consultar cirugias\n                                                \n                                            \n                                                                                    \n                                                VER_CITAS\n                                                \n                                                    Consultar citas\n                                                \n                                            \n                                                                                    \n                                                VER_CLIENTES\n                                                \n                                                    Consultar clientes\n                                                \n                                            \n                                                                                    \n                                                VER_COMPRAS\n                                                \n                                                    Consultar compras\n                                                \n                                            \n                                                                                    \n                                                VER_CONFIGURACION\n                                                \n                                                    Consultar configuracion\n                                                \n                                            \n                                                                                    \n                                                VER_HISTORIAL\n                                                \n                                                    Permite ver historial clinico\n                                                \n                                            \n                                                                                    \n                                                VER_HISTORIAL_CLINICO\n                                                \n                                                    Consultar historial_clinico\n                                                \n                                            \n                                                                                    \n                                                VER_INTERNACIONES\n                                                \n                                                    Consultar internaciones\n                                                \n                                            \n                                                                                    \n                                                VER_INVENTARIO\n                                                \n                                                    Consultar inventario\n                                                \n                                            \n                                                                                    \n                                                VER_PAQUETES\n                                                \n                                                    Consultar paquetes\n                                                \n                                            \n                                                                                    \n                                                VER_PETSHOP\n                                                \n                                                    Consultar petshop\n                                                \n                                            \n                                                                                    \n                                                VER_PROFESIONALES\n                                                \n                                                    Consultar profesionales\n                                                \n                                            \n                                                                                    \n                                                VER_RECORDATORIOS\n                                                \n                                                    Consultar recordatorios\n                                                \n                                            \n                                                                                    \n                                                VER_REPORTES\n                                                \n                                                    Consultar reportes\n                                                \n                                            \n                                                                                    \n                                                VER_SERVICIOS\n                                                \n                                                    Consultar servicios\n                                                \n                                            \n                                                                                    \n                                                VER_SERVICIO_DOMICILIO\n                                                \n                                                    Consultar servicio_domicilio\n                                                \n                                            \n                                                                                    \n                                                VER_USUARIOS\n                                                \n                                                    Consultar usuarios\n                                                \n                                            \n                                                                                    \n                                                VER_VEHICULOS\n                                                \n                                                    Consultar vehiculos\n                                                \n                                            \n                                                                            \n                                &quot;],&quot;rows&quot;:[{&quot;texto&quot;:&quot;ROL INSTITUCIONAL\t\nCERRAR_CAJA\ncerrar un período de caja\n\t\nCREAR_CITA\npermite crear citas\n\t\nCREAR_USUARIO\npermite crear usuarios\n\t\nEDITAR_CITA\npermite editar citas\n\t\nELIMINAR_CITA\npermite eliminar citas\n\t\nGESTIONAR_ACCESOS\nmodificar accesos\n\t\nGESTIONAR_ATENCIONES\ngestionar atenciones\n\t\nGESTIONAR_AUDITORIA\nmodificar auditoria\n\t\nGESTIONAR_CAJA\ngestionar caja\n\t\nGESTIONAR_CIRUGIAS\ngestionar cirugias\n\t\nGESTIONAR_CITAS\ngestionar citas\n\t\nGESTIONAR_CLIENTES\ngestionar clientes\n\t\nGESTIONAR_COMPRAS\ngestionar compras\n\t\nGESTIONAR_CONFIGURACION\ngestionar configuracion\n\t\nGESTIONAR_HISTORIAL_CLINICO\ngestionar historial_clinico\n\t\nGESTIONAR_INTERNACIONES\ngestionar internaciones\n\t\nGESTIONAR_INVENTARIO\npermite gestionar inventario\n\t\nGESTIONAR_PAQUETES\ngestionar paquetes\n\t\nGESTIONAR_PETSHOP\ngestionar petshop\n\t\nGESTIONAR_PROFESIONALES\ngestionar profesionales\n\t\nGESTIONAR_RECORDATORIOS\ngestionar recordatorios\n\t\nGESTIONAR_REPORTES\ngestionar reportes\n\t\nGESTIONAR_SERVICIOS\ngestionar servicios\n\t\nGESTIONAR_SERVICIO_DOMICILIO\ngestionar servicio_domicilio\n\t\nGESTIONAR_USUARIOS\nmodificar usuarios\n\t\nGESTIONAR_VEHICULOS\ngestionar vehiculos\n\t\nVER_ACCESOS\nconsultar accesos\n\t\nVER_ATENCIONES\nconsultar atenciones\n\t\nVER_AUDITORIA\nconsultar auditoria\n\t\nVER_CAJA\nconsultar caja\n\t\nVER_CIRUGIAS\nconsultar cirugias\n\t\nVER_CITAS\nconsultar citas\n\t\nVER_CLIENTES\nconsultar clientes\n\t\nVER_COMPRAS\nconsultar compras\n\t\nVER_CONFIGURACION\nconsultar configuracion\n\t\nVER_HISTORIAL\npermite ver historial clinico\n\t\nVER_HISTORIAL_CLINICO\nconsultar historial_clinico\n\t\nVER_INTERNACIONES\nconsultar internaciones\n\t\nVER_INVENTARIO\nconsultar inventario\n\t\nVER_PAQUETES\nconsultar paquetes\n\t\nVER_PETSHOP\nconsultar petshop\n\t\nVER_PROFESIONALES\nconsultar profesionales\n\t\nVER_RECORDATORIOS\nconsultar recordatorios\n\t\nVER_REPORTES\nconsultar reportes\n\t\nVER_SERVICIOS\nconsultar servicios\n\t\nVER_SERVICIO_DOMICILIO\nconsultar servicio_domicilio\n\t\nVER_USUARIOS\nconsultar usuarios\n\t\nVER_VEHICULOS\nconsultar vehiculos&quot;,&quot;casillas&quot;:[]}]}</p><p><a href="evidencias/CU41-P36.json">Registro JSON</a> · <a href="evidencias/CU41-P36.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/usuarios?tab=roles&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;{\&quot;headers\&quot;:[\&quot;\\n                                    \\n                                        Rol Institucional\\n                                                                                    \\n                                                CERRAR_CAJA\\n                                                \\n                                                    Cerrar un período de caja\\n                                                \\n                                            \\n                                                                                    \\n                                                CREAR_CITA\\n                                                \\n                                                    Permite crear citas\\n                                                \\n                                            \\n                                                                                    \\n                                                CREAR_USUARIO\\n                                                \\n                                                    Permite crear usuarios\\n                                                \\n                                            \\n                                                                                    \\n                                                EDITAR_CITA\\n                                                \\n                                                    Permite editar citas\\n                                                \\n                                            \\n                                                                                    \\n                                                ELIMINAR_CITA\\n                                                \\n                                                    Permite eliminar citas\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_ACCESOS\\n                                                \\n                                                    Modificar accesos\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_ATENCIONES\\n                                                \\n                                                    Gestionar atenciones\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_AUDITORIA\\n                                                \\n                                                    Modificar auditoria\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_CAJA\\n                                                \\n                                                    Gestionar caja\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_CIRUGIAS\\n                                                \\n                                                    Gestionar cirugias\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_CITAS\\n                                                \\n                                                    Gestionar citas\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_CLIENTES\\n                                                \\n                                                    Gestionar clientes\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_COMPRAS\\n                                                \\n                                                    Gestionar compras\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_CONFIGURACION\\n                                                \\n                                                    Gestionar configuracion\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_HISTORIAL_CLINICO\\n                                                \\n                                                    Gestionar historial_clinico\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_INTERNACIONES\\n                                                \\n                                                    Gestionar internaciones\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_INVENTARIO\\n                                                \\n                                                    Permite gestionar inventario\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_PAQUETES\\n                                                \\n                                                    Gestionar paquetes\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_PETSHOP\\n                                                \\n                                                    Gestionar petshop\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_PROFESIONALES\\n                                                \\n                                                    Gestionar profesionales\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_RECORDATORIOS\\n                                                \\n                                                    Gestionar recordatorios\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_REPORTES\\n                                                \\n                                                    Gestionar reportes\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_SERVICIOS\\n                                                \\n                                                    Gestionar servicios\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_SERVICIO_DOMICILIO\\n                                                \\n                                                    Gestionar servicio_domicilio\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_USUARIOS\\n                                                \\n                                                    Modificar usuarios\\n                                                \\n                                            \\n                                                                                    \\n                                                GESTIONAR_VEHICULOS\\n                                                \\n                                                    Gestionar vehiculos\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_ACCESOS\\n                                                \\n                                                    Consultar accesos\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_ATENCIONES\\n                                                \\n                                                    Consultar atenciones\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_AUDITORIA\\n                                                \\n                                                    Consultar auditoria\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_CAJA\\n                                                \\n                                                    Consultar caja\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_CIRUGIAS\\n                                                \\n                                                    Consultar cirugias\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_CITAS\\n                                                \\n                                                    Consultar citas\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_CLIENTES\\n                                                \\n                                                    Consultar clientes\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_COMPRAS\\n                                                \\n                                                    Consultar compras\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_CONFIGURACION\\n                                                \\n                                                    Consultar configuracion\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_HISTORIAL\\n                                                \\n                                                    Permite ver historial clinico\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_HISTORIAL_CLINICO\\n                                                \\n                                                    Consultar historial_clinico\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_INTERNACIONES\\n                                                \\n                                                    Consultar internaciones\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_INVENTARIO\\n                                                \\n                                                    Consultar inventario\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_PAQUETES\\n                                                \\n                                                    Consultar paquetes\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_PETSHOP\\n                                                \\n                                                    Consultar petshop\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_PROFESIONALES\\n                                                \\n                                                    Consultar profesionales\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_RECORDATORIOS\\n                                                \\n                                                    Consultar recordatorios\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_REPORTES\\n                                                \\n                                                    Consultar reportes\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_SERVICIOS\\n                                                \\n                                                    Consultar servicios\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_SERVICIO_DOMICILIO\\n                                                \\n                                                    Consultar servicio_domicilio\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_USUARIOS\\n                                                \\n                                                    Consultar usuarios\\n                                                \\n                                            \\n                                                                                    \\n                                                VER_VEHICULOS\\n                                                \\n                                                    Consultar vehiculos\\n                                                \\n                                            \\n                                                                            \\n                                \&quot;],\&quot;rows\&quot;:[{\&quot;texto\&quot;:\&quot;ROL INSTITUCIONAL\\t\\nCERRAR_CAJA\\ncerrar un período de caja\\n\\t\\nCREAR_CITA\\npermite crear citas\\n\\t\\nCREAR_USUARIO\\npermite crear usuarios\\n\\t\\nEDITAR_CITA\\npermite editar citas\\n\\t\\nELIMINAR_CITA\\npermite eliminar citas\\n\\t\\nGESTIONAR_ACCESOS\\nmodificar accesos\\n\\t\\nGESTIONAR_ATENCIONES\\ngestionar atenciones\\n\\t\\nGESTIONAR_AUDITORIA\\nmodificar auditoria\\n\\t\\nGESTIONAR_CAJA\\ngestionar caja\\n\\t\\nGESTIONAR_CIRUGIAS\\ngestionar cirugias\\n\\t\\nGESTIONAR_CITAS\\ngestionar citas\\n\\t\\nGESTIONAR_CLIENTES\\ngestionar clientes\\n\\t\\nGESTIONAR_COMPRAS\\ngestionar compras\\n\\t\\nGESTIONAR_CONFIGURACION\\ngestionar configuracion\\n\\t\\nGESTIONAR_HISTORIAL_CLINICO\\ngestionar historial_clinico\\n\\t\\nGESTIONAR_INTERNACIONES\\ngestionar internaciones\\n\\t\\nGESTIONAR_INVENTARIO\\npermite gestionar inventario\\n\\t\\nGESTIONAR_PAQUETES\\ngestionar paquetes\\n\\t\\nGESTIONAR_PETSHOP\\ngestionar petshop\\n\\t\\nGESTIONAR_PROFESIONALES\\ngestionar profesionales\\n\\t\\nGESTIONAR_RECORDATORIOS\\ngestionar recordatorios\\n\\t\\nGESTIONAR_REPORTES\\ngestionar reportes\\n\\t\\nGESTIONAR_SERVICIOS\\ngestionar servicios\\n\\t\\nGESTIONAR_SERVICIO_DOMICILIO\\ngestionar servicio_domicilio\\n\\t\\nGESTIONAR_USUARIOS\\nmodificar usuarios\\n\\t\\nGESTIONAR_VEHICULOS\\ngestionar vehiculos\\n\\t\\nVER_ACCESOS\\nconsultar accesos\\n\\t\\nVER_ATENCIONES\\nconsultar atenciones\\n\\t\\nVER_AUDITORIA\\nconsultar auditoria\\n\\t\\nVER_CAJA\\nconsultar caja\\n\\t\\nVER_CIRUGIAS\\nconsultar cirugias\\n\\t\\nVER_CITAS\\nconsultar citas\\n\\t\\nVER_CLIENTES\\nconsultar clientes\\n\\t\\nVER_COMPRAS\\nconsultar compras\\n\\t\\nVER_CONFIGURACION\\nconsultar configuracion\\n\\t\\nVER_HISTORIAL\\npermite ver historial clinico\\n\\t\\nVER_HISTORIAL_CLINICO\\nconsultar historial_clinico\\n\\t\\nVER_INTERNACIONES\\nconsultar internaciones\\n\\t\\nVER_INVENTARIO\\nconsultar inventario\\n\\t\\nVER_PAQUETES\\nconsultar paquetes\\n\\t\\nVER_PETSHOP\\nconsultar petshop\\n\\t\\nVER_PROFESIONALES\\nconsultar profesionales\\n\\t\\nVER_RECORDATORIOS\\nconsultar recordatorios\\n\\t\\nVER_REPORTES\\nconsultar reportes\\n\\t\\nVER_SERVICIOS\\nconsultar servicios\\n\\t\\nVER_SERVICIO_DOMICILIO\\nconsultar servicio_domicilio\\n\\t\\nVER_USUARIOS\\nconsultar usuarios\\n\\t\\nVER_VEHICULOS\\nconsultar vehiculos\&quot;,\&quot;casillas\&quot;:[]}]}&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P36.png" alt="Evidencia CU41-P36"></details></article><article id="CU41-P37"><span class="tag ok">APROBADA</span><h2>CU41-P37 · Verificar asignación efectiva del permiso de reportes</h2><p><strong>Rol:</strong> super · <strong>Ejecución:</strong> 05/12/2026 00:59:01 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>La matriz permite comprobar la autorización de los roles.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /usuarios?tab=roles</li></ol><h3>Resultado obtenido</h3><p>[{&quot;permisos&quot;:[&quot;GESTIONAR_REPORTES\ngestionar reportes&quot;,&quot;VER_REPORTES\nconsultar reportes&quot;],&quot;roles&quot;:[{&quot;rol&quot;:&quot;ADMIN\nACTIVO\n\nAdministrador del sistema&quot;,&quot;permisos&quot;:[{&quot;permiso&quot;:&quot;GESTIONAR_REPORTES\ngestionar reportes&quot;,&quot;habilitado&quot;:true},{&quot;permiso&quot;:&quot;VER_REPORTES\nconsultar reportes&quot;,&quot;habilitado&quot;:true}]},{&quot;rol&quot;:&quot;VETERINARIO\nACTIVO\n\nMedico veterinario&quot;,&quot;permisos&quot;:[{&quot;permiso&quot;:&quot;GESTIONAR_REPORTES\ngestionar reportes&quot;,&quot;habilitado&quot;:true},{&quot;permiso&quot;:&quot;VER_REPORTES\nconsultar reportes&quot;,&quot;habilitado&quot;:true}]},{&quot;rol&quot;:&quot;ESTETICO\nACTIVO\n\nEspecialista en estetica canina&quot;,&quot;permisos&quot;:[{&quot;permiso&quot;:&quot;GESTIONAR_REPORTES\ngestionar reportes&quot;,&quot;habilitado&quot;:false},{&quot;permiso&quot;:&quot;VER_REPORTES\nconsultar reportes&quot;,&quot;habilitado&quot;:false}]},{&quot;rol&quot;:&quot;RECEPCION\nACTIVO\n\nRecepcionista&quot;,&quot;permisos&quot;:[{&quot;permiso&quot;:&quot;GESTIONAR_REPORTES\ngestionar reportes&quot;,&quot;habilitado&quot;:true},{&quot;permiso&quot;:&quot;VER_REPORTES\nconsultar reportes&quot;,&quot;habilitado&quot;:true}]},{&quot;rol&quot;:&quot;SUPER_ADMIN\nACTIVO (Protegido)\n\nSuper Administrador con acceso total&quot;,&quot;permisos&quot;:[{&quot;permiso&quot;:&quot;GESTIONAR_REPORTES\ngestionar reportes&quot;,&quot;habilitado&quot;:true},{&quot;permiso&quot;:&quot;VER_REPORTES\nconsultar reportes&quot;,&quot;habilitado&quot;:true}]},{&quot;rol&quot;:&quot;TRANSPORTE\nACTIVO\n\nConductor de servicio a domicilio&quot;,&quot;permisos&quot;:[{&quot;permiso&quot;:&quot;GESTIONAR_REPORTES\ngestionar reportes&quot;,&quot;habilitado&quot;:false},{&quot;permiso&quot;:&quot;VER_REPORTES\nconsultar reportes&quot;,&quot;habilitado&quot;:false}]},{&quot;rol&quot;:&quot;QA_ROL_PRUEBAS\nACTIVO\n\nRol para caja negra&quot;,&quot;permisos&quot;:[{&quot;permiso&quot;:&quot;GESTIONAR_REPORTES\ngestionar reportes&quot;,&quot;habilitado&quot;:false},{&quot;permiso&quot;:&quot;VER_REPORTES\nconsultar reportes&quot;,&quot;habilitado&quot;:false}]}]}]</p><p><a href="evidencias/CU41-P37.json">Registro JSON</a> · <a href="evidencias/CU41-P37.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/usuarios?tab=roles&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;[{\&quot;permisos\&quot;:[\&quot;GESTIONAR_REPORTES\\ngestionar reportes\&quot;,\&quot;VER_REPORTES\\nconsultar reportes\&quot;],\&quot;roles\&quot;:[{\&quot;rol\&quot;:\&quot;ADMIN\\nACTIVO\\n\\nAdministrador del sistema\&quot;,\&quot;permisos\&quot;:[{\&quot;permiso\&quot;:\&quot;GESTIONAR_REPORTES\\ngestionar reportes\&quot;,\&quot;habilitado\&quot;:true},{\&quot;permiso\&quot;:\&quot;VER_REPORTES\\nconsultar reportes\&quot;,\&quot;habilitado\&quot;:true}]},{\&quot;rol\&quot;:\&quot;VETERINARIO\\nACTIVO\\n\\nMedico veterinario\&quot;,\&quot;permisos\&quot;:[{\&quot;permiso\&quot;:\&quot;GESTIONAR_REPORTES\\ngestionar reportes\&quot;,\&quot;habilitado\&quot;:true},{\&quot;permiso\&quot;:\&quot;VER_REPORTES\\nconsultar reportes\&quot;,\&quot;habilitado\&quot;:true}]},{\&quot;rol\&quot;:\&quot;ESTETICO\\nACTIVO\\n\\nEspecialista en estetica canina\&quot;,\&quot;permisos\&quot;:[{\&quot;permiso\&quot;:\&quot;GESTIONAR_REPORTES\\ngestionar reportes\&quot;,\&quot;habilitado\&quot;:false},{\&quot;permiso\&quot;:\&quot;VER_REPORTES\\nconsultar reportes\&quot;,\&quot;habilitado\&quot;:false}]},{\&quot;rol\&quot;:\&quot;RECEPCION\\nACTIVO\\n\\nRecepcionista\&quot;,\&quot;permisos\&quot;:[{\&quot;permiso\&quot;:\&quot;GESTIONAR_REPORTES\\ngestionar reportes\&quot;,\&quot;habilitado\&quot;:true},{\&quot;permiso\&quot;:\&quot;VER_REPORTES\\nconsultar reportes\&quot;,\&quot;habilitado\&quot;:true}]},{\&quot;rol\&quot;:\&quot;SUPER_ADMIN\\nACTIVO (Protegido)\\n\\nSuper Administrador con acceso total\&quot;,\&quot;permisos\&quot;:[{\&quot;permiso\&quot;:\&quot;GESTIONAR_REPORTES\\ngestionar reportes\&quot;,\&quot;habilitado\&quot;:true},{\&quot;permiso\&quot;:\&quot;VER_REPORTES\\nconsultar reportes\&quot;,\&quot;habilitado\&quot;:true}]},{\&quot;rol\&quot;:\&quot;TRANSPORTE\\nACTIVO\\n\\nConductor de servicio a domicilio\&quot;,\&quot;permisos\&quot;:[{\&quot;permiso\&quot;:\&quot;GESTIONAR_REPORTES\\ngestionar reportes\&quot;,\&quot;habilitado\&quot;:false},{\&quot;permiso\&quot;:\&quot;VER_REPORTES\\nconsultar reportes\&quot;,\&quot;habilitado\&quot;:false}]},{\&quot;rol\&quot;:\&quot;QA_ROL_PRUEBAS\\nACTIVO\\n\\nRol para caja negra\&quot;,\&quot;permisos\&quot;:[{\&quot;permiso\&quot;:\&quot;GESTIONAR_REPORTES\\ngestionar reportes\&quot;,\&quot;habilitado\&quot;:false},{\&quot;permiso\&quot;:\&quot;VER_REPORTES\\nconsultar reportes\&quot;,\&quot;habilitado\&quot;:false}]}]}]&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P37.png" alt="Evidencia CU41-P37"></details></article><article id="CU41-P38"><span class="tag ok">APROBADA</span><h2>CU41-P38 · Conservar contenido de reportes después de solicitudes inválidas</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:59:10 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>Los reportes consultados antes y después de los rechazos conservan el mismo contenido.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Contenido JSON idéntico antes y después del rechazo</p><p><a href="evidencias/CU41-P38.json">Registro JSON</a> · <a href="evidencias/CU41-P38.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;respuesta&quot;: {
+        &quot;columnas&quot;: [
+          &quot;Tipo&quot;,
+          &quot;ID operación&quot;,
+          &quot;Fecha&quot;,
+          &quot;Conceptos&quot;,
+          &quot;Monto (Bs.)&quot;
+        ],
+        &quot;filas&quot;: [
+          [
+            &quot;Servicios&quot;,
+            32,
+            &quot;2026-12-05 00:57:59&quot;,
+            &quot;QA Baño 261204 × 1&quot;,
+            &quot;50.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            31,
+            &quot;2026-12-05 00:57:54&quot;,
+            &quot;QA Consulta 261204 × 1; QA Servicio Registrado × 2&quot;,
+            &quot;230.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            22,
+            &quot;2026-11-19 11:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            21,
+            &quot;2026-11-18 10:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            26,
+            &quot;2026-11-18 09:45:00&quot;,
+            &quot;Baño y cepillado básico × 1&quot;,
+            &quot;65.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            25,
+            &quot;2026-11-17 11:45:00&quot;,
+            &quot;Baño y cepillado básico × 1&quot;,
+            &quot;65.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            20,
+            &quot;2026-11-17 09:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            19,
+            &quot;2026-11-16 11:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Productos&quot;,
+            8,
+            &quot;2026-11-16 10:55:00&quot;,
+            &quot;Correa ajustable talla M × 1.00&quot;,
+            &quot;35.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            24,
+            &quot;2026-11-16 10:45:00&quot;,
+            &quot;Baño y cepillado básico × 1&quot;,
+            &quot;65.00&quot;
+          ],
+          [
+            &quot;Productos&quot;,
+            6,
+            &quot;2026-11-14 10:55:00&quot;,
+            &quot;Arena aglomerante 4 kg × 1.00&quot;,
+            &quot;49.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            18,
+            &quot;2026-11-14 10:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Productos&quot;,
+            7,
+            &quot;2026-11-14 09:55:00&quot;,
+            &quot;Cepillo doble para pelaje × 1.00&quot;,
+            &quot;29.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            23,
+            &quot;2026-11-14 09:45:00&quot;,
+            &quot;Baño y cepillado básico × 1&quot;,
+            &quot;65.00&quot;
+          ],
+          [
+            &quot;Productos&quot;,
+            5,
+            &quot;2026-11-13 09:55:00&quot;,
+            &quot;Arena aglomerante 4 kg × 2.00&quot;,
+            &quot;98.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            17,
+            &quot;2026-11-13 09:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            9,
+            &quot;2026-11-01 23:07:47&quot;,
+            &quot;Vacunacion × 1; Consulta general × 1&quot;,
+            &quot;250.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            8,
+            &quot;2026-11-01 02:33:10&quot;,
+            &quot;Vacunacion × 1&quot;,
+            &quot;150.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            7,
+            &quot;2026-11-01 01:42:58&quot;,
+            &quot;Consulta general × 1&quot;,
+            &quot;100.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            6,
+            &quot;2026-11-01 01:42:57&quot;,
+            &quot;Consulta general × 1&quot;,
+            &quot;100.00&quot;
+          ]
+        ]
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-12-06&amp;hasta=2026-12-05&amp;formato=csv&quot;,
+      &quot;estado&quot;: 422,
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;,
+        &quot;errors&quot;: {
+          &quot;hasta&quot;: [
+            &quot;La fecha inicial no puede ser posterior a la fecha final.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?desde=2026-11-01&amp;hasta=2026-12-05&amp;formato=json&quot;,
+      &quot;estado&quot;: 200,
+      &quot;respuesta&quot;: {
+        &quot;columnas&quot;: [
+          &quot;Tipo&quot;,
+          &quot;ID operación&quot;,
+          &quot;Fecha&quot;,
+          &quot;Conceptos&quot;,
+          &quot;Monto (Bs.)&quot;
+        ],
+        &quot;filas&quot;: [
+          [
+            &quot;Servicios&quot;,
+            32,
+            &quot;2026-12-05 00:57:59&quot;,
+            &quot;QA Baño 261204 × 1&quot;,
+            &quot;50.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            31,
+            &quot;2026-12-05 00:57:54&quot;,
+            &quot;QA Consulta 261204 × 1; QA Servicio Registrado × 2&quot;,
+            &quot;230.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            22,
+            &quot;2026-11-19 11:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            21,
+            &quot;2026-11-18 10:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            26,
+            &quot;2026-11-18 09:45:00&quot;,
+            &quot;Baño y cepillado básico × 1&quot;,
+            &quot;65.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            25,
+            &quot;2026-11-17 11:45:00&quot;,
+            &quot;Baño y cepillado básico × 1&quot;,
+            &quot;65.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            20,
+            &quot;2026-11-17 09:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            19,
+            &quot;2026-11-16 11:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Productos&quot;,
+            8,
+            &quot;2026-11-16 10:55:00&quot;,
+            &quot;Correa ajustable talla M × 1.00&quot;,
+            &quot;35.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            24,
+            &quot;2026-11-16 10:45:00&quot;,
+            &quot;Baño y cepillado básico × 1&quot;,
+            &quot;65.00&quot;
+          ],
+          [
+            &quot;Productos&quot;,
+            6,
+            &quot;2026-11-14 10:55:00&quot;,
+            &quot;Arena aglomerante 4 kg × 1.00&quot;,
+            &quot;49.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            18,
+            &quot;2026-11-14 10:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Productos&quot;,
+            7,
+            &quot;2026-11-14 09:55:00&quot;,
+            &quot;Cepillo doble para pelaje × 1.00&quot;,
+            &quot;29.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            23,
+            &quot;2026-11-14 09:45:00&quot;,
+            &quot;Baño y cepillado básico × 1&quot;,
+            &quot;65.00&quot;
+          ],
+          [
+            &quot;Productos&quot;,
+            5,
+            &quot;2026-11-13 09:55:00&quot;,
+            &quot;Arena aglomerante 4 kg × 2.00&quot;,
+            &quot;98.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            17,
+            &quot;2026-11-13 09:30:00&quot;,
+            &quot;Control preventivo y seguimiento × 1&quot;,
+            &quot;90.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            9,
+            &quot;2026-11-01 23:07:47&quot;,
+            &quot;Vacunacion × 1; Consulta general × 1&quot;,
+            &quot;250.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            8,
+            &quot;2026-11-01 02:33:10&quot;,
+            &quot;Vacunacion × 1&quot;,
+            &quot;150.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            7,
+            &quot;2026-11-01 01:42:58&quot;,
+            &quot;Consulta general × 1&quot;,
+            &quot;100.00&quot;
+          ],
+          [
+            &quot;Servicios&quot;,
+            6,
+            &quot;2026-11-01 01:42:57&quot;,
+            &quot;Consulta general × 1&quot;,
+            &quot;100.00&quot;
+          ]
+        ]
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Contenido JSON idéntico antes y después del rechazo&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P38.png" alt="Evidencia CU41-P38"></details></article><article id="CU41-P39"><span class="tag ok">APROBADA</span><h2>CU41-P39 · Consultar y exportar con el permiso vigente de Recepción</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 01:02:21 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;permiso&quot;: &quot;Reportes asignado en la matriz vigente&quot;,
+  &quot;formato&quot;: &quot;CSV&quot;
+}</pre><h3>Resultado esperado</h3><p>El rol con permiso configurado puede consultar y exportar; el rol sin permiso se verifica en CU41-P35.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /reportes</li></ol><h3>Resultado obtenido</h3><p>Visible: Reportes; Consulta y exportación autorizadas por la matriz actual; CSV recibido correctamente.</p><p><a href="evidencias/CU41-P39.json">Registro JSON</a> · <a href="evidencias/CU41-P39.png">Captura</a> · <a href="evidencias/CU41-P39.csv">Archivo obtenido</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/reportes/exportar/ventas?formato=csv&quot;,
+      &quot;estado&quot;: 200,
+      &quot;tipoContenido&quot;: &quot;text/csv; charset=UTF-8&quot;,
+      &quot;bytes&quot;: 1565
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: Reportes&quot;,
+    &quot;Consulta y exportación autorizadas por la matriz actual; CSV recibido correctamente.&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU41-P39.png" alt="Evidencia CU41-P39"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

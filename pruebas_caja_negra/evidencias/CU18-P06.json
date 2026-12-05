@@ -1,0 +1,74 @@
+{
+  "id": "CU18-P06",
+  "cu": "CU18",
+  "nombre": "Confirmar cierre y evitar duplicar movimientos",
+  "rol": "admin",
+  "datos": {
+    "desde": "2026-12-05T00:00",
+    "hasta": "2026-12-05T00:57",
+    "efectivo_contado": "20.00"
+  },
+  "esperado": "El cierre conserva el anticipo y no permite incluir nuevamente los movimientos.",
+  "pasos": [
+    "Abrir /caja/cierre?desde=2026-12-05T00:00&hasta=2026-12-05T00:57",
+    "Enviar POST /caja/cierre",
+    "Abrir /caja/cierres/3",
+    "Enviar POST /caja/cierre"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cierre?desde=2026-12-05T00:00&hasta=2026-12-05T00:57",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cierre",
+      "estado": 200,
+      "redireccion": "/caja/cierres/3",
+      "datos": {
+        "desde": "2026-12-05 00:00:00",
+        "hasta": "2026-12-05 00:57:00",
+        "huella": "6f0a0d22c77ada54e995bdfda55fa1896e397fbfae148d03aac963a7a3c7703a",
+        "efectivo_contado": "20.00",
+        "observaciones": "QA Cierre Pruebas"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cierres/3",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cierre",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {
+        "desde": "2026-12-05 00:00:00",
+        "hasta": "2026-12-05 00:57:00",
+        "huella": "6f0a0d22c77ada54e995bdfda55fa1896e397fbfae148d03aac963a7a3c7703a",
+        "efectivo_contado": "20.00",
+        "observaciones": "QA Cierre Pruebas"
+      },
+      "respuesta": {
+        "message": "El período se superpone con un cierre existente.",
+        "errors": {
+          "desde": [
+            "El período se superpone con un cierre existente."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: 20.00",
+    "Cierre registrado; repetición rechazada con HTTP 422"
+  ],
+  "fecha": "2026-12-05T04:59:04.321Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: 20.00; Cierre registrado; repetición rechazada con HTTP 422",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nCierres de caja\nCierre de caja #3\n\nResponsable: Óscar Gallego\n\nPeríodo: 2026-12-05 00:00:00 hasta 2026-12-05 00:57:00 (fin excluido). Hora de Bolivia.\n\nIngresos: Bs 20.00\n\nEgresos: Bs 0.00\n\nSaldo neto: Bs 20.00\n\nEfectivo esperado: Bs 20.00\n\nEfectivo contado: Bs 20.00\n\nMétodo de pago\tImporte\nEFECTIVO\tBs 20.00\n\nPagos incluidos: 1. Egresos incluidos: 0.\n\nQA Cierre Pruebas\n\nDescargar\n Imprimir cierreVolver a cierres",
+  "captura": "evidencias/CU18-P06.png"
+}

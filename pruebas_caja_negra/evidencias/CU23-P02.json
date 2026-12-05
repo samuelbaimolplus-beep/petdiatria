@@ -1,0 +1,36 @@
+{
+  "id": "CU23-P02",
+  "cu": "CU23",
+  "nombre": "Rechazar proveedor sin nombre",
+  "rol": "admin",
+  "datos": {},
+  "esperado": "El nombre del proveedor es obligatorio.",
+  "pasos": [
+    "Enviar POST /compras/proveedores"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/compras/proveedores",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "El campo nombre es obligatorio.",
+        "errors": {
+          "nombre": [
+            "El campo nombre es obligatorio."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: nombre"
+  ],
+  "fecha": "2026-12-05T04:45:11.317Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: nombre",
+  "textoVisible": "Compras\nProveedores\nProveedores CU23\nVer compras\nTodos los estados\nACTIVO\nINACTIVO\nFiltrar\nQA Proveedor Pruebas · ACTIVO\nNIT QA261204NIT · MEDICAMENTOS · 70001122 · qa.proveedor@example.test\nCompras asociadas (0)\nRegistrar compra\nCU24\nEditar / desactivar proveedor\nRegistrar proveedor CU23\nNombre o razón social *\nNIT\nTeléfono\nCorreo\nDirección\nTipo de productos que provee\nEstado\nACTIVO\nINACTIVO\nRegistrar proveedor\nCU23",
+  "captura": "evidencias/CU23-P02.png"
+}

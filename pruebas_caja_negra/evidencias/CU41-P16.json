@@ -1,0 +1,39 @@
+{
+  "id": "CU41-P16",
+  "cu": "CU41",
+  "nombre": "Consultar rango válido y reportes específicos",
+  "rol": "admin",
+  "datos": {
+    "desde": "2026-11-01",
+    "hasta": "2026-12-05"
+  },
+  "esperado": "Los reportes válidos se muestran con sus filtros.",
+  "pasos": [
+    "Abrir /reportes?desde=2026-11-01&hasta=2026-12-05",
+    "Abrir /reportes/vacunaciones?desde=2026-11-01&hasta=2026-12-05",
+    "Abrir /reportes/pacientes-atendidos?desde=2026-11-01&hasta=2026-12-05"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/reportes?desde=2026-11-01&hasta=2026-12-05",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/reportes/vacunaciones?desde=2026-11-01&hasta=2026-12-05",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/reportes/pacientes-atendidos?desde=2026-11-01&hasta=2026-12-05",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [],
+  "fecha": "2026-12-05T04:57:12.674Z",
+  "estado": "APROBADA",
+  "obtenido": "Verificaciones del escenario satisfechas.",
+  "textoVisible": "Resumen de reportes\nVacunaciones\nPacientes atendidos\nVentas del Pet Shop\nReportes\nPacientes Atendidos\nReporte de Pacientes Atendidos CU41\n\nMascotas atendidas en clínica y estética con distinción de atenciones regulares y de urgencia\n\nDescargar pacientes atendidos\nImprimir\nPACIENTES ÚNICOS\n\n13\n\nSin contar duplicados\nTOTAL ATENCIONES\n\n15\n\nEventos asistenciales\nATENCIONES URGENTES\n\n0\n\nSin cita previa / Triaje\nATENCIONES REGULARES\n\n15\n\nConsultas o agenda normal\nDesde\nHasta\nTipo de Atención\nTodos los tipos\nSolo Urgencias\nSolo Regulares / Consultas\nClínica Veterinaria\nPeluquería y baño\nProfesional\nTodos los profesionales\nDr(a). Sofia Garcia\nDr(a). Pedro Fernandez\nDr(a). Laura Gonzales\nDr(a). Diego Rodriguez\nDr(a). Lucía Arce\nDr(a). Matías Soliz\nDr(a). Alberto Domenech\nDr(a). Alba Collado\nDr(a). Francisca Zambrano\nDr(a). Ignacio Abeyta\nEspecie\nTodas las especies\nAve\nConejo\nEspecie 5636\nEspecie 9900\nGato\nPerro\nFiltrar\nLimpiar\nID / FECHA\tPACIENTE\tPROPIETARIO / TUTOR\tTIPO DE ATENCIÓN\tPROFESIONALES\tMOTIVO / EVALUACIÓN\tESTADO\n#30\n05/12/2026 00:47\n\t\nQA Paciente 261204\nPerro • Pastor Aleman\n\t\nJavier Delatorre\nTel: 78538662 • CI: 2426515811747529\n\tClínica Regular\t\nDr(a). Alberto Domenech (Principal)\n\tQA Control clínico Pruebas\tCOMPLETADA\n#22\n19/11/2026 11:00\n\t\nAlma\nGato • Persa\n\t\nRenata Cuéllar\nTel: N/A • CI: DEMO-261121-06\n\tClínica Regular\t\nDr(a). Lucía Arce (Principal)\n\tSeguimiento postquirúrgico\tFINALIZADA\n#21\n18/11/2026 10:00\n\t\nBruno\nPerro • Pastor Aleman\n\t\nCarla Antelo\nTel: N/A • CI: DEMO-261121-05\n\tClínica Regular\t\nDr(a). Lucía Arce (Principal)\n\tRevisión de lesión superficial\tFINALIZADA\n#26\n18/11/2026 09:00\n\t\nLola\nPerro • Cooker\n\t\nPaola Justiniano\nTel: N/A • CI: DEMO-261121-10\n\tEstética y baño\t\nDr(a). Matías Soliz (Principal)\n\tBAÑO\tFINALIZADA\n#25\n17/11/2026 11:00\n\t\nSimba\nGato • Siames\n\t\nTomás Vargas\nTel: N/A • CI: DEMO-261121-09\n\tEstética y baño\t\nDr(a). Matías Soliz (Principal)\n\tBAÑO\tFINALIZADA\n#20\n17/11/2026 09:00\n\t\nKiwi\nAve • Loro\n\t\nMauricio Paz\nTel: N/A • CI: DEMO-261121-04\n\tClínica Regular\t\nDr(a). Lucía Arce (Principal)\n\tControl preventivo de ave adulta\tFINALIZADA\n#19\n16/11/2026 11:00\n\t\nPipa\nConejo • Holland Lop\n\t\nAndrea Molina\nTel: N/A • CI: DEMO-261121-03\n\tClínica Regular\t\nDr(a). Lucía Arce (Principal)\n\tObservación por disminución de apetito\tFINALIZADA\n#24\n16/11/2026 10:00\n\t\nNala\nPerro • Labrador\n\t\nInés Landívar\nTel: N/A • CI: DEMO-261121-08\n\tEstética y baño\t\nDr(a). Matías Soliz (Principal)\n\tBAÑO\tFINALIZADA\n#18\n14/11/2026 10:00\n\t\nNico\nGato • Siames\n\t\nJoaquín Terceros\nTel: N/A • CI: DEMO-261121-02\n\tClínica Regular\t\nDr(a). Lucía Arce (Principal)\n\tRevisión de apetito y peso\tFINALIZADA\n#23\n14/11/2026 09:00\n\t\nToto\nPerro • Bulldog\n\t\nDiego Añez\nTel: N/A • CI: DEMO-261121-07\n\tEstética y baño\t\nDr(a). Matías Soliz (Principal)\n\tBAÑO\tFINALIZADA\n#17\n13/11/2026 09:00\n\t\nMora\nPerro • Labrador\n\t\nValeria Soruco\nTel: N/A • CI: DEMO-261121-01\n\tClínica Regular\t\nDr(a). Lucía Arce (Principal)\n\tControl anual y revisión de rutina\tFINALIZADA\n#9\n01/11/2026 23:06\n\t\nMax\nPerro • Pastor Aleman\n\t\nJuan Perez\nTel: 71311565 • CI: 12345678\n\tClínica Regular\t\nDr(a). Pedro Fernandez (Principal)\n\tConsulta general\tFINALIZADA\n#8\n01/11/2026 02:32\n\t\nLuna\nGato • Persa\n\t\nMaria Lopez\nTel: 71234568 • CI: 87654321\n\tClínica Regular\t\nDr(a). Pedro Fernandez (Principal)\n\tConsulta general\tFINALIZADA\n#6\n01/11/2026 01:42\n\t\nMax\nPerro • Pastor Aleman\n\t\nJuan Perez\nTel: 71311565 • CI: 12345678\n\tClínica Regular\t\nDr(a). Sofia Garcia (Principal)\n\tConsulta general\tFINALIZADA\n#7\n01/11/2026 01:42\n\t\nMax\nPerro • Pastor Aleman\n\t\nJuan Perez\nTel: 71311565 • CI: 12345678\n\tClínica Regular\t\nDr(a). Sofia Garcia (Principal)\n\tConsulta general\tFINALIZADA",
+  "captura": "evidencias/CU41-P16.png"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "CU18-P04",
+  "cu": "CU18",
+  "nombre": "Revisar período finalizado con movimientos",
+  "rol": "admin",
+  "datos": {},
+  "esperado": "El período permite revisar totales antes de confirmar el cierre.",
+  "pasos": [
+    "Abrir /caja/cierre?desde=2026-12-05T00:00&hasta=2026-12-05T00:57"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cierre?desde=2026-12-05T00:00&hasta=2026-12-05T00:57",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Visible: 20.00"
+  ],
+  "fecha": "2026-12-05T04:58:52.634Z",
+  "estado": "APROBADA",
+  "obtenido": "Visible: 20.00",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nCierres de caja\nArqueo y cierre de caja CU18\n\nSelecciona un día o turno. El inicio se incluye y el fin se excluye. Todas las horas corresponden a Bolivia.\n\nDesde\nHasta\nRevisar período\nMovimientos pendientes del período\n\n1 pagos y 0 egresos.\n\nMétodo\tIngresos\nEFECTIVO\tBs 20.00\n\nIngresos: Bs 20.00\n\nEgresos: Bs 0.00\n\nSaldo neto: Bs 20.00\n\nEfectivo esperado: Bs 20.00\n\nConsultar movimientos incluidos\nEfectivo contado (Bs)\n\nNo incluyas QR, transferencias o PayPal en el efectivo físico. Si hay diferencias, revisa los movimientos antes de cerrar.\n\nObservaciones\nConfirmar cierre CU18\nHistorial de cierres\n\nCierre #2 — 2026-11-13 13:00:00 — Bs 188.00\n\nCierre #1 — 2026-01-20 18:00:00 — Bs 230.00 (histórico)\n\nVolver a caja",
+  "captura": "evidencias/CU18-P04.png"
+}

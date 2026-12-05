@@ -1,0 +1,21 @@
+{
+  "id": "CU01-P07",
+  "cu": "CU01",
+  "nombre": "Contraseña incorrecta",
+  "rol": "super",
+  "datos": {
+    "usuario": "cuenta de prueba",
+    "contraseña": "incorrecta"
+  },
+  "esperado": "El sistema rechaza el acceso.",
+  "pasos": [],
+  "respuestas": [],
+  "comprobaciones": [
+    "Acceso rechazado con credencial incorrecta"
+  ],
+  "fecha": "2026-12-05T04:44:26.037Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con credencial incorrecta",
+  "textoVisible": "Usuario\nMi Cuenta & Seguridad\nPerfil y Seguridad de la Cuenta\n\nGestiona tus datos de acceso, correo enlazado para códigos OTP y cambio de contraseña.\n\nQA\nLara Hernádez\n\n@qa_super_261204\n\nSUPER_ADMIN\n\nEstado de Cuenta: ACTIVO\n\nÚltimo Acceso: 05/12/2026 00:44\n\nEnlace de Seguridad OTP\n\nMantén siempre actualizado tu correo electrónico personal o profesional. Si alguna vez olvidas tu clave, el código OTP de verificación se enviará a esa dirección.\n\nCorreo Electrónico y Contacto\n\nDirección enlazada para autenticación de seguridad y códigos OTP.\n\nEnlazado a OTP\nCorreo Electrónico (Para recuperación OTP) *\n\nA este correo llegarán los códigos OTP\n\nTeléfono de Contacto\nGuardar Datos de Contacto\nCambiar Contraseña\n\nActualiza tu contraseña periódicamente para mantener tu cuenta protegida.\n\nContraseña Actual *\nNueva Contraseña *\n\nMínimo 8 caracteres\n\nConfirmar Nueva Contraseña *\nActualizar Contraseña\nAutenticación de Dos Factores (2FA)\n\nCompatible con Google Authenticator, Microsoft Authenticator y 1Password.\n\nNo configurado\n\nPara activar 2FA, escanea el siguiente código QR con Google Authenticator o ingresa la clave manual. Luego escribe el código de 6 dígitos que genera la app para confirmar.\n\nPaso 1: Escanea el código o escribe la clave secreta\n\nClave secreta manual:\n\nX3MYWGE53SB3G22R\n\nPaso 2: Confirma el código de 6 dígitos\n\nActivar 2FA",
+  "captura": "evidencias/CU01-P07.png"
+}

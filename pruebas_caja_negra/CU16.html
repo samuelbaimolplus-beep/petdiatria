@@ -1,0 +1,92 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU16 · GESTIONAR COBROS, CARGOS Y DESCUENTOS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU16 · GESTIONAR COBROS, CARGOS Y DESCUENTOS</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU16 – Gestionar cobros, cargos y descuentos.</li></ol><h3>Objetivo</h3><ol><li>Registrar y administrar los cargos, cobros y descuentos correspondientes a servicios y productos.</li></ol><h3>Resumen</h3><ol><li>Permite gestionar los conceptos e importes que deben cobrarse, aplicar descuentos autorizados y consultar saldos pendientes.</li></ol><h3>Actores</h3><ol><li>Superadministrador, Administrador y Recepcionista.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador, Administrador o Recepcionista.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con los permisos correspondientes. Debe existir un servicio, producto o atención que origine el cargo.</li></ol><h3>Post-Condición</h3><ol><li>Los cargos, descuentos y correcciones autorizadas quedan registrados y se actualiza el importe pendiente de cobro. Si una atención es autorizada como gratuita, no genera deuda.</li></ol><h3>Flujo Principal</h3><ol><li>El actor accede a la gestión de cobros, cargos y descuentos.</li><li>Selecciona el propietario y la cuenta o atención correspondiente.</li><li>El sistema muestra los cargos registrados, los descuentos aplicados y los saldos pendientes.</li><li>El actor selecciona registrar, consultar o modificar un cargo, o solicita aplicar un descuento.</li><li>El sistema valida los importes y verifica los permisos correspondientes. Los descuentos requieren autorización del Administrador o Superadministrador.</li><li>El sistema registra la operación y actualiza el importe pendiente de cobro, considerando los cargos, descuentos y pagos previamente aplicados.</li><li>El sistema confirma la operación y muestra el saldo actualizado.</li></ol><h3>Flujo Secundario</h3><ol><li>Si el importe es inválido o el descuento excede el importe permitido, el sistema rechaza la operación.</li><li>Si el actor no cuenta con la autorización necesaria para aplicar un descuento, el sistema impide registrarlo.</li><li>Si el Administrador o Superadministrador autoriza una atención gratuita, el sistema registra dicha condición sin generar deuda.</li><li>Si se solicita una anulación o corrección, el sistema verifica los permisos correspondientes y conserva la información de la operación.</li></ol></details><article id="CU16-P01"><span class="tag ok">APROBADA</span><h2>CU16-P01 · Registrar cargo con descuento autorizado y consultar deuda</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:56:47 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;propietario&quot;: 51,
+  &quot;monto&quot;: 100,
+  &quot;descuento&quot;: 10
+}</pre><h3>Resultado esperado</h3><p>El cargo neto de 90 queda en las cuentas por cobrar.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cargos</li><li>Enviar POST /caja/cargos</li><li>Abrir /caja/cargos?buscar=QA</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Cargo Pruebas; Visible: 90.00</p><p><a href="evidencias/CU16-P01.json">Registro JSON</a> · <a href="evidencias/CU16-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cargos&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cargos&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/caja/cargos&quot;,
+      &quot;datos&quot;: {
+        &quot;id_propietario&quot;: 51,
+        &quot;concepto&quot;: &quot;QA Cargo Pruebas&quot;,
+        &quot;monto&quot;: 100,
+        &quot;descuento&quot;: 10
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cargos?buscar=QA&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Cargo Pruebas&quot;,
+    &quot;Visible: 90.00&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU16-P01.png" alt="Evidencia CU16-P01"></details></article><article id="CU16-P02"><span class="tag ok">APROBADA</span><h2>CU16-P02 · Rechazar descuento mayor al cargo</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:56:49 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;monto&quot;: 100,
+  &quot;descuento&quot;: 101
+}</pre><h3>Resultado esperado</h3><p>No se registra un cargo con total negativo.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /caja/cargos</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: descuento</p><p><a href="evidencias/CU16-P02.json">Registro JSON</a> · <a href="evidencias/CU16-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cargos&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_propietario&quot;: 51,
+        &quot;concepto&quot;: &quot;QA Cargo inválido&quot;,
+        &quot;monto&quot;: 100,
+        &quot;descuento&quot;: 101
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo descuento debe ser menor o igual que 100.&quot;,
+        &quot;errors&quot;: {
+          &quot;descuento&quot;: [
+            &quot;El campo descuento debe ser menor o igual que 100.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: descuento&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU16-P02.png" alt="Evidencia CU16-P02"></details></article><article id="CU16-P03"><span class="tag ok">APROBADA</span><h2>CU16-P03 · Impedir descuento de recepción sin autorización</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:57:49 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;monto&quot;: 100,
+  &quot;descuento&quot;: 10
+}</pre><h3>Resultado esperado</h3><p>El descuento requiere autorización de administrador.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /caja/cargos</li><li>Enviar POST /caja/cargos</li></ol><h3>Resultado obtenido</h3><p>Verificaciones del escenario satisfechas.</p><p><a href="evidencias/CU16-P03.json">Registro JSON</a> · <a href="evidencias/CU16-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/caja/cargos&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/caja/cargos&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_propietario&quot;: 51,
+        &quot;concepto&quot;: &quot;QA Descuento no autorizado&quot;,
+        &quot;monto&quot;: 100,
+        &quot;descuento&quot;: 10
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Error en la petición.&quot;,
+        &quot;status&quot;: 403
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: []
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU16-P03.png" alt="Evidencia CU16-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

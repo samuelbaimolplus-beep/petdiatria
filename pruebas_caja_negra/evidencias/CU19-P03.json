@@ -1,0 +1,36 @@
+{
+  "id": "CU19-P03",
+  "cu": "CU19",
+  "nombre": "Restricción de permisos",
+  "rol": "recepcion",
+  "datos": {
+    "nombre": "QA No autorizado"
+  },
+  "esperado": "El rol no autorizado recibe rechazo y no puede efectuar la operación.",
+  "pasos": [
+    "Enviar POST /petshop"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/petshop",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "nombre": "QA No autorizado"
+      },
+      "respuesta": {
+        "message": "Se requiere administración autorizada.",
+        "status": 403
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Acceso rechazado con HTTP 403"
+  ],
+  "fecha": "2026-12-05T04:45:07.859Z",
+  "estado": "APROBADA",
+  "obtenido": "Acceso rechazado con HTTP 403",
+  "textoVisible": "CÓDIGO 403\nAcceso Restringido\n\nTu rol actual no tiene autorización para ingresar a este módulo. Si consideras que deberías tener acceso, consulta con el Administrador de la clínica.\n\nVolver al Panel principal\nRegresar",
+  "captura": "evidencias/CU19-P03.png"
+}

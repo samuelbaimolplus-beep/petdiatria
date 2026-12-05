@@ -1,0 +1,74 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU26 · GESTIONAR RECORDATORIOS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU26 · GESTIONAR RECORDATORIOS</h1><p>2 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU26 - Gestionar Recordatorios</li></ol><h3>Objetivo</h3><ol><li>Registrar, consultar, actualizar y generar automáticamente recordatorios relacionados con las próximas atenciones de las mascotas.</li></ol><h3>Resumen</h3><ol><li>Permite gestionar manualmente recordatorios de vacunas, desparasitaciones y controles veterinarios. El sistema también genera recordatorios automáticos cuando existe una fecha de seguimiento programada y se cumple la anticipación mínima de 24 horas, evitando duplicados.</li></ol><h3>Actores</h3><ol><li>Superadministrador, Administrador y Recepcionista.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador, Administrador o Recepcionista.</li></ol><h3>Pre-Condición</h3><ol><li>Permite gestionar manualmente recordatorios de vacunas, desparasitaciones y controles veterinarios. El sistema también genera recordatorios automáticos cuando existe una fecha de seguimiento programada y se cumple la anticipación mínima de 24 horas, evitando duplicados.</li></ol><h3>Post-Condición</h3><ol><li>El recordatorio queda registrado o actualizado, asociado a la mascota y a la próxima atención. La generación automática no produce registros duplicados.</li></ol><h3>Flujo Principal</h3><ol><li>1. El actor accede a la gestión de recordatorios.</li><li>2. El sistema muestra los recordatorios registrados.</li><li>3. El actor selecciona registrar, consultar o modificar uno.</li><li>4. Ingresa la mascota, el tipo de recordatorio y la fecha prevista.</li><li>5. El sistema valida la información. 6. Guarda los cambios y confirma la operación.</li></ol><h3>Flujo Secundario</h3><ol><li>Si la fecha es inválida o faltan datos obligatorios, el sistema solicita corregirlos. Cuando una atención requiere seguimiento, el sistema puede generar automáticamente el recordatorio correspondiente.</li></ol></details><article id="CU26-P01"><span class="tag ok">APROBADA</span><h2>CU26-P01 · Registrar recordatorio y consultarlo</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:45:17 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;paciente&quot;: &quot;QA Paciente&quot;,
+  &quot;fecha&quot;: &quot;2026-12-12&quot;
+}</pre><h3>Resultado esperado</h3><p>El recordatorio queda asociado al paciente con fecha y mensaje.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /recordatorios/crear</li><li>Enviar POST /recordatorios</li><li>Abrir /recordatorios</li><li>Abrir /recordatorios?search=QA%20Recordatorio%20Pruebas</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Recordatorio Pruebas</p><p><a href="evidencias/CU26-P01.json">Registro JSON</a> · <a href="evidencias/CU26-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/recordatorios/crear&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/recordatorios&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/recordatorios&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 46,
+        &quot;tipo&quot;: &quot;CONTROL&quot;,
+        &quot;id_servicio&quot;: 12,
+        &quot;fecha_programada&quot;: &quot;2026-12-12&quot;,
+        &quot;hora_programada&quot;: &quot;08:00&quot;,
+        &quot;medio_envio&quot;: &quot;WHATSAPP&quot;,
+        &quot;mensaje&quot;: &quot;QA Recordatorio Pruebas&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/recordatorios&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/recordatorios?search=QA%20Recordatorio%20Pruebas&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Recordatorio Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU26-P01.png" alt="Evidencia CU26-P01"></details></article><article id="CU26-P02"><span class="tag ok">APROBADA</span><h2>CU26-P02 · Recordatorio con fecha inválida</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:45:20 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;fecha_programada&quot;: &quot;fecha-inválida&quot;
+}</pre><h3>Resultado esperado</h3><p>Se rechaza la fecha inválida.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /recordatorios</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: fecha_programada</p><p><a href="evidencias/CU26-P02.json">Registro JSON</a> · <a href="evidencias/CU26-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/recordatorios&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;tipo&quot;: &quot;CONTROL&quot;,
+        &quot;fecha_programada&quot;: &quot;fecha-inválida&quot;,
+        &quot;hora_programada&quot;: &quot;08:00&quot;,
+        &quot;mensaje&quot;: &quot;QA Inválido&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo fecha programada no es una fecha válida. (and 1 more error)&quot;,
+        &quot;errors&quot;: {
+          &quot;fecha_programada&quot;: [
+            &quot;El campo fecha programada no es una fecha válida.&quot;
+          ],
+          &quot;medio_envio&quot;: [
+            &quot;El campo medio envio es obligatorio.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: fecha_programada&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU26-P02.png" alt="Evidencia CU26-P02"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

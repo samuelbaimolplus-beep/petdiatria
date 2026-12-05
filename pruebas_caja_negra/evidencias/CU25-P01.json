@@ -1,0 +1,64 @@
+{
+  "id": "CU25-P01",
+  "cu": "CU25",
+  "nombre": "Registrar combo de servicios",
+  "rol": "admin",
+  "datos": {
+    "nombre": "QA Combo Pruebas",
+    "precio": 40,
+    "servicios": [
+      13
+    ]
+  },
+  "esperado": "El combo queda visible con sus servicios incluidos.",
+  "pasos": [
+    "Abrir /paquetes/crear",
+    "Enviar POST /paquetes",
+    "Abrir /paquetes/4/editar",
+    "Abrir /paquetes?search=QA%20Combo%20Pruebas"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/paquetes/crear",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/paquetes",
+      "estado": 200,
+      "redireccion": "/paquetes/4/editar",
+      "datos": {
+        "nombre": "QA Combo Pruebas",
+        "precio": 40,
+        "estado": "ACTIVO",
+        "descripcion": "Combo para una atención",
+        "servicios": [
+          {
+            "id_servicio": 13,
+            "cantidad_incluida": 1
+          }
+        ]
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/paquetes/4/editar",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/paquetes?search=QA%20Combo%20Pruebas",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Combo Pruebas"
+  ],
+  "fecha": "2026-12-05T04:45:14.218Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Combo Pruebas",
+  "textoVisible": "Servicios\nPaquetes\nSuscripciones\nPaquetes de servicios CU25\nSuscripciones existentes\nCrear paquete\nCU25\nTodos los estados\nACTIVO\nINACTIVO\nFiltrar\nPaquete\tServicios\tAsistencias\tCosto\tEstado\tAcción\nQA Combo Pruebas\nCombo para una atención\tQA Baño 261204 × 1\n\t1\tBs 40.00\tActivo\tEditar paquete",
+  "captura": "evidencias/CU25-P01.png"
+}

@@ -1,0 +1,107 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU30 · GESTIONAR DISPONIBILIDAD DE PROFESIONALES</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU30 · GESTIONAR DISPONIBILIDAD DE PROFESIONALES</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU30 - Gestionar Disponibilidad de Profesionales</li></ol><h3>Objetivo</h3><ol><li>Registrar, consultar, modificar y eliminar bloqueos de agenda, ausencias, vacaciones y otros períodos de indisponibilidad de los profesionales.</li></ol><h3>Resumen</h3><ol><li>Permite administrar los períodos en los que un profesional no estará disponible, considerando sus horarios de trabajo, los bloqueos existentes y las citas programadas, evitando conflictos de disponibilidad.</li></ol><h3>Actores</h3><ol><li>Superadministrador, Administrador y Recepcionista.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador, Administrador o Recepcionista autorizado.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con los permisos correspondientes. El profesional debe estar registrado, activo y tener horarios de trabajo configurados.</li></ol><h3>Post-Condición</h3><ol><li>Los períodos de indisponibilidad quedan registrados, modificados o eliminados correctamente y son considerados durante la programación de citas. No se confirman bloqueos que presenten conflictos con otros bloqueos o citas vigentes.</li></ol><h3>Flujo Principal</h3><ol><li>El actor accede a la gestión de disponibilidad de profesionales.</li><li>El sistema muestra los profesionales registrados.</li><li>El actor selecciona un profesional activo con horarios configurados.</li><li>El sistema muestra sus horarios de trabajo, bloqueos existentes y citas programadas.</li><li>El actor selecciona registrar, consultar, modificar o eliminar un bloqueo de agenda.</li><li>Para registrar o modificar un bloqueo, ingresa las fechas, horas y motivo de indisponibilidad.</li><li>El sistema valida las fechas y horarios y comprueba que el bloqueo no se superponga con otros bloqueos del mismo profesional ni afecte citas vigentes.</li><li>Si la operación es válida, el sistema registra, actualiza o elimina el bloqueo, según corresponda.</li><li>El sistema confirma la operación y actualiza la disponibilidad del profesional.</li></ol><h3>Flujo Secundario</h3><ol><li>Si las fechas u horas ingresadas son inválidas, el sistema rechaza la operación y solicita corregirlas.</li><li>Si el bloqueo se superpone con otro bloqueo del mismo profesional, el sistema informa el conflicto y no permite guardar los cambios.</li><li>Si el bloqueo afecta una cita futura, el sistema informa cuáles son las citas afectadas e impide confirmar el bloqueo. El personal autorizado deberá reprogramar previamente dichas citas mediante CU13 y volver a intentar la operación.</li><li>Si se elimina un bloqueo existente, el sistema actualiza la disponibilidad del profesional sin modificar automáticamente sus citas.</li></ol></details><article id="CU30-P01"><span class="tag ok">APROBADA</span><h2>CU30-P01 · Registrar bloqueo sin conflictos</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:46:50 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;fecha&quot;: &quot;2026-12-12&quot;,
+  &quot;inicio&quot;: &quot;14:00&quot;,
+  &quot;fin&quot;: &quot;15:00&quot;
+}</pre><h3>Resultado esperado</h3><p>El bloqueo válido queda visible en la agenda.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /citas?fecha=2026-12-12</li><li>Enviar POST /citas/bloqueos</li><li>Abrir /citas?fecha=2026-12-12</li><li>Abrir /profesionales/46</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Bloqueo Pruebas</p><p><a href="evidencias/CU30-P01.json">Registro JSON</a> · <a href="evidencias/CU30-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/citas?fecha=2026-12-12&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/citas/bloqueos&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/citas?fecha=2026-12-12&quot;,
+      &quot;datos&quot;: {
+        &quot;id_profesional&quot;: 46,
+        &quot;fecha_inicio&quot;: &quot;2026-12-12&quot;,
+        &quot;hora_inicio&quot;: &quot;14:00&quot;,
+        &quot;fecha_fin&quot;: &quot;2026-12-12&quot;,
+        &quot;hora_fin&quot;: &quot;15:00&quot;,
+        &quot;motivo&quot;: &quot;QA Bloqueo Pruebas&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/citas?fecha=2026-12-12&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/profesionales/46&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Bloqueo Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU30-P01.png" alt="Evidencia CU30-P01"></details></article><article id="CU30-P02"><span class="tag ok">APROBADA</span><h2>CU30-P02 · Bloqueo superpuesto o que afecta cita</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:46:54 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;rango&quot;: &quot;14:30-15:30 y 09:30-10:30&quot;
+}</pre><h3>Resultado esperado</h3><p>El sistema rechaza ambas superposiciones.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /citas/bloqueos</li><li>Enviar POST /citas/bloqueos</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación; Solicitud rechazada por validación</p><p><a href="evidencias/CU30-P02.json">Registro JSON</a> · <a href="evidencias/CU30-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/citas/bloqueos&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_profesional&quot;: 46,
+        &quot;fecha_inicio&quot;: &quot;2026-12-12&quot;,
+        &quot;hora_inicio&quot;: &quot;14:30&quot;,
+        &quot;fecha_fin&quot;: &quot;2026-12-12&quot;,
+        &quot;hora_fin&quot;: &quot;15:30&quot;,
+        &quot;motivo&quot;: &quot;QA Repetido&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El período se superpone con otro bloqueo.&quot;,
+        &quot;errors&quot;: {
+          &quot;fecha_hora_inicio&quot;: [
+            &quot;El período se superpone con otro bloqueo.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/citas/bloqueos&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_profesional&quot;: 46,
+        &quot;fecha_inicio&quot;: &quot;2026-12-12&quot;,
+        &quot;hora_inicio&quot;: &quot;09:30&quot;,
+        &quot;fecha_fin&quot;: &quot;2026-12-12&quot;,
+        &quot;hora_fin&quot;: &quot;10:30&quot;,
+        &quot;motivo&quot;: &quot;QA Conflicto cita&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Debe reprogramar primero la cita #46.&quot;,
+        &quot;errors&quot;: {
+          &quot;fecha_hora_inicio&quot;: [
+            &quot;Debe reprogramar primero la cita #46.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación&quot;,
+    &quot;Solicitud rechazada por validación&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU30-P02.png" alt="Evidencia CU30-P02"></details></article><article id="CU30-P03"><span class="tag ok">APROBADA</span><h2>CU30-P03 · Consultar bloqueo registrado</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:55:57 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;fecha&quot;: &quot;2026-12-12&quot;
+}</pre><h3>Resultado esperado</h3><p>El bloqueo puede consultarse entre las ausencias del profesional.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /profesionales/46</li></ol><h3>Resultado obtenido</h3><p>Visible: QA Bloqueo Pruebas</p><p><a href="evidencias/CU30-P03.json">Registro JSON</a> · <a href="evidencias/CU30-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/profesionales/46&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Visible: QA Bloqueo Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU30-P03.png" alt="Evidencia CU30-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

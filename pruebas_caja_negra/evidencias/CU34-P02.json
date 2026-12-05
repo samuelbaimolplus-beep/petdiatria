@@ -1,0 +1,61 @@
+{
+  "id": "CU34-P02",
+  "cu": "CU34",
+  "nombre": "Recepción registra nota administrativa y no clínica",
+  "rol": "recepcion",
+  "datos": {
+    "tipo": "ADMINISTRATIVA"
+  },
+  "esperado": "Se acepta la nota administrativa y se rechaza la nota clínica de recepción.",
+  "pasos": [
+    "Abrir /atenciones/31",
+    "Enviar POST /atenciones/31/observaciones",
+    "Enviar POST /atenciones/31/observaciones",
+    "Abrir /atenciones/31"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/31",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones/31/observaciones",
+      "estado": 200,
+      "redireccion": "/atenciones/31",
+      "datos": {
+        "tipo": "ADMINISTRATIVA",
+        "observacion": "QA Nota administrativa Pruebas"
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/atenciones/31/observaciones",
+      "estado": 403,
+      "redireccion": "",
+      "datos": {
+        "tipo": "CLINICA",
+        "observacion": "QA Clínica no autorizada"
+      },
+      "respuesta": {
+        "message": "No tienes privilegios para registrar observaciones de índole clínica.",
+        "status": 403
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/atenciones/31",
+      "estado": 200
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: QA Nota administrativa Pruebas"
+  ],
+  "fecha": "2026-12-05T04:56:19.538Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: QA Nota administrativa Pruebas",
+  "textoVisible": "Atenciones\n/\nFolio #ATN-0031\nAtención #ATN-0031\nEn curso\n\nPaciente: QA Paciente 261204 (Perro) · Propietario: Javier Delatorre\n\nVolver\nCancelar Atención\nFinalizar atención\nParticipantes\nServicios y cargos\nObservaciones\nCRONOGRAMA\n\nHora de Inicio\n\n5 dic. 2026, 15:00\n\nHora de Cierre / Fin\n\nEn curso actualmente\n\nPACIENTE Y TUTOR\n\nQA Paciente 261204\n\nPerro · Pastor Aleman\n\nMicrochip: 2928591189759168 · Sexo: HEMBRA\n\nPropietario / Tutor\n\nJavier Delatorre\n\nTel: 78538662\n\nPROFESIONALES ASIGNADOS CU33\n+ Asignar\n\nAlberto Domenech\n\nVeterinaria general\n\nPRINCIPAL\n\nAlba Collado\n\nEstética\n\nASISTENTE\n\nAtención Veterinaria — Registro Clínico Protegido\n\nEl detalle clínico (anamnesis, diagnósticos y tratamientos) está restringido a personal veterinario.\n\nAcceso Restringido\nServicios realizados y cargos CU32\n+ Agregar Servicio\nSERVICIO\tCANTIDAD\tPRECIO UNITARIO\tDESCUENTO\tSUBTOTAL\t\nQA Consulta 261204\t1\tBs. 100.00\t—\tBs. 100.00\t\n\nQA Servicio Registrado\t2\tBs. 70.00\t- Bs. 10.00\tBs. 130.00\t\n\nTotal Final de la Atención:\tBs. 230.00\t\nObservaciones CU34\n\nDiferenciación entre notas médicas clínicas y anotaciones administrativas.\n\n+ Nueva Observación\nAdministrativa\nGuillermo\n05 dic. 2026, 00:56\n\nQA Nota administrativa Pruebas\n\nClínica / Médica\nAlberto\n05 dic. 2026, 00:56\n\nQA Observación clínica Pruebas",
+  "captura": "evidencias/CU34-P02.png"
+}

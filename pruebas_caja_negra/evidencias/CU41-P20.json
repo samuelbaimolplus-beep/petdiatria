@@ -1,0 +1,40 @@
+{
+  "id": "CU41-P20",
+  "cu": "CU41",
+  "nombre": "Exportar reporte válido en XLSX",
+  "rol": "admin",
+  "datos": {
+    "tipo": "ventas",
+    "formato": "xlsx",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-05"
+  },
+  "esperado": "Se genera un archivo no vacío en el formato permitido.",
+  "pasos": [
+    "Abrir /reportes"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/reportes",
+      "estado": 200
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/reportes/exportar/ventas?desde=2026-11-01&hasta=2026-12-05&formato=xlsx",
+      "estado": 200,
+      "tipoContenido": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "descarga": "attachment; filename=reporte_ventas_20261205_005718.xlsx",
+      "bytes": 2186
+    }
+  ],
+  "comprobaciones": [
+    "Archivo xlsx verificado: 2186 bytes"
+  ],
+  "fecha": "2026-12-05T04:57:18.133Z",
+  "estado": "APROBADA",
+  "archivo": "evidencias/CU41-P20.xlsx",
+  "obtenido": "Archivo xlsx verificado: 2186 bytes",
+  "textoVisible": "Resumen de reportes\nVacunaciones\nPacientes atendidos\nVentas del Pet Shop\nAdministración\nReportes\nReportes\n\nMétricas operativas, financieras y de rendimiento clínico en tiempo real\n\nImprimir Reporte\nReportes personalizados\nVacunaciones\nPacientes atendidos\nBuscar reporte o módulo\nVentas del Pet Shop\nInventario y ventas\nCitas y pacientes\nAgenda y Atención\nDetalle de pagos\nCaja y Pagos\nEgresos de caja\nCaja y Pagos\nCierres y arqueos\nCaja y Pagos\nPacientes por especie y raza\nClientes y Mascotas\nCompras por proveedor\nCompras y Proveedores\nInternaciones y altas\nGestión Clínica\nCatálogo de inventario\nInventario y Productos\nLotes y vencimientos\nInventario y Productos\nMovimientos de inventario\nInventario y Productos\nAtenciones estéticas\nServicios Especiales\nVisitas y traslados\nServicios Especiales\nUnidades móviles\nServicios Especiales\nDirectorio de profesionales\nServicios Profesionales\nTurnos de profesionales\nServicios Profesionales\nResumen de atenciones\nReportes Generales\nIngresos\nVentas del período\nProductos con stock crítico\nRANGO RÁPIDO:\nHoy\nÚltimos 7 días\nMes Actual\nDesde:\nHasta:\nAplicar\nINGRESOS DEL PERÍODO\n\nBs. 20.00\n\n1 cobro(s) realizados\nATENCIONES MÉDICAS\n\n4\n\n1 concluidas con éxito\nINMUNIZACIONES\n\n0\n\nDosis registradas\nSTOCK CRÍTICO\n\n8\n\n0 lotes por vencer\nVentas e ingresos\nAtenciones y Vacunas\nInventario y Lotes Críticos\nEvolución de Ingresos CU41\n\nComportamiento financiero en el rango de fechas seleccionado\n\nDescargar ingresos\nMétodos de Pago\n\nDistribución porcentual de recaudación\n\nTotal Recaudado:\nBs. 20.00\nVentas del período: Bs. 0.00\n\nProductos vendidos y servicios de atenciones finalizadas; los pagos se muestran por separado arriba.\n\nDescargar ventas\nTipo\tOperación\tFecha\tConceptos\tMonto (Bs.)\nNo hay ventas en el período seleccionado.",
+  "captura": "evidencias/CU41-P20.png"
+}

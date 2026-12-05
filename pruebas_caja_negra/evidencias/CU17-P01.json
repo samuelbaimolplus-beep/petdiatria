@@ -1,0 +1,70 @@
+{
+  "id": "CU17-P01",
+  "cu": "CU17",
+  "nombre": "Registrar anticipo y evitar duplicación por reenvío",
+  "rol": "recepcion",
+  "datos": {
+    "propietario": 51,
+    "monto": 20,
+    "medio": "EFECTIVO"
+  },
+  "esperado": "El anticipo genera comprobante; repetir la misma operación conserva un solo pago.",
+  "pasos": [
+    "Abrir /caja/cobro",
+    "Enviar POST /caja/cobro",
+    "Abrir /caja",
+    "Enviar POST /caja/cobro"
+  ],
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "ruta": "/caja/cobro",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cobro",
+      "estado": 200,
+      "redireccion": "/caja",
+      "datos": {
+        "clave_operacion": "47ecc5f3-141b-46b8-9372-46b2d0005035",
+        "es_anticipo": 1,
+        "id_propietario": 51,
+        "id_metodo_pago": 1,
+        "monto": 20,
+        "concepto": "QA Anticipo Pruebas",
+        "observaciones": "QA Anticipo Pruebas"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/caja",
+      "estado": 200
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/caja/cobro",
+      "estado": 200,
+      "redireccion": "/caja",
+      "datos": {
+        "clave_operacion": "47ecc5f3-141b-46b8-9372-46b2d0005035",
+        "es_anticipo": 1,
+        "id_propietario": 51,
+        "id_metodo_pago": 1,
+        "monto": 20,
+        "concepto": "QA Anticipo Pruebas",
+        "observaciones": "QA Anticipo Pruebas"
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Operación aceptada (HTTP 200)",
+    "Visible: 20.00",
+    "Operación aceptada (HTTP 200)"
+  ],
+  "fecha": "2026-12-05T04:56:49.687Z",
+  "estado": "APROBADA",
+  "obtenido": "Operación aceptada (HTTP 200); Visible: 20.00; Operación aceptada (HTTP 200)",
+  "textoVisible": "Pagos y comprobantes\nRegistrar cobro\nCuentas por cobrar\nHistorial de PayPal\nCaja y Cobros\n\nControl de ingresos, cobro de atenciones, egresos de caja chica y arqueo.\n\nHistorial de PayPal\nCU37\nCuentas por Cobrar\nRegistrar Egreso\nNuevo Cobro\n\nINGRESOS HOY\n\nBs 20.00\n\nCobrado en la jornada\n\nEGRESOS HOY\n\nBs 0.00\n\nGastos caja chica\n\nSALDO NETO\n\nBs 20.00\n\nIngresos - Egresos\n\nPOR COBRAR\n\n3\n\nFinalizadas sin liquidar\n\nESTADO DE CAJA\n\nAbierta\nMovimientos activos\n\nTurno de caja activo\n\nTodos los métodos\nEFECTIVO\nTARJETA_CREDITO\nTARJETA_DEBITO\nQR\nPAYPAL SANDBOX\nTodos los estados\nCompletado\nAnulado\nFiltrar\nRECIBO\tFECHA Y HORA\tCLIENTE / PACIENTE\tCONCEPTO\tMÉTODO DE PAGO\tMONTO TOTAL\tESTADO\tACCIONES\n#REC-00031\t05/12/2026 00:56\t\nQA Propietario Pruebas\n\tQA Anticipo Pruebas\t\nEfectivo\n\tBs 20.00\tCompletado\t\nDescargar\n\n#REC-00028\t21/11/2026 11:00\t\nPaola Justiniano\nLola\n\tEjemplo de corrección de un cobro ficticio.\t\nEfectivo\n\tBs 65.00\tAnulado\t\nDescargar\n\n#REC-00026\t17/11/2026 11:50\t\nTomás Vargas\nSimba\n\tRegistro ficticio de demostración\t\nEfectivo\n\tBs 65.00\tCompletado\t\nDescargar\n\n#REC-00025\t16/11/2026 10:55\t\nInés Landívar\n\tRegistro ficticio de demostración\t\nQR\n\tBs 35.00\tCompletado\t\nDescargar\n\n#REC-00024\t16/11/2026 10:50\t\nInés Landívar\nNala\n\tRegistro ficticio de demostración\t\nQR\n\tBs 65.00\tCompletado\t\nDescargar\n\n#REC-00023\t14/11/2026 09:55\t\nDiego Añez\n\tRegistro ficticio de demostración\t\nEfectivo\n\tBs 29.00\tCompletado\t\nDescargar\n\n#REC-00022\t14/11/2026 09:50\t\nDiego Añez\nToto\n\tRegistro ficticio de demostración\t\nEfectivo\n\tBs 65.00\tCompletado\t\nDescargar\n\n#REC-00021\t18/11/2026 10:35\t\nCarla Antelo\nBruno\n\tRegistro ficticio de demostración\t\nEfectivo\n\tBs 90.00\tCompletado\t\nDescargar\n\n#REC-00020\t17/11/2026 09:35\t\nMauricio Paz\nKiwi\n\tRegistro ficticio de demostración\t\nQR\n\tBs 90.00\tCompletado\t\nDescargar\n\n#REC-00019\t16/11/2026 11:35\t\nAndrea Molina\nPipa\n\tRegistro ficticio de demostración\t\nEfectivo\n\tBs 40.00\tCompletado\t\nDescargar\n\n#REC-00018\t14/11/2026 10:55\t\nJoaquín Terceros\n\tRegistro ficticio de demostración\t\nQR\n\tBs 49.00\tCompletado\t\nDescargar\n\n#REC-00017\t14/11/2026 10:35\t\nJoaquín Terceros\nNico\n\tRegistro ficticio de demostración\t\nQR\n\tBs 90.00\tCompletado\t\nDescargar\n\n#REC-00016\t13/11/2026 09:55\t\nValeria Soruco\n\tRegistro ficticio de demostración\t\nEfectivo\n\tBs 98.00\tCompletado\t\nDescargar\n\n#REC-00015\t13/11/2026 09:35\t\nValeria Soruco\nMora\n\tRegistro ficticio de demostración\t\nEfectivo\n\tBs 90.00\tCompletado\t\nDescargar\n\n#REC-00007\t21/11/2026 20:00\t\nMaria Lopez\nLuna\n\tPRUEBA PAYPAL SANDBOX — dinero ficticio.\t\nPayPal · Sandbox\n\tBs 50.00\tCompletado\t\nDescargar\n\nShowing 1 to 15 of 21 results\n\n1\n2\nEgresos de Caja Chica Recientes\n\nGastos operativos menores y salidas de efectivo registradas\n\nNuevo Egreso\nFECHA Y HORA\tCONCEPTO\tCATEGORÍA\tCOMPROBANTE\tREGISTRADO POR\tESTADO\tMONTO\nNo hay egresos de caja chica registrados recientemente.",
+  "captura": "evidencias/CU17-P01.png"
+}

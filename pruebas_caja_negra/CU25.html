@@ -1,0 +1,96 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU25 · GESTIONAR COMBOS Y OFERTAS</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU25 · GESTIONAR COMBOS Y OFERTAS</h1><p>3 escenarios actuales. Escenarios aprobados.</p></header><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU25 - Gestionar combos y ofertas</li></ol><h3>Objetivo</h3><ol><li>Registrar, consultar, modificar, activar y desactivar combos y ofertas de servicios.</li></ol><h3>Resumen</h3><ol><li>Permite administrar promociones que agrupan servicios, estableciendo precios especiales, descuentos y condiciones de aplicación. Los combos corresponden a una misma atención y no generan suscripciones.</li></ol><h3>Actores</h3><ol><li>Superadministrador y Administrador.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador o Administrador.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con permisos para gestionar combos y ofertas. Los servicios incluidos deben estar registrados.</li></ol><h3>Post-Condición</h3><ol><li>El combo u oferta queda registrado o actualizado y disponible para su aplicación cuando esté activo.</li></ol><h3>Flujo Principal</h3><ol><li>1. El actor accede a la gestión de combos y ofertas.</li><li>2. Selecciona crear, consultar, modificar, activar o desactivar una promoción.</li><li>3. El sistema muestra los campos correspondientes.</li><li>4. Si crea o modifica una promoción, el actor selecciona los servicios incluidos y establece los precios, descuentos y condiciones de aplicación para una misma atención. Si activa o desactiva una promoción, selecciona el cambio de estado correspondiente.</li><li>5. El sistema valida la información.</li><li>6. Guarda los cambios y confirma la operación.</li></ol><h3>Flujo Secundario</h3><ol><li>Si faltan datos obligatorios o los importes son inválidos, el sistema rechaza la operación e informa al actor para que corrija los datos.</li><li>Si se desactiva una promoción, esta deja de estar disponible para nuevas atenciones, pero se conservan los registros históricos de las atenciones en las que fue aplicada.</li><li>Si se activa nuevamente, podrá utilizarse en nuevas atenciones conforme a sus condiciones de aplicación.</li></ol></details><article id="CU25-P01"><span class="tag ok">APROBADA</span><h2>CU25-P01 · Registrar combo de servicios</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:45:14 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;nombre&quot;: &quot;QA Combo Pruebas&quot;,
+  &quot;precio&quot;: 40,
+  &quot;servicios&quot;: [
+    13
+  ]
+}</pre><h3>Resultado esperado</h3><p>El combo queda visible con sus servicios incluidos.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /paquetes/crear</li><li>Enviar POST /paquetes</li><li>Abrir /paquetes/4/editar</li><li>Abrir /paquetes?search=QA%20Combo%20Pruebas</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: QA Combo Pruebas</p><p><a href="evidencias/CU25-P01.json">Registro JSON</a> · <a href="evidencias/CU25-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/paquetes/crear&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/paquetes&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/paquetes/4/editar&quot;,
+      &quot;datos&quot;: {
+        &quot;nombre&quot;: &quot;QA Combo Pruebas&quot;,
+        &quot;precio&quot;: 40,
+        &quot;estado&quot;: &quot;ACTIVO&quot;,
+        &quot;descripcion&quot;: &quot;Combo para una atención&quot;,
+        &quot;servicios&quot;: [
+          {
+            &quot;id_servicio&quot;: 13,
+            &quot;cantidad_incluida&quot;: 1
+          }
+        ]
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/paquetes/4/editar&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/paquetes?search=QA%20Combo%20Pruebas&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: QA Combo Pruebas&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU25-P01.png" alt="Evidencia CU25-P01"></details></article><article id="CU25-P02"><span class="tag ok">APROBADA</span><h2>CU25-P02 · Combo con precio inválido</h2><p><strong>Rol:</strong> admin · <strong>Ejecución:</strong> 05/12/2026 00:45:17 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;precio&quot;: -10
+}</pre><h3>Resultado esperado</h3><p>Se rechaza el precio negativo.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /paquetes</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: precio</p><p><a href="evidencias/CU25-P02.json">Registro JSON</a> · <a href="evidencias/CU25-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/paquetes&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;nombre&quot;: &quot;QA Combo Inválido&quot;,
+        &quot;precio&quot;: -10,
+        &quot;servicios&quot;: [
+          {
+            &quot;id_servicio&quot;: 13,
+            &quot;cantidad_incluida&quot;: 1
+          }
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El campo precio debe ser al menos 0.&quot;,
+        &quot;errors&quot;: {
+          &quot;precio&quot;: [
+            &quot;El campo precio debe ser al menos 0.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: precio&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU25-P02.png" alt="Evidencia CU25-P02"></details></article><article id="CU25-P03"><span class="tag ok">APROBADA</span><h2>CU25-P03 · Restricción de permisos</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:45:17 Bolivia</p><h3>Datos de entrada</h3><pre>{}</pre><h3>Resultado esperado</h3><p>El rol no autorizado recibe rechazo y no puede efectuar la operación.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /paquetes</li></ol><h3>Resultado obtenido</h3><p>Acceso rechazado con HTTP 403</p><p><a href="evidencias/CU25-P03.json">Registro JSON</a> · <a href="evidencias/CU25-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/paquetes&quot;,
+      &quot;estado&quot;: 403,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {},
+      &quot;respuesta&quot;: {
+        &quot;error&quot;: &quot;Acceso denegado&quot;,
+        &quot;message&quot;: &quot;El rol actual no posee permisos en el servidor para acceder al recurso [paquetes].&quot;
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Acceso rechazado con HTTP 403&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU25-P03.png" alt="Evidencia CU25-P03"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>

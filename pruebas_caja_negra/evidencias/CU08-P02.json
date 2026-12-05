@@ -1,0 +1,42 @@
+{
+  "id": "CU08-P02",
+  "cu": "CU08",
+  "nombre": "Rechazar entrada incompleta",
+  "rol": "vet",
+  "datos": {},
+  "esperado": "No se guarda una entrada sin motivo obligatorio.",
+  "pasos": [
+    "Enviar POST /historial-clinico/22/entradas"
+  ],
+  "respuestas": [
+    {
+      "metodo": "POST",
+      "ruta": "/historial-clinico/22/entradas",
+      "estado": 422,
+      "redireccion": "",
+      "datos": {},
+      "respuesta": {
+        "message": "El motivo de consulta es obligatorio. (and 2 more errors)",
+        "errors": {
+          "motivo_consulta": [
+            "El motivo de consulta es obligatorio."
+          ],
+          "tipo": [
+            "El campo tipo es obligatorio."
+          ],
+          "anamnesis": [
+            "La anamnesis / antecedentes actuales son obligatorios."
+          ]
+        }
+      }
+    }
+  ],
+  "comprobaciones": [
+    "Solicitud rechazada por validación: motivo_consulta"
+  ],
+  "fecha": "2026-12-05T04:47:37.209Z",
+  "estado": "APROBADA",
+  "obtenido": "Solicitud rechazada por validación: motivo_consulta",
+  "textoVisible": "Panel principal\nHistorial Clínico\nQA Paciente 261204\nExpediente Clínico #22\nHISTORIAL CLÍNICO\n·\nEXPEDIENTE #22\nQA Paciente 261204\nHEMBRA\nFicha Biológica\nNueva Entrada Clínica\nQA Paciente 261204\n· Perro (Pastor Aleman)\n\nEdad: 35 años · Tamaño: GRANDE · Chip: 2928591189759168\n\nPROPIETARIO\nJavier Delatorre\nTel: 78538662\nLÍNEA DE TIEMPO\n1\nDIAGNÓSTICOS CU09\n0\nTRATAMIENTOS CU09\n0\nESTUDIOS Y LAB CU10\n0\nCIRUGÍAS E INTERNACIÓN\n0\nVACUNAS Y DESPARASITACIÓN\n0\nRECETAS\n0\nCONTROL\nQA Control clínico Pruebas\n05/12/2026 · 00:47\n· Dr(a). Alberto Domenech\nReceta PDF\nDescargar\nEditar entrada CU08\nRegistrar procedimiento CU10\nPESO\n\n12.50 kg\n\nTEMPERATURA\n\n38.50 °C\n\nFREC. CARDÍACA\n\nS/D\n\nFREC. RESPIRATORIA\n\nS/D\n\nAnamnesis / Síntomas:\n\nQA Antecedentes de prueba\n\nSíntomas: QA Sin signos de alarma\n\nExamen Físico y Conclusión:\n\nQA Estado general estable\n\nConclusión: QA Control registrado\n\nFecha programada de reconsulta: 12/12/2026 00:00",
+  "captura": "evidencias/CU08-P02.png"
+}

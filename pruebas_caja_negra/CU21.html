@@ -1,0 +1,285 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CU21 · GESTIONAR SOLICITUDES DE ESTETICA MOVIL</title><link rel="stylesheet" href="estilo.css"></head><body><main><a class="back" href="index.html">← Índice de caja negra</a><header><small>ACTUALIZADO 05/12/2026 · APLICACIÓN 1067bbd</small><h1>CU21 · GESTIONAR SOLICITUDES DE ESTETICA MOVIL</h1><p>6 escenarios actuales. Escenarios aprobados.</p></header><section class="card"><h2>Flujo vigente</h2><p>Se programa estética móvil con profesional y unidad habilitados. La secuencia es pendiente, en ruta, en domicilio, en atención y completado. Registrar la llegada no finaliza la atención. El registro informa su duración calculada y presenta importes en bolivianos.</p></section><details class="card"><summary>Referencia del caso de uso</summary><h3>Id. Caso de Uso</h3><ol><li>CU21 – Gestionar solicitudes de estética móvil a domicilio.</li></ol><h3>Objetivo</h3><ol><li>Registrar, programar y administrar las solicitudes de servicios estéticos a domicilio.</li></ol><h3>Resumen</h3><ol><li>Permite gestionar solicitudes de estética móvil a domicilio, asociando propietario, mascota, servicios estéticos solicitados, dirección donde se realizará la atención, fecha, horario, profesional responsable y unidad móvil acondicionada.</li></ol><h3>Actores</h3><ol><li>Superadministrador, Administrador, Recepcionista y Personal de Servicio a Domicilio.</li></ol><h3>Actor Iniciador</h3><ol><li>Superadministrador, Administrador o Recepcionista.</li></ol><h3>Pre-Condición</h3><ol><li>El usuario debe haber iniciado sesión y contar con los permisos correspondientes. Deben existir servicios estéticos y unidades móviles registradas.</li></ol><h3>Post-Condición</h3><ol><li>La solicitud queda registrada o actualizada con su programación, profesional responsable, unidad móvil y estado correspondiente. La llegada al domicilio no implica la finalización de la atención estética.</li></ol><h3>Flujo Principal</h3><ol><li>1. El actor accede a la gestión de solicitudes a domicilio.</li><li>2. Selecciona el propietario, la mascota y los servicios estéticos solicitados.</li><li>3. Ingresa la dirección del domicilio donde se realizará el servicio, la fecha y el horario.</li><li>4. El sistema valida que los servicios seleccionados correspondan a estética y verifica la disponibilidad del profesional y de la unidad móvil durante el horario solicitado.</li><li>5. El actor asigna los recursos correspondientes.</li><li>6. El sistema guarda la solicitud y confirma la programación.</li></ol><h3>Flujo Secundario</h3><ol><li>Si no existe disponibilidad del profesional o de la unidad móvil, el sistema solicita seleccionar otro horario o recurso disponible.</li><li>Si alguno de los servicios seleccionados no corresponde a estética, el sistema rechaza la programación y solicita corregir la selección.</li><li>El personal autorizado puede registrar la llegada de la unidad móvil al domicilio sin finalizar la atención. La solicitud podrá finalizarse únicamente cuando se hayan realizado y registrado los servicios estéticos correspondientes.</li><li>Si se cancela el servicio, el sistema conserva el registro de la solicitud y su estado correspondiente.</li></ol></details><article id="CU21-P01"><span class="tag ok">APROBADA</span><h2>CU21-P01 · Programar estética móvil</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:47:06 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;id_paciente&quot;: 22,
+  &quot;id_profesional&quot;: 48,
+  &quot;id_vehiculo&quot;: 5,
+  &quot;fecha&quot;: &quot;2026-12-12&quot;,
+  &quot;hora&quot;: &quot;09:00&quot;,
+  &quot;direccion&quot;: &quot;QA Domicilio de atención&quot;,
+  &quot;referencia&quot;: &quot;QA Portón principal&quot;,
+  &quot;servicios&quot;: [
+    13
+  ]
+}</pre><h3>Resultado esperado</h3><p>La solicitud queda pendiente con mascota, servicio, profesional y unidad.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /domicilios/crear</li><li>Enviar POST /domicilios</li><li>Abrir /domicilios?fecha=2026-12-12&amp;search=QA%20Domicilio</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 201); Visible: QA Domicilio de atención; Visible: PENDIENTE</p><p><a href="evidencias/CU21-P01.json">Registro JSON</a> · <a href="evidencias/CU21-P01.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/crear&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios&quot;,
+      &quot;estado&quot;: 201,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 48,
+        &quot;id_vehiculo&quot;: 5,
+        &quot;fecha&quot;: &quot;2026-12-12&quot;,
+        &quot;hora&quot;: &quot;09:00&quot;,
+        &quot;direccion&quot;: &quot;QA Domicilio de atención&quot;,
+        &quot;referencia&quot;: &quot;QA Portón principal&quot;,
+        &quot;servicios&quot;: [
+          13
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Servicio de estética a domicilio #6 programado con éxito. Duración: 45 minutos.&quot;,
+        &quot;id&quot;: 6,
+        &quot;refresh&quot;: &quot;/domicilios&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios?fecha=2026-12-12&amp;search=QA%20Domicilio&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 201)&quot;,
+    &quot;Visible: QA Domicilio de atención&quot;,
+    &quot;Visible: PENDIENTE&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU21-P01.png" alt="Evidencia CU21-P01"></details></article><article id="CU21-P02"><span class="tag ok">APROBADA</span><h2>CU21-P02 · Rechazar servicio clínico y unidad ocupada</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:47:10 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;servicio&quot;: &quot;clínico; unidad ocupada&quot;
+}</pre><h3>Resultado esperado</h3><p>No se programa un domicilio clínico ni se reserva una unidad en el mismo intervalo.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /domicilios</li><li>Enviar POST /domicilios</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación; Solicitud rechazada por validación: id_vehiculo</p><p><a href="evidencias/CU21-P02.json">Registro JSON</a> · <a href="evidencias/CU21-P02.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 48,
+        &quot;id_vehiculo&quot;: 5,
+        &quot;fecha&quot;: &quot;2026-12-12&quot;,
+        &quot;hora&quot;: &quot;09:00&quot;,
+        &quot;direccion&quot;: &quot;QA Domicilio de atención&quot;,
+        &quot;referencia&quot;: &quot;QA Portón principal&quot;,
+        &quot;servicios&quot;: [
+          12
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;El valor seleccionado para servicios.0 no es válido.&quot;,
+        &quot;errors&quot;: {
+          &quot;servicios.0&quot;: [
+            &quot;El valor seleccionado para servicios.0 no es válido.&quot;
+          ]
+        }
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 47,
+        &quot;id_vehiculo&quot;: 5,
+        &quot;fecha&quot;: &quot;2026-12-12&quot;,
+        &quot;hora&quot;: &quot;09:00&quot;,
+        &quot;direccion&quot;: &quot;QA Domicilio de atención&quot;,
+        &quot;referencia&quot;: &quot;QA Portón principal&quot;,
+        &quot;servicios&quot;: [
+          13
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;La unidad móvil no está disponible durante todo el intervalo. Elija otra unidad u horario.&quot;,
+        &quot;errors&quot;: {
+          &quot;id_vehiculo&quot;: [
+            &quot;La unidad móvil no está disponible durante todo el intervalo. Elija otra unidad u horario.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación&quot;,
+    &quot;Solicitud rechazada por validación: id_vehiculo&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU21-P02.png" alt="Evidencia CU21-P02"></details></article><article id="CU21-P03"><span class="tag ok">APROBADA</span><h2>CU21-P03 · Registrar llegada sin finalizar atención</h2><p><strong>Rol:</strong> domicilio · <strong>Ejecución:</strong> 05/12/2026 00:47:11 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;estados&quot;: [
+    &quot;EN_RUTA&quot;,
+    &quot;EN_DOMICILIO&quot;
+  ]
+}</pre><h3>Resultado esperado</h3><p>La llegada deja la solicitud EN_DOMICILIO y ofrece iniciar el servicio.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /domicilios?todos=1&amp;search=QA%20Domicilio</li><li>Enviar POST /domicilios/6/cambiar-estado</li><li>Enviar POST /domicilios/6/cambiar-estado</li><li>Abrir /domicilios?todos=1&amp;search=QA%20Domicilio</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Operación aceptada (HTTP 200); Visible: EN_DOMICILIO; Visible: Iniciar servicio</p><p><a href="evidencias/CU21-P03.json">Registro JSON</a> · <a href="evidencias/CU21-P03.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios?todos=1&amp;search=QA%20Domicilio&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/6/cambiar-estado&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/domicilios?todos=1&amp;search=QA%20Domicilio&quot;,
+      &quot;datos&quot;: {
+        &quot;estado&quot;: &quot;EN_RUTA&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/6/cambiar-estado&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/domicilios?todos=1&amp;search=QA%20Domicilio&quot;,
+      &quot;datos&quot;: {
+        &quot;estado&quot;: &quot;EN_DOMICILIO&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios?todos=1&amp;search=QA%20Domicilio&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: EN_DOMICILIO&quot;,
+    &quot;Visible: Iniciar servicio&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU21-P03.png" alt="Evidencia CU21-P03"></details></article><article id="CU21-P04"><span class="tag ok">APROBADA</span><h2>CU21-P04 · Rechazar finalización directa desde llegada</h2><p><strong>Rol:</strong> domicilio · <strong>Ejecución:</strong> 05/12/2026 00:47:17 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;estado&quot;: &quot;COMPLETADO&quot;
+}</pre><h3>Resultado esperado</h3><p>La solicitud no se completa sin pasar por atención.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /domicilios/6/cambiar-estado</li></ol><h3>Resultado obtenido</h3><p>Solicitud rechazada por validación: estado</p><p><a href="evidencias/CU21-P04.json">Registro JSON</a> · <a href="evidencias/CU21-P04.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/6/cambiar-estado&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;estado&quot;: &quot;COMPLETADO&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Transición no permitida para esta solicitud o cita cerrada.&quot;,
+        &quot;errors&quot;: {
+          &quot;estado&quot;: [
+            &quot;Transición no permitida para esta solicitud o cita cerrada.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Solicitud rechazada por validación: estado&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU21-P04.png" alt="Evidencia CU21-P04"></details></article><article id="CU21-P05"><span class="tag ok">APROBADA</span><h2>CU21-P05 · Iniciar y finalizar servicio</h2><p><strong>Rol:</strong> domicilio · <strong>Ejecución:</strong> 05/12/2026 00:47:18 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;estados&quot;: [
+    &quot;EN_ATENCION&quot;,
+    &quot;COMPLETADO&quot;
+  ]
+}</pre><h3>Resultado esperado</h3><p>La solicitud finaliza solo tras iniciar la atención y ya no admite cambios.</p><h3>Pasos ejecutados</h3><ol><li>Enviar POST /domicilios/6/cambiar-estado</li><li>Abrir /domicilios?todos=1&amp;search=QA%20Domicilio</li><li>Enviar POST /domicilios/6/cambiar-estado</li><li>Abrir /domicilios?todos=1&amp;search=QA%20Domicilio</li><li>Enviar POST /domicilios/6/cambiar-estado</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 200); Visible: EN_ATENCION; Operación aceptada (HTTP 200); Visible: COMPLETADO; Solicitud rechazada por validación: estado</p><p><a href="evidencias/CU21-P05.json">Registro JSON</a> · <a href="evidencias/CU21-P05.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/6/cambiar-estado&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/domicilios?todos=1&amp;search=QA%20Domicilio&quot;,
+      &quot;datos&quot;: {
+        &quot;estado&quot;: &quot;EN_ATENCION&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios?todos=1&amp;search=QA%20Domicilio&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/6/cambiar-estado&quot;,
+      &quot;estado&quot;: 200,
+      &quot;redireccion&quot;: &quot;/domicilios?todos=1&amp;search=QA%20Domicilio&quot;,
+      &quot;datos&quot;: {
+        &quot;estado&quot;: &quot;COMPLETADO&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios?todos=1&amp;search=QA%20Domicilio&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/6/cambiar-estado&quot;,
+      &quot;estado&quot;: 422,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;estado&quot;: &quot;EN_RUTA&quot;
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Transición no permitida para esta solicitud o cita cerrada.&quot;,
+        &quot;errors&quot;: {
+          &quot;estado&quot;: [
+            &quot;Transición no permitida para esta solicitud o cita cerrada.&quot;
+          ]
+        }
+      }
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: EN_ATENCION&quot;,
+    &quot;Operación aceptada (HTTP 200)&quot;,
+    &quot;Visible: COMPLETADO&quot;,
+    &quot;Solicitud rechazada por validación: estado&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU21-P05.png" alt="Evidencia CU21-P05"></details></article><article id="CU21-P06"><span class="tag ok">APROBADA</span><h2>CU21-P06 · Confirmar duración automática en una nueva visita</h2><p><strong>Rol:</strong> recepcion · <strong>Ejecución:</strong> 05/12/2026 00:59:27 Bolivia</p><h3>Datos de entrada</h3><pre>{
+  &quot;servicio&quot;: 13,
+  &quot;fecha&quot;: &quot;2026-12-12&quot;,
+  &quot;hora&quot;: &quot;16:00&quot;
+}</pre><h3>Resultado esperado</h3><p>La visita queda pendiente e informa 45 minutos calculados automáticamente.</p><h3>Pasos ejecutados</h3><ol><li>Abrir /domicilios/crear</li><li>Enviar POST /domicilios</li><li>Abrir /domicilios?fecha=2026-12-12&amp;search=QA%20Domicilio%20duración</li></ol><h3>Resultado obtenido</h3><p>Operación aceptada (HTTP 201); Visible: PENDIENTE; Duración calculada de 45 minutos; visita conservada pendiente.</p><p><a href="evidencias/CU21-P06.json">Registro JSON</a> · <a href="evidencias/CU21-P06.png">Captura</a></p><details><summary>Respuestas HTTP y comprobaciones</summary><pre>{
+  &quot;respuestas&quot;: [
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios/crear&quot;,
+      &quot;estado&quot;: 200
+    },
+    {
+      &quot;metodo&quot;: &quot;POST&quot;,
+      &quot;ruta&quot;: &quot;/domicilios&quot;,
+      &quot;estado&quot;: 201,
+      &quot;redireccion&quot;: &quot;&quot;,
+      &quot;datos&quot;: {
+        &quot;id_paciente&quot;: 22,
+        &quot;id_profesional&quot;: 48,
+        &quot;id_vehiculo&quot;: 5,
+        &quot;fecha&quot;: &quot;2026-12-12&quot;,
+        &quot;hora&quot;: &quot;16:00&quot;,
+        &quot;direccion&quot;: &quot;QA Domicilio duración actual&quot;,
+        &quot;servicios&quot;: [
+          13
+        ]
+      },
+      &quot;respuesta&quot;: {
+        &quot;message&quot;: &quot;Servicio de estética a domicilio #7 programado con éxito. Duración: 45 minutos.&quot;,
+        &quot;id&quot;: 7,
+        &quot;refresh&quot;: &quot;/domicilios&quot;
+      }
+    },
+    {
+      &quot;metodo&quot;: &quot;GET&quot;,
+      &quot;ruta&quot;: &quot;/domicilios?fecha=2026-12-12&amp;search=QA%20Domicilio%20duración&quot;,
+      &quot;estado&quot;: 200
+    }
+  ],
+  &quot;comprobaciones&quot;: [
+    &quot;Operación aceptada (HTTP 201)&quot;,
+    &quot;Visible: PENDIENTE&quot;,
+    &quot;Duración calculada de 45 minutos; visita conservada pendiente.&quot;
+  ]
+}</pre></details><details><summary>Ver captura</summary><img loading="lazy" src="evidencias/CU21-P06.png" alt="Evidencia CU21-P06"></details></article><section class="card"><h2>Límite de cobertura</h2><p>Se informan exclusivamente los escenarios y sus evidencias de esta ejecución. No se consideran aprobadas las variantes que no se probaron. La preparación de datos no se contabiliza como prueba.</p></section></main></body></html>
