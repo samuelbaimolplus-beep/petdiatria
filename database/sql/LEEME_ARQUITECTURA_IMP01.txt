@@ -1,0 +1,31 @@
+ESQUEMAS Y DOCUMENTACIÓN DE ARQUITECTURA
+Publicación: 07/12/2026, America/La_Paz.
+
+IMP01: POSTGRESQL EN EL PUERTO 5432
+Referencia del informe: petdiatria_revision11_imp01_correcciones_datos.
+
+- esquema_imp01_actual_5432.sql: estructura completa, 87 tablas, sin registros.
+- esquema_imp01_alternativa_5432.sql: estructura de petdiatria_revision11_imp01,
+  88 tablas, sin registros. Ambas bases comparten el núcleo arquitectónico IMP01.
+- arquitectura_IMP01_5432_para_UML.txt: cambios, relaciones, multiplicidades,
+  restricciones, triggers, estructuras reutilizadas y diferencias entre bases.
+- diccionario_IMP01_5432.txt: atributos, tipos, nulabilidad, generación,
+  restricciones, índices, triggers y relaciones de todas las tablas.
+- modelo_IMP01_5432_UML.mmd: diagrama Mermaid de clases del núcleo persistido.
+- metadatos_comparacion_imp01_5432.json: metadatos de las dos bases IMP01 y
+  veterinaria_backup_c4 del mismo servidor. No contiene registros de negocio.
+
+REFERENCIA ANTERIOR: PUERTO 5443, SIN IMP01
+Los siguientes archivos se conservan como referencia anterior; no describen
+la arquitectura IMP01 del puerto 5432:
+- creacion_bd_actual.sql
+- arquitectura_actual_para_UML.txt
+- diccionario_completo_actual.txt
+- modelo_actual_paquetes_UML.mmd
+- metadatos_arquitectura_actual.json
+
+Las exportaciones y consultas se realizaron el 06/12/2026. Esta publicación
+no actualiza el esquema capturado ni modifica código, configuración o bases.
+Los SQL incluyen CREATE DATABASE y comandos de conexión de psql, así como
+funciones y triggers donde existen. Documentan el estado observado; no son
+migraciones para ejecutar sobre una base existente.

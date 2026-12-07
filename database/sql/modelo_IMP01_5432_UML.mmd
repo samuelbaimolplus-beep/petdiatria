@@ -1,0 +1,286 @@
+classDiagram
+direction LR
+class aplicacion_pagos {
+  +int8 id_aplicacion
+  +int8 id_pago
+  +int8 id_cargo
+  +numeric monto_aplicado
+}
+class atencion_servicios {
+  +int8 id_atencion_servicio
+  +int8 id_atencion
+  +int8 id_servicio
+  +int4 cantidad
+  +numeric precio_unitario
+  +numeric descuento
+  +int8 id_sesion_suscripcion
+  +varchar motivo_cortesia
+}
+class atenciones {
+  +int8 id_atencion
+  +int8 id_paciente
+  +int8 id_cita
+  +timestamp fecha_hora_inicio
+  +timestamp fecha_hora_fin
+  +varchar estado
+  +text observaciones
+  +text recomendaciones
+  +numeric total_final
+  +bool es_urgencia
+  +varchar motivo_urgencia
+  +int8 id_promocion
+  +varchar motivo_gratuidad
+  +numeric costo_domicilio
+}
+class cargos {
+  +int8 id_cargo
+  +int8 id_cuenta
+  +int8 id_tratamiento
+  +timestamp fecha_hora
+  +varchar concepto
+  +numeric monto
+  +numeric descuento
+  +varchar estado
+  +text observaciones
+}
+class citas {
+  +int8 id_cita
+  +int8 id_paciente
+  +int8 id_profesional
+  +timestamp fecha_hora_inicio
+  +timestamp fecha_hora_fin
+  +varchar estado
+  +varchar motivo_cancelacion
+  +varchar origen
+}
+class contratos_suscripcion {
+  +int8 id_contrato
+  +int8 id_suscripcion
+  +timestamp fecha_emision
+  +timestamp fecha_aceptacion
+  +int8 id_persona_acepta
+  +jsonb condiciones
+  +varchar archivo_pdf
+  +varchar archivo_firmado
+}
+class cuentas {
+  +int8 id_cuenta
+  +int8 id_propietario
+  +date fecha_apertura
+  +varchar estado
+}
+class detalle_citas {
+  +int8 id_detalle_cita
+  +int8 id_cita
+  +int8 id_servicio
+  +numeric costo_estimado
+  +int4 tiempo_estimado_minutos
+}
+class detalle_pagos {
+  +int8 id_detalle_pago
+  +int8 id_pago
+  +int8 id_metodo_pago
+  +numeric monto
+  +varchar referencia
+}
+class detalle_paquetes {
+  +int8 id_detalle_paquete
+  +int8 id_paquete
+  +int8 id_servicio
+  +int4 cantidad_incluida
+}
+class metodos_pago {
+  +int8 id_metodo_pago
+  +varchar nombre
+  +varchar estado
+}
+class pacientes {
+  +int8 id_paciente
+  +int8 id_raza
+  +int8 id_propietario
+  +varchar nombre
+  +varchar sexo
+  +date fecha_nacimiento
+  +varchar tamanio
+  +varchar condicion_reproductiva
+  +varchar color
+  +varchar microchip
+  +date fecha_implantacion
+  +varchar estado
+  +text caract_particulares
+  +varchar tipo_pelaje
+  +text comportamiento_normal
+  +text recomendaciones
+  +bool autorizacion_redes
+  +varchar foto
+}
+class pago_atencions {
+  +int8 id_pago_atencion
+  +int8 id_pago
+  +int8 id_atencion
+  +numeric monto_aplicado
+  +numeric descuento_aplicado
+  +varchar motivo_descuento
+}
+class pagos {
+  +int8 id_pago
+  +int8 id_cuenta
+  +int8 id_cierre
+  +timestamp fecha_hora
+  +varchar estado
+  +text observaciones
+  +varchar clave_operacion
+  +varchar operacion_huella
+  +varchar concepto
+  +bool es_anticipo
+  +int8 id_persona_pagador
+}
+class paquetes {
+  +int8 id_paquete
+  +varchar nombre
+  +text descripcion
+  +numeric precio
+  +varchar estado
+  +bool es_promocion
+  +date vigente_desde
+  +date vigente_hasta
+  +int8 id_especie_promocion
+  +numeric descuento_porcentaje
+  +varchar tipo_paquete
+  +int2 frecuencia_dias
+}
+class personas {
+  +int8 id_persona
+  +varchar documento
+  +varchar nombre
+  +varchar apellido1
+  +varchar apellido2
+  +varchar telefono
+  +varchar email
+  +varchar direccion
+}
+class profesionales {
+  +int8 id_persona
+  +varchar especialidad
+  +varchar registro_profesional
+  +varchar estado
+}
+class propietarios {
+  +int8 id_persona
+}
+class servicios {
+  +int8 id_servicio
+  +varchar nombre
+  +varchar categoria
+  +text descripcion
+  +text observaciones
+  +numeric precio_base
+  +bool disponible_domicilio
+  +varchar estado
+  +bool es_banio
+}
+class sesiones_suscripcion {
+  +int8 id_sesion
+  +int8 id_suscripcion
+  +int8 id_servicio
+  +int8 id_cita
+  +int8 id_atencion
+  +int2 numero_sesion
+  +timestamp fecha_programada_original
+  +date fecha_limite
+  +varchar estado
+  +varchar responsabilidad
+  +text motivo
+  +timestamp fecha_solicitud_reprogramacion
+  +int8 id_profesional_propuesto
+}
+class suscripciones {
+  +int8 id_suscripcion
+  +int8 id_paciente
+  +int8 id_paquete
+  +date fecha_inicio
+  +date fecha_fin
+  +varchar estado
+  +bool arquitectura_imp01
+  +int8 id_propietario
+  +timestamp fecha_contratacion
+  +timestamp fecha_pago
+  +timestamp inicio_programado
+  +timestamp fecha_finalizacion
+  +numeric precio_banio
+  +numeric descuento_porcentaje
+  +numeric precio_final
+  +bool precio_manual
+  +bool renovacion_automatica
+  +varchar tipo_renovacion
+  +time hora_habitual
+  +int2 dia_habitual
+  +int8 id_suscripcion_anterior
+  +int8 id_cargo
+  +tsrange periodo_efectivo
+  +timestamp fecha_propuesta
+  +timestamp fecha_descarte
+  +int8 id_usuario_descarte
+  +text motivo_descarte
+  +varchar propuesta_huella
+  +varchar referencia_demostracion
+  +int8 id_pago
+}
+class usuarios {
+  +int8 id_usuario
+  +int8 id_persona
+  +varchar nombre_usuario
+  +varchar password_hash
+  +varchar estado
+  +timestamp ultimo_acceso
+  +timestamp email_verified_at
+  +varchar email_verification_token
+  +timestamp email_verification_expires_at
+  +text two_factor_secret
+  +timestamp two_factor_confirmed_at
+  +text two_factor_recovery_codes
+}
+cargos "1" -- "0..*" aplicacion_pagos : id_cargo
+pagos "1" -- "0..*" aplicacion_pagos : id_pago
+atenciones "1" -- "0..*" atencion_servicios : id_atencion
+servicios "1" -- "0..*" atencion_servicios : id_servicio
+sesiones_suscripcion "0..1" -- "0..1" atencion_servicios : id_sesion_suscripcion
+citas "0..1" -- "0..*" atenciones : id_cita
+pacientes "1" -- "0..*" atenciones : id_paciente
+paquetes "0..1" -- "0..*" atenciones : id_promocion
+cuentas "1" -- "0..*" cargos : id_cuenta
+pacientes "1" -- "0..*" citas : id_paciente
+profesionales "0..1" -- "0..*" citas : id_profesional
+personas "0..1" -- "0..*" contratos_suscripcion : id_persona_acepta
+suscripciones "1" -- "0..1" contratos_suscripcion : id_suscripcion
+propietarios "1" -- "0..1" cuentas : id_propietario
+citas "1" -- "0..*" detalle_citas : id_cita
+servicios "1" -- "0..*" detalle_citas : id_servicio
+metodos_pago "1" -- "0..*" detalle_pagos : id_metodo_pago
+pagos "1" -- "0..*" detalle_pagos : id_pago
+paquetes "1" -- "0..*" detalle_paquetes : id_paquete
+servicios "1" -- "0..*" detalle_paquetes : id_servicio
+propietarios "0..1" -- "0..*" pacientes : id_propietario
+atenciones "1" -- "0..*" pago_atencions : id_atencion
+pagos "1" -- "0..*" pago_atencions : id_pago
+cuentas "0..1" -- "0..*" pagos : id_cuenta
+personas "0..1" -- "0..*" pagos : id_persona_pagador
+personas "1" -- "0..1" profesionales : id_persona
+personas "1" -- "0..1" propietarios : id_persona
+atenciones "0..1" -- "0..1" sesiones_suscripcion : id_atencion
+citas "0..1" -- "0..1" sesiones_suscripcion : id_cita
+profesionales "1" -- "0..*" sesiones_suscripcion : id_profesional_propuesto
+servicios "1" -- "0..*" sesiones_suscripcion : id_servicio
+suscripciones "1" -- "0..*" sesiones_suscripcion : id_suscripcion
+cargos "0..1" -- "0..1" suscripciones : id_cargo
+pacientes "1" -- "0..*" suscripciones : id_paciente
+pagos "0..1" -- "0..1" suscripciones : id_pago
+paquetes "1" -- "0..*" suscripciones : id_paquete
+propietarios "0..1" -- "0..*" suscripciones : id_propietario
+suscripciones "0..1" -- "0..*" suscripciones : id_suscripcion_anterior
+usuarios "0..1" -- "0..*" suscripciones : id_usuario_descarte
+personas "1" -- "0..1" usuarios : id_persona
+note for suscripciones "periodo_efectivo generado; EXCLUDE evita solapamiento pagado IMP01. Renovacion vigente limitada por indice parcial."
+note for sesiones_suscripcion "FK obligatorias: suscripcion, servicio, profesional. Cita y atencion opcionales y unicas."
+note for contratos_suscripcion "Maximo un contrato por suscripcion; condiciones JSONB protegidas por trigger."
+note for atencion_servicios "Cobertura de sesion unica. CHECK impide cobertura y motivo de cortesia simultaneos."

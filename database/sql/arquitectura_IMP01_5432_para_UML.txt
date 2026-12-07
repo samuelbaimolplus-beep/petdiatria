@@ -1,0 +1,359 @@
+ARQUITECTURA IMP01 COMPROBADA EN POSTGRESQL, PUERTO 5432
+Fecha: 06/12/2026. Zona: America/La_Paz.
+
+1. FUENTES, ALCANCE Y ELECCIÓN DE REFERENCIA
+Servidor: 127.0.0.1:5432, PostgreSQL 17.11.
+Referencia de este informe: petdiatria_revision11_imp01_correcciones_datos.
+Comparación anterior a IMP01: veterinaria_backup_c4, en el mismo puerto 5432.
+También se inspeccionó y exportó petdiatria_revision11_imp01.
+El usuario confirmó el puerto, pero no eligió entre las dos bases IMP01.
+Se entregan ambas exportaciones para conservar esa distinción. El núcleo
+IMP01 tiene las mismas columnas, restricciones, índices y triggers en ambas.
+No se afirma que la base elegida sea la conexión activa de la aplicación:
+la configuración de esta carpeta sigue apuntando a 5443 y no se modificó.
+
+La referencia tiene 87 tablas, 650 columnas, 132 FK, 87 PK, 36 restricciones
+UNIQUE, 5 CHECK, 1 EXCLUDE, 152 índices, 3 funciones y 9 triggers de usuario.
+El SQL contiene todas las tablas, secuencias, funciones, restricciones,
+índices y triggers exportados por pg_dump, sin registros ni valores actuales
+de secuencias. Incluye CREATE DATABASE y comandos psql de conexión.
+Se consultaron catálogos y nombres de migraciones, sin exportar registros de
+negocio. No se ejecutaron migraciones, cambios de código ni escrituras en BD.
+
+CORRECCIÓN DE LA ENTREGA ANTERIOR
+Los archivos sin sufijo IMP01/5432 describían la base del puerto 5443.
+La afirmación anterior de que no existían contratos ni sesiones corresponde
+solo a aquella base. En las bases IMP01 del puerto 5432 SÍ existen.
+Para IMP01 deben utilizarse los archivos indicados al final de este informe.
+
+2. TRAZABILIDAD
+Ambas bases IMP01 registran:
+2026_12_05_130000_base_arquitectonica_suscripciones_banios
+2026_12_05_150000_corregir_reglas_suscripciones_imp01
+En correcciones_datos ambas están en batch 12; en la alternativa, batch 1.
+Los archivos de estas migraciones no están en esta copia del código. Los
+cambios se identifican comparando directamente los catálogos con
+veterinaria_backup_c4 del puerto 5432 y por los nombres de objetos IMP01.
+El catálogo prueba el estado actual, pero no permite repartir con certeza
+cada atributo entre las dos migraciones cuyos archivos faltan.
+
+3. TABLAS NUEVAS: DOS
+contratos_suscripcion:
+  id_contrato bigint PK, secuencia; NOT NULL.
+  id_suscripcion bigint NOT NULL, FK suscripciones, UNIQUE.
+  fecha_emision timestamp(0) NOT NULL.
+  fecha_aceptacion timestamp(0) NULL.
+  id_persona_acepta bigint NULL, FK personas.id_persona.
+  condiciones jsonb NOT NULL.
+  archivo_pdf varchar(255) NULL.
+  archivo_firmado varchar(255) NULL.
+Almacena condiciones históricas y referencias a archivos. Las rutas no
+demuestran por sí solas que un PDF exista ni que haya firma válida.
+
+sesiones_suscripcion:
+  id_sesion bigint PK, secuencia; NOT NULL.
+  id_suscripcion bigint NOT NULL, FK suscripciones.
+  id_servicio bigint NOT NULL, FK servicios.
+  id_cita bigint NULL, FK citas, UNIQUE.
+  id_atencion bigint NULL, FK atenciones, UNIQUE.
+  numero_sesion smallint NOT NULL.
+  fecha_programada_original timestamp(0) NOT NULL.
+  fecha_limite date NOT NULL.
+  estado varchar(30) NOT NULL DEFAULT 'PROGRAMADA'.
+  responsabilidad varchar(15) NULL.
+  motivo text NULL.
+  fecha_solicitud_reprogramacion timestamp(0) NULL.
+  id_profesional_propuesto bigint NOT NULL, FK profesionales.id_persona.
+  UNIQUE(id_suscripcion,numero_sesion).
+Representa cada prestación planificada y su seguimiento individual.
+Es diferente de sessions, que sigue siendo la tabla técnica de acceso.
+
+4. TABLAS EXISTENTES MODIFICADAS Y ATRIBUTOS INCORPORADOS
+Hay 30 columnas incorporadas en 5 tablas existentes. Las dos tablas nuevas
+aportan otras 21 columnas: incremento total de 51 columnas frente a la base.
+
+paquetes: +2
+  tipo_paquete varchar(20) NULL.
+  frecuencia_dias smallint NULL.
+Se reutilizan nombre, precio, estado, es_promocion, descuento_porcentaje y
+los demás atributos anteriores. Hay CHECK de modalidad y descuento.
+
+servicios: +1
+  es_banio boolean NOT NULL DEFAULT false.
+Permite clasificar el servicio sin crear un catálogo separado de baños.
+
+pagos: +1
+  id_persona_pagador bigint NULL, FK personas.id_persona.
+Identifica al pagador; la FK no exige que sea el propietario de la mascota.
+
+atencion_servicios: +2
+  id_sesion_suscripcion bigint NULL, FK sesiones_suscripcion.id_sesion, UNIQUE.
+  motivo_cortesia varchar(255) NULL.
+Conserva id_atencion, id_servicio, cantidad, precio_unitario y descuento.
+La prestación realizada puede quedar cubierta por una sesión identificable.
+
+suscripciones: +24
+  arquitectura_imp01 boolean NOT NULL DEFAULT false.
+  id_propietario bigint NULL, FK propietarios.id_persona.
+  fecha_contratacion timestamp(0) NULL.
+  fecha_pago timestamp(0) NULL.
+  inicio_programado timestamp(0) NULL.
+  fecha_finalizacion timestamp(0) NULL.
+  precio_banio numeric(10,2) NULL.
+  descuento_porcentaje numeric(5,2) NULL.
+  precio_final numeric(10,2) NULL.
+  precio_manual boolean NULL.
+  renovacion_automatica boolean NOT NULL DEFAULT false.
+  tipo_renovacion varchar(12) NULL.
+  hora_habitual time(0) NULL.
+  dia_habitual smallint NULL.
+  id_suscripcion_anterior bigint NULL, FK a la propia suscripciones.
+  id_cargo bigint NULL, FK cargos, UNIQUE.
+  periodo_efectivo tsrange GENERATED ALWAYS AS (...) STORED.
+  fecha_propuesta timestamp(0) NULL.
+  fecha_descarte timestamp(0) NULL.
+  id_usuario_descarte bigint NULL, FK usuarios.id_usuario.
+  motivo_descarte text NULL.
+  propuesta_huella varchar(64) NULL.
+  referencia_demostracion varchar(80) NULL, UNIQUE.
+  id_pago bigint NULL, FK pagos, UNIQUE.
+Conserva id_suscripcion, id_paciente, id_paquete, fecha_inicio, fecha_fin,
+estado. arquitectura_imp01 distingue las suscripciones nuevas de las previas.
+
+Otras tablas existentes modificadas únicamente mediante triggers:
+  aplicacion_pagos, cargos, cuentas y detalle_pagos.
+En total, 9 tablas existentes tienen cambios de columnas y/o triggers.
+detalle_paquetes, citas, detalle_citas, atenciones y pago_atencions conservan
+sus columnas y restricciones respecto de la referencia anterior a IMP01.
+
+5. RELACIÓN ENTRE PAQUETES, DETALLES Y SUSCRIPCIONES
+paquetes sigue siendo la definición comercial reutilizable.
+detalle_paquetes asocia paquetes y servicios (N:M) e indica cantidad_incluida.
+UNIQUE(id_paquete,id_servicio) conserva una fila por servicio dentro del paquete.
+suscripciones representa la propuesta/contratación concreta para un paciente,
+vinculada a un paquete y, para IMP01, con condiciones económicas propias.
+El precio y descuento de suscripciones permiten conservar valores del período
+contratado aunque el catálogo cambie. contratos_suscripcion.condiciones aporta
+otra estructura histórica JSONB, sin un esquema interno exigido por PostgreSQL.
+No hay FK directa desde sesiones_suscripcion hacia detalle_paquetes.
+La sesión referencia al servicio y a la suscripción; el paquete se obtiene por
+sesion -> suscripcion -> paquete. El contenido original puede documentarse
+en condiciones, pero el catálogo no exige claves concretas en ese JSONB.
+
+6. CONTRATOS, SESIONES, CITAS Y ATENCIONES
+Cada contrato pertenece a una suscripción. UNIQUE(id_suscripcion) limita a
+un contrato por suscripción. La BD permite una suscripción sin contrato.
+Cada sesión pertenece a una suscripción y un servicio, y tiene un profesional
+propuesto obligatorio. La BD permite 0..* sesiones por suscripción; no exige
+mediante una restricción de conteo un número fijo de sesiones.
+Una sesión puede vincularse a una cita y a una atención, ambas opcionales.
+Los UNIQUE de id_cita e id_atencion impiden compartir la misma cita o atención
+entre dos sesiones. Por cada una de estas asociaciones, ambos extremos son
+0..1 en la estructura física.
+La cita mantiene sus servicios solicitados en detalle_citas. La atención
+mantiene los efectivamente realizados en atencion_servicios.
+atencion_servicios.id_sesion_suscripcion UNIQUE deja como máximo una fila de
+prestación cubierta por sesión. Una fila puede no estar cubierta por paquete.
+El vínculo cita-atención anterior se conserva: atenciones.id_cita no es
+UNIQUE; una cita admite 0..* atenciones en la BD. Esto no contradice que una
+sesión solo pueda apuntar a una de ellas.
+No existe FK cita-suscripcion directa: la asociación se obtiene por la sesión.
+atenciones.id_promocion continúa como relación separada con paquetes; no
+sustituye el vínculo de cobertura mediante sesiones_suscripcion.
+
+7. PAGOS Y CARGOS: RELACIÓN CONTRACTUAL EXPLÍCITA
+suscripciones.id_cargo -> cargos.id_cargo, opcional y UNIQUE.
+suscripciones.id_pago -> pagos.id_pago, opcional y UNIQUE.
+En ambos casos la multiplicidad física es 0..1 a 0..1: puede existir propuesta
+sin cobro y pueden existir pagos/cargos ajenos a cualquier suscripción.
+Para suscripciones IMP01 pagadas, el CHECK contempla cargo y pago presentes.
+El circuito económico reutiliza:
+  suscripcion -> cargo -> cuenta -> propietario;
+  suscripcion -> pago -> detalle_pagos -> metodos_pago;
+  pago -> aplicacion_pagos -> cargo.
+Al registrar una aplicación a un cargo IMP01, el trigger comprueba un pago
+COMPLETADO, no anticipo, pagador identificado, cuenta igual a la del cargo,
+importe aplicado y suma de medios iguales a precio_final, sin aplicaciones
+previas del cargo o pago ni asignación previa del pago a atenciones/ventas.
+Un único recibo contractual puede incluir varios medios en detalle_pagos;
+un solo pago no equivale a un único medio de pago.
+pago_atencions sigue disponible como relación N:M general entre pagos y
+atenciones. La contratación de suscripción se documenta por cargo/aplicación
+y por suscripciones.id_pago; no debe dibujarse como si cada sesión necesitara
+un pago propio obligatorio.
+
+8. MULTIPLICIDADES FÍSICAS PARA UML
+Formato: A [A por B] -- [B por A] B.
+paquetes [1] -- [0..*] detalle_paquetes
+servicios [1] -- [0..*] detalle_paquetes
+paquetes [1] -- [0..*] suscripciones
+pacientes [1] -- [0..*] suscripciones
+propietarios [0..1] -- [0..*] suscripciones
+suscripciones [1] -- [0..1] contratos_suscripcion
+personas [0..1] -- [0..*] contratos_suscripcion (aceptante)
+suscripciones [1] -- [0..*] sesiones_suscripcion
+servicios [1] -- [0..*] sesiones_suscripcion
+profesionales [1] -- [0..*] sesiones_suscripcion (propuesto)
+citas [0..1] -- [0..1] sesiones_suscripcion
+atenciones [0..1] -- [0..1] sesiones_suscripcion
+sesiones_suscripcion [0..1] -- [0..1] atencion_servicios
+atenciones [1] -- [0..*] atencion_servicios
+servicios [1] -- [0..*] atencion_servicios
+citas [0..1] -- [0..*] atenciones
+citas [1] -- [0..*] detalle_citas
+servicios [1] -- [0..*] detalle_citas
+pagos [0..1] -- [0..1] suscripciones
+cargos [0..1] -- [0..1] suscripciones
+pagos [1] -- [0..*] detalle_pagos
+metodos_pago [1] -- [0..*] detalle_pagos
+pagos [1] -- [0..*] aplicacion_pagos
+cargos [1] -- [0..*] aplicacion_pagos
+cuentas [1] -- [0..*] cargos
+cuentas [0..1] -- [0..*] pagos
+propietarios [1] -- [0..1] cuentas
+personas [0..1] -- [0..*] pagos (pagador)
+usuarios [0..1] -- [0..*] suscripciones (descarte)
+suscripcion anterior [0..1] -- [0..*] suscripciones sucesoras en general.
+  Un índice parcial limita a una sucesora no DESCARTADA por anterior, con
+  las salvedades de NULL descritas más adelante.
+No se deduce composición UML automáticamente de una FK; estas FK nuevas
+no declaran cascada de borrado, y rige NO ACTION por defecto.
+
+9. INTEGRIDAD INCORPORADA
+9.1. Claves y unicidad
+2 PK, 14 FK y 8 restricciones UNIQUE adicionales respecto de la base previa.
+Además, 2 índices UNIQUE parciales:
+  suscripciones_propuesta_unique: (id_paciente,propuesta_huella), solo
+    arquitectura_imp01 y estado='PENDIENTE_PAGO'.
+  suscripciones_renovacion_vigente_unique: (id_suscripcion_anterior), solo
+    estado <> 'DESCARTADA'.
+Los UNIQUE opcionales permiten múltiples NULL. Los índices parciales se
+aplican solamente a las filas que satisfacen su predicado.
+
+9.2. Cinco CHECK
+paquete_banios_modalidad:
+  con tipo_paquete informado contempla BANIOS_SEMANAL/frecuencia 7 o
+  BANIOS_QUINCENAL/frecuencia 14 y exige no ser promoción.
+paquete_banios_descuento:
+  con tipo_paquete informado exige descuento no nulo y en [0,100).
+sesion_suscripcion_estado:
+  estado en PROGRAMADA, EN_ATENCION, REALIZADA, PERDIDA,
+  PENDIENTE_REPROGRAMACION; responsabilidad NULL, PROPIETARIO o VETERINARIA.
+cobertura_no_cortesia:
+  id_sesion_suscripcion y motivo_cortesia no pueden estar ambos informados;
+  sí pueden estar ambos vacíos. No es una exclusión que obligue a elegir uno.
+suscripcion_imp01_datos:
+  para arquitectura_imp01 contempla datos económicos y programación,
+  precio_final > 0 y descuento en [0,100), y dos grupos:
+  - sin pago/contratación: PENDIENTE_PAGO o DESCARTADA;
+  - con pago/contratación/cargo: PROGRAMADA, ACTIVA, COMPLETADA, VENCIDA o
+    RECUPERACION.
+  El descarte contempla fecha, usuario y motivo no vacío.
+El SQL entregado conserva las expresiones exactas; ver salvedades de NULL.
+
+9.3. Rango generado y exclusión de solapamientos
+periodo_efectivo es una columna calculada y almacenada, no un dato manual.
+Para IMP01 con fecha_pago calcula:
+  [inicio_programado,
+   min(coalesce(fecha_finalizacion,fecha_fin+1 día),fecha_fin+1 día))
+Para las demás filas devuelve NULL. El límite inferior es inclusivo y el
+superior exclusivo. La fecha_fin abarca así su día completo.
+suscripciones_periodos_no_superpuestos es EXCLUDE USING gist sobre
+int8range(id_paciente,id_paciente,'[]') y periodo_efectivo, usando && en
+ambos, para arquitectura_imp01 y fecha_pago no nula. Impide períodos
+superpuestos para el mismo paciente dentro de ese alcance, incluso si se
+trata de paquetes diferentes. No incluye propuestas impagas en su predicado.
+
+9.4. Tres funciones y nueve triggers
+proteger_condiciones_imp01():
+  condiciones_contrato_imp01, BEFORE UPDATE en contratos_suscripcion:
+    protege condiciones JSONB y asociación con suscripción.
+  condiciones_sesion_imp01, BEFORE UPDATE en sesiones_suscripcion:
+    protege suscripción, servicio, número, programación original y fecha límite.
+  condiciones_suscripcion_imp01, BEFORE UPDATE en suscripciones:
+    protege identidad y condiciones del período IMP01, cargo ya asignado y
+    datos de pago contractual ya fijados; contempla una excepción de enlace
+    histórico de id_pago cuando antes era NULL.
+proteger_cobertura_cobro_imp01():
+  cobertura_imp01, BEFORE UPDATE/DELETE en atencion_servicios:
+    evita borrar una cobertura ya enlazada y cambiar sus datos económicos,
+    servicio, atención, cantidad o sesión.
+  cargo_imp01, BEFORE UPDATE en cargos:
+    protege cuenta, monto y descuento de cargos IMP01 y contempla condiciones
+    específicas para estado ANULADO cuando no hay pago ni aplicaciones.
+  cuenta_imp01, BEFORE UPDATE en cuentas:
+    protege propietario si la cuenta tiene cargos vinculados a IMP01.
+proteger_pago_completo_imp01():
+  pago_completo_imp01, BEFORE INSERT/UPDATE/DELETE en aplicacion_pagos:
+    comprueba cobro contractual completo al aplicar y protege su aplicación.
+  medios_completos_imp01, BEFORE INSERT/UPDATE/DELETE en detalle_pagos:
+    protege los medios una vez enlazado el pago a una suscripción IMP01.
+  recibo_completo_imp01, BEFORE UPDATE/DELETE en pagos:
+    protege estado, anticipo, cuenta y pagador del recibo contractual enlazado.
+Las definiciones completas están incluidas en ambos SQL; no se ejecutaron.
+
+10. LÍMITES QUE LOS UML NO DEBEN CONFUNDIR CON GARANTÍAS DE LA BD
+- Las multiplicidades físicas de contrato y sesiones son 0..1 y 0..*, no
+  obligan a crear contrato ni un número concreto de sesiones al contratar.
+- No hay FK compuesta que compruebe que el servicio de la sesión esté en
+  detalle_paquetes, ni que servicio/atención de atencion_servicios coincidan
+  con los de la sesión, ni que pacientes coincidan a lo largo del circuito.
+- Las dos referencias sesión-atención y prestación-sesión son independientes;
+  su coherencia no queda demostrada solo por sus FK.
+- El vínculo pago/cargo de suscripciones y aplicacion_pagos no está respaldado
+  por una FK compuesta que obligue a representar el mismo par. Los triggers
+  inspeccionados protegen operaciones concretas y no equivalen a una
+  validación universal y diferida de todas las escrituras posibles.
+- PostgreSQL acepta un CHECK cuando devuelve TRUE o NULL. estado y fecha_fin
+  de suscripciones son físicamente NULL permitidos; la expresión no añade
+  IS NOT NULL explícito para ellos. Tampoco motivo_descarte ni frecuencia_dias
+  tienen todos sus NULL rechazados por los CHECK descritos. Por tanto, no se
+  debe presentar cada regla de negocio resumida como prohibición absoluta
+  ante cualquier INSERT manual. Consultar las expresiones exactas.
+- Un índice de renovación con estado <> 'DESCARTADA' no incluye estado NULL;
+  las huellas NULL tampoco se vuelven únicas por un UNIQUE normal.
+- Los triggers de condiciones protegen UPDATE; no validan por sí solos la
+  generación inicial completa, ni todos los borrados de entidades históricas.
+- No se encontró en esta copia el código de IMP01 para confirmar reglas de
+  programación, cantidad de sesiones, reprogramación o aceptación de contrato
+  que se implementen exclusivamente en la aplicación.
+Son límites observados para describir fielmente el estado, no cambios propuestos.
+
+11. ESTRUCTURAS EXISTENTES REUTILIZADAS
+Catálogo comercial: paquetes, detalle_paquetes, servicios.
+Titular y mascota: personas, propietarios, pacientes y profesionales.
+Agenda: citas y detalle_citas.
+Ejecución: atenciones y atencion_servicios.
+Cobro: cuentas, cargos, pagos, aplicacion_pagos, detalle_pagos y metodos_pago.
+Cobros generales que permanecen: pago_atencions, pago_ventas, pagos_paypal,
+cierre_cajas y devolucion_pagos. Su existencia no prueba que todos se usen
+en el recorrido específico IMP01; sus relaciones completas figuran en SQL.
+Auditoría y seguridad continúan con usuarios, auditoria_logs y las demás
+tablas anteriores; id_usuario_descarte reutiliza usuarios.
+
+12. DIFERENCIAS ENTRE LAS DOS BASES IMP01
+petdiatria_revision11_imp01_correcciones_datos: 87 tablas y 650 columnas.
+petdiatria_revision11_imp01: 88 tablas y 654 columnas.
+La alternativa contiene users (8 columnas), con PK y UNIQUE(email).
+correcciones_datos conserva cuatro columnas adicionales de servicio_domicilios:
+direccion_destino, id_responsable, recogida_at, llegada_at; FK de id_responsable
+a profesionales e índices traslado_responsable_horario y
+traslado_vehiculo_horario. También hay diferencias de orden físico de columnas
+que no cambian los atributos del núcleo IMP01.
+Los nueve triggers tienen las mismas definiciones entre ambas bases.
+Las tres funciones de protección IMP01 también son idénticas. La alternativa
+contiene otras cuatro funciones de trigger de revisión de stock:
+revision_stock_demo, revision_stock_desconocido, revision_stock_uso_demo y
+revision_stock_venta_demo. No hay triggers adicionales de usuario asociados
+en el catálogo capturado: son 7 funciones totales frente a 3 en la referencia.
+Las diferencias anteriores no permiten decidir cuál usa una aplicación externa
+a esta carpeta. Por eso se entregan ambos esquemas con su nombre de origen.
+
+13. ENTREGABLES CORRECTOS PARA IMP01
+esquema_imp01_actual_5432.sql: exportación de correcciones_datos, 87 tablas.
+esquema_imp01_alternativa_5432.sql: exportación de la otra base IMP01, 88 tablas.
+diccionario_IMP01_5432.txt: columnas, generación, restricciones, índices,
+triggers y todas las FK con sus multiplicidades de la base de referencia.
+modelo_IMP01_5432_UML.mmd: diagrama UML de clases del núcleo físico.
+metadatos_comparacion_imp01_5432.json: metadatos comparables de las tres bases;
+no contiene contraseñas ni registros de negocio.

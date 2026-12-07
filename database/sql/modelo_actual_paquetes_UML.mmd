@@ -1,0 +1,122 @@
+classDiagram
+direction LR
+class Paquete {
+  id_paquete : bigint
+  nombre : varchar(100)
+  precio : numeric(10,2)
+  es_promocion : boolean
+  vigente_desde : date
+  vigente_hasta : date
+  id_especie_promocion : bigint
+  descuento_porcentaje : numeric(5,2)
+}
+class DetallePaquete {
+  id_detalle_paquete : bigint
+  id_paquete : bigint
+  id_servicio : bigint
+  cantidad_incluida : integer
+}
+class Suscripcion {
+  id_suscripcion : bigint
+  id_paciente : bigint
+  id_paquete : bigint
+  fecha_inicio : date
+  fecha_fin : date
+  estado : varchar(20)
+}
+class Servicio {
+  id_servicio : bigint
+  nombre : varchar(100)
+  precio_base : numeric(10,2)
+}
+class Paciente {
+  id_paciente : bigint
+  id_propietario : bigint
+}
+class Cita {
+  id_cita : bigint
+  id_paciente : bigint
+  id_profesional : bigint
+}
+class DetalleCita {
+  id_detalle_cita : bigint
+  id_cita : bigint
+  id_servicio : bigint
+}
+class Atencion {
+  id_atencion : bigint
+  id_paciente : bigint
+  id_cita : bigint
+  id_promocion : bigint
+  total_final : numeric(10,2)
+}
+class AtencionServicio {
+  id_atencion_servicio : bigint
+  id_atencion : bigint
+  id_servicio : bigint
+  cantidad : integer
+}
+class Pago {
+  id_pago : bigint
+  id_cuenta : bigint
+  es_anticipo : boolean
+  clave_operacion : varchar(64)
+}
+class PagoAtencion {
+  id_pago_atencion : bigint
+  id_pago : bigint
+  id_atencion : bigint
+  monto_aplicado : numeric(10,2)
+}
+class DetallePago {
+  id_detalle_pago : bigint
+  id_pago : bigint
+  id_metodo_pago : bigint
+  monto : numeric(10,2)
+}
+class AplicacionPago {
+  id_aplicacion : bigint
+  id_pago : bigint
+  id_cargo : bigint
+  monto_aplicado : numeric(10,2)
+}
+class Cargo {
+  id_cargo : bigint
+  id_cuenta : bigint
+}
+class Cuenta {
+  id_cuenta : bigint
+  id_propietario : bigint
+}
+class Propietario {
+  id_persona : bigint
+}
+class MetodoPago {
+  id_metodo_pago : bigint
+}
+Paquete "1" -- "0..*" DetallePaquete
+Servicio "1" -- "0..*" DetallePaquete
+Paquete "1" -- "0..*" Suscripcion
+Paciente "1" -- "0..*" Suscripcion
+Paciente "1" -- "0..*" Cita
+Cita "1" -- "0..*" DetalleCita
+Servicio "1" -- "0..*" DetalleCita
+Cita "0..1" -- "0..*" Atencion
+Paciente "1" -- "0..*" Atencion
+Paquete "0..1" -- "0..*" Atencion : promocion
+Atencion "1" -- "0..*" AtencionServicio
+Servicio "1" -- "0..*" AtencionServicio
+Pago "1" -- "0..*" PagoAtencion
+Atencion "1" -- "0..*" PagoAtencion
+Pago "1" -- "0..*" DetallePago
+MetodoPago "1" -- "0..*" DetallePago
+Pago "1" -- "0..*" AplicacionPago
+Cargo "1" -- "0..*" AplicacionPago
+Cuenta "1" -- "0..*" Cargo
+Cuenta "0..1" -- "0..*" Pago
+Propietario "1" -- "0..1" Cuenta
+Propietario "0..1" -- "0..*" Paciente
+note for Suscripcion "Consumo calculado desde atenciones; sin FK a sesiones, contratos o pagos."
+note for DetallePaquete "UNIQUE(id_paquete,id_servicio)"
+note for DetalleCita "UNIQUE(id_cita,id_servicio)"
+note for Atencion "id_cita no es UNIQUE. id_promocion referencia paquetes."

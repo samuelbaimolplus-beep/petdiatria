@@ -1,0 +1,221 @@
+ARQUITECTURA POSTGRESQL COMPROBADA PARA UML
+Fecha: 06/12/2026. Zona: America/La_Paz.
+
+ALCANCE Y RESULTADO
+Fuente principal: exportación nueva del servidor PostgreSQL 18.6, 127.0.0.1:5443,
+base veterinaria_backup_c4. Se contrastó con pg_catalog, information_schema,
+migrations y el código disponible en esta carpeta.
+85 tablas, 599 columnas, 62 secuencias, 139 índices; 85 PK, 118 FK,
+28 restricciones UNIQUE y 246 NOT NULL registradas en pg_constraint.
+No hay restricciones CHECK ni EXCLUDE en las tablas inspeccionadas.
+El dump no contiene definiciones de vistas, funciones, procedimientos ni triggers.
+No se ejecutaron migraciones ni cambios de código o de base de datos.
+Los archivos entregados son únicamente artefactos de documentación/exportación.
+
+LIMITACIÓN DE ATRIBUCIÓN A IMP01
+No se encontraron archivos, migraciones o documentación identificados como IMP01
+en esta copia. Tampoco hay tablas de contratos o sesiones de paquetes entre las
+85 tablas del servidor. No se puede certificar que esta base incluya IMP01 ni
+atribuirle cambios sin su versión de referencia o ubicación.
+La tabla sessions pertenece a la autenticación de Laravel: id, user_id,
+ip_address, user_agent, payload y last_activity. No representa prestaciones.
+La última migración registrada es
+2026_11_23_100000_enlazar_cierre_estetica_domicilio (batch 11).
+El historial incluye dos migraciones cuyos archivos no están en esta copia:
+2026_10_19_000001_create_vehiculos_and_programacion y
+2026_10_19_000003_persist_module_permissions.
+Por ello, para reconstruir el estado actual se prioriza el dump del servidor.
+database/sql/procedimientos_triggers_consultas.sql es un archivo auxiliar;
+su presencia no demuestra que sus objetos estén instalados en esta base.
+
+TABLAS NUEVAS Y ESTRUCTURAS REUTILIZABLES
+Tablas nuevas atribuibles a IMP01: ninguna verificable con la evidencia disponible.
+paquetes, detalle_paquetes y suscripciones ya se crean en la migración inicial
+2026_09_23_161407_create_paquetes_recordatorios_tables.php. No son novedades
+de una implementación posterior identificable como IMP01.
+citas, detalle_citas, atenciones, atencion_servicios, servicios, pacientes,
+propietarios, cuentas, cargos, pagos, detalle_pagos, aplicacion_pagos y
+pago_atencions también son estructuras previas disponibles para reutilizar.
+No se afirma que IMP01 efectivamente las reutilice: falta su implementación.
+
+Cambios posteriores verificables relacionados con este dominio:
+- 2026_11_01_010000: tabla pagos_paypal. PK UUID, FK a usuarios, atenciones
+  opcional y pagos opcional; UNIQUE sobre id_pago, proveedor_order_id y
+  proveedor_capture_id. Los UNIQUE opcionales admiten varios NULL.
+- 2026_11_01_190000: nuevas cierre_metodos y control_caja. Se amplían pagos,
+  pago_atencions, atenciones y cierre_cajas, entre otras tablas del sistema.
+- 2026_11_21_230000: nuevas tarifas_servicio_especie y operaciones_anticipo.
+  La creación de vehiculos y su FK en servicio_domicilios es condicional;
+  el historial registra una migración anterior de vehículos. No se atribuye
+  su primera creación al 21/11. Se amplían paquetes, atenciones y pagos.
+- 2026_11_23_100000: se amplían atenciones, atencion_esteticas y
+  servicio_domicilios. No incorpora tablas.
+Estas fechas identifican migraciones registradas, no la hora real de ejecución.
+
+TABLAS MODIFICADAS Y ATRIBUTOS INCORPORADOS RELEVANTES
+Comparación con las migraciones iniciales del dominio, no con una versión IMP01.
+paquetes (21/11):
+  es_promocion boolean NOT NULL DEFAULT false;
+  vigente_desde date NULL; vigente_hasta date NULL;
+  id_especie_promocion bigint NULL FK especies.id_especie;
+  descuento_porcentaje numeric(5,2) NOT NULL DEFAULT 0.
+atenciones:
+  (01/11) es_urgencia boolean NOT NULL DEFAULT false;
+          motivo_urgencia varchar(255) NULL.
+  (21/11) id_promocion bigint NULL FK paquetes.id_paquete;
+          motivo_gratuidad varchar(255) NULL.
+  (23/11) costo_domicilio numeric(10,2) NULL.
+pagos:
+  (01/11) clave_operacion varchar(64) NULL UNIQUE;
+          operacion_huella varchar(64) NULL; concepto varchar(255) NULL.
+  (21/11) es_anticipo boolean NOT NULL DEFAULT false.
+pago_atencions (01/11):
+  descuento_aplicado numeric(10,2) NULL;
+  motivo_descuento varchar(255) NULL.
+atencion_esteticas (23/11): observaciones_cierre text NULL.
+servicio_domicilios (23/11): notas_solicitud text NULL; conformidad text NULL.
+detalle_paquetes y suscripciones: no se encontraron ampliaciones posteriores
+a su creación en las migraciones disponibles; conservan su estructura inicial.
+
+NÚCLEO DE PAQUETES, SUSCRIPCIONES Y SERVICIOS
+paquetes describe una oferta: id_paquete, nombre, descripcion, precio y estado,
+además de los cinco atributos de promoción citados arriba.
+detalle_paquetes es la asociación con servicios: id_detalle_paquete,
+id_paquete, id_servicio y cantidad_incluida. Un paquete puede incluir distintos
+servicios y un servicio puede estar en distintos paquetes (N:M).
+UNIQUE(id_paquete,id_servicio) impide repetir el servicio en el mismo paquete.
+Cada detalle pertenece obligatoriamente a un paquete y a un servicio.
+La BD permite un paquete sin detalles: no impone un mínimo de uno.
+
+suscripciones registra la asignación a un paciente: id_suscripcion, id_paciente,
+id_paquete, fecha_inicio, fecha_fin y estado. Sus dos FK son NOT NULL.
+Un paciente tiene 0..* suscripciones; un paquete tiene 0..* suscripciones.
+Cada suscripción pertenece a exactamente un paciente y un paquete.
+No hay UNIQUE para paciente-paquete ni restricción de solapamiento de vigencias.
+No hay id_contrato, precio_contratado, número de sesiones, saldo de sesiones,
+id_pago, id_cita o id_atencion en suscripciones.
+No existe una copia histórica del detalle por suscripción en este esquema.
+
+SESIONES: CÁLCULO DERIVADO, SIN ENTIDAD PERSISTENTE
+PaqueteWebController.php, método suscripciones(), líneas aproximadas 168-190:
+1. Suma cantidad_incluida de todos los detalle_paquetes.
+2. Obtiene los servicios incluidos.
+3. Cuenta atenciones terminadas del mismo paciente desde fecha_inicio y,
+   si existe, hasta fecha_fin, con al menos uno de esos servicios.
+4. total_asistencias = max(suma,1).
+5. asistencias_consumidas = min(cantidad_de_atenciones,total_asistencias).
+6. porcentaje_consumido se calcula en memoria, limitado a 100.
+Estos tres atributos se agregan en memoria; NO son columnas de suscripciones.
+Se cuentan atenciones, no unidades de atencion_servicios.cantidad ni consumos
+individuales de cada prestación. Una atención con varios servicios cuenta una vez.
+La misma atención puede satisfacer el cálculo de varias suscripciones solapadas.
+No hay registro de reserva, consumo, devolución o cancelación por sesión y
+suscripción, ni una FK que identifique qué suscripción cubrió cada atención.
+En UML, representar esta consulta como dependencia o atributo derivado; no
+dibujar una asociación persistente Suscripcion-Sesion que no está implementada.
+
+CONTRATOS
+No existe una tabla ni una entidad de contrato verificable en esta copia.
+Suscripción es una asignación paciente-paquete; llamarla Contrato sería una
+interpretación conceptual, no una descripción de persistencia existente.
+No hay relaciones contrato-suscripcion, contrato-sesion o contrato-pago que
+puedan documentarse como implementadas.
+
+CITAS Y ATENCIONES
+citas se vincula obligatoriamente a pacientes y opcionalmente a profesionales.
+detalle_citas asocia citas con servicios; contiene costo_estimado y
+tiempo_estimado_minutos. UNIQUE(id_cita,id_servicio).
+atenciones se vincula obligatoriamente a pacientes y opcionalmente a citas.
+No hay UNIQUE(atenciones.id_cita): una cita admite 0..* atenciones en la BD;
+cada atención tiene 0..1 cita. No convertir esta asociación en 1:1.
+atencion_servicios contiene los servicios realmente realizados: cantidad,
+precio_unitario y descuento. Cada fila apunta a una atención y un servicio.
+No hay UNIQUE(id_atencion,id_servicio): el esquema permite filas repetidas
+del mismo par, aunque la aplicación pueda restringir ciertos recorridos.
+atenciones.id_promocion apunta opcionalmente a paquetes. Es una relación de
+promoción, no una FK a suscripciones ni prueba de consumo de una membresía.
+La FK tampoco impone por sí sola que el paquete tenga es_promocion=true.
+No hay una FK directa cita-paquete, cita-suscripcion o atención-suscripcion.
+La BD no impone que el paciente de la cita coincida con el de su atención.
+
+PAGOS Y COBERTURA ECONÓMICA
+pagos es la cabecera del cobro; puede apuntar a una cuenta y a un cierre de caja.
+detalle_pagos desglosa importes por método de pago. El total del pago se calcula
+sumando estos importes en Pago::getMontoTotalAttribute(); no hay columna total.
+pago_atencions asocia pagos y atenciones (N:M) con monto_aplicado,
+descuento_aplicado y motivo_descuento. Cada fila tiene ambas FK obligatorias.
+Ni una atención está obligada a tener pagos ni un pago a tener aplicaciones.
+No hay UNIQUE(id_pago,id_atencion).
+aplicacion_pagos asocia pagos y cargos (N:M), con monto_aplicado.
+cargos pertenece a una cuenta y puede vincularse a un tratamiento.
+cuentas.id_propietario es NOT NULL y UNIQUE: cada cuenta pertenece a un
+propietario y cada propietario puede tener 0..1 cuenta.
+pagos.id_cuenta es NULL permitido: cada pago tiene 0..1 cuenta; una cuenta
+puede tener 0..* pagos. No hay FK pago-suscripcion ni pago-paquete.
+La ruta paciente-propietario-cuenta-pago expresa pertenencia, no demuestra
+que un pago haya comprado una suscripción concreta.
+es_anticipo distingue anticipos. Pago::anticipoDisponibleCentavos() deriva
+disponibilidad de detalles menos aplicaciones y pago_atencions; no es columna.
+pagos_paypal puede apuntar a 0..1 atención y 0..1 pago. Su id_pago UNIQUE
+limita cada pago a 0..1 fila PayPal, pero id_atencion no es UNIQUE.
+
+MULTIPLICIDADES FÍSICAS PRINCIPALES
+En cada fila: extremo A [multiplicidad de A por B] -- [multiplicidad de B por A] B.
+paquetes [1] -- [0..*] detalle_paquetes
+servicios [1] -- [0..*] detalle_paquetes
+paquetes [1] -- [0..*] suscripciones
+pacientes [1] -- [0..*] suscripciones
+pacientes [1] -- [0..*] citas
+citas [1] -- [0..*] detalle_citas
+servicios [1] -- [0..*] detalle_citas
+citas [0..1] -- [0..*] atenciones
+pacientes [1] -- [0..*] atenciones
+atenciones [1] -- [0..*] atencion_servicios
+servicios [1] -- [0..*] atencion_servicios
+paquetes [0..1] -- [0..*] atenciones (rol: promoción)
+pagos [1] -- [0..*] pago_atencions
+atenciones [1] -- [0..*] pago_atencions
+pagos [1] -- [0..*] detalle_pagos
+metodos_pago [1] -- [0..*] detalle_pagos
+pagos [1] -- [0..*] aplicacion_pagos
+cargos [1] -- [0..*] aplicacion_pagos
+cuentas [1] -- [0..*] cargos
+cuentas [0..1] -- [0..*] pagos
+propietarios [1] -- [0..1] cuentas
+especies [0..1] -- [0..*] paquetes (rol: especie de promoción)
+No se deduce composición UML por la sola presencia de FK. Estas relaciones
+no declaran ON DELETE CASCADE; en el núcleo descrito rige NO ACTION.
+
+INTEGRIDAD: RESTRICCIONES DE BD Y REGLAS DEL CÓDIGO
+Incorporadas en ampliaciones verificadas:
+- FK paquetes.id_especie_promocion -> especies.id_especie.
+- FK atenciones.id_promocion -> paquetes.id_paquete.
+- UNIQUE pagos.clave_operacion (permite múltiples NULL).
+- NOT NULL y DEFAULT de paquetes.es_promocion,
+  paquetes.descuento_porcentaje y pagos.es_anticipo.
+- tarifas_servicio_especie: PK(id_servicio,id_especie), ambas FK y
+  precio NOT NULL.
+- operaciones_anticipo: clave UUID PK y huella varchar(64) NOT NULL.
+- pagos_paypal: PK, FK y UNIQUE descritos arriba.
+Preexistentes relevantes: PK de cada entidad, FK del núcleo, UNIQUE de
+detalle_paquetes y detalle_citas, y UNIQUE de cuentas.id_propietario.
+No hay CHECK de cantidad_incluida>0, precio>=0, porcentaje entre 0 y 100,
+fecha_fin>=fecha_inicio, vigente_hasta>=vigente_desde ni de estados válidos.
+Tampoco hay restricciones de agotamiento de sesiones o exclusividad de consumo.
+GestionPaquetes::guardar() exige en su recorrido precio no negativo,
+cantidades positivas, al menos un servicio, estados ACTIVO/INACTIVO,
+descuento entre 0 y 100 y vigencia coherente. Evita cambiar nombre, precio y
+contenido de paquetes con suscripciones, y convertirlos en promociones.
+PaqueteWebController::storeSuscripcion() valida fechas y exige paquete activo
+que no sea promoción. Son reglas de esos recorridos del código, no CHECK,
+trigger ni restricciones SQL que protejan cualquier escritura a la base.
+
+ARTEFACTOS
+creacion_bd_actual.sql: dump completo de estructura del servidor, sin registros.
+metadatos_arquitectura_actual.json: columnas, restricciones, índices y nombres de
+migraciones aplicadas; no contiene registros de negocio ni credenciales.
+diccionario_completo_actual.txt: atributos, restricciones e índices de todas las
+tablas y multiplicidades derivadas de todas las FK.
+modelo_actual_paquetes_UML.mmd: diagrama UML de clases del núcleo persistido.
+Para los diagramas de análisis se pueden usar nombres de dominio, pero las
+sesiones y contratos de IMP01 quedan pendientes de verificar en su ubicación.

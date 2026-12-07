@@ -1,0 +1,1884 @@
+DICCIONARIO COMPLETO IMP01, PUERTO 5432
+Base: petdiatria_revision11_imp01_correcciones_datos
+Captura: 2026-12-06T16:37:36-04:00
+Sin registros de negocio.
+
+TABLA public.administracion_medicamentos
+======================================================================
+  id_uso : bigint NOT NULL
+  fecha_hora : timestamp without time zone NULL
+  dosis : numeric(10,2) NULL
+  unidad_dosis : character varying(20) NULL
+  via_administracion : character varying(50) NULL
+  observaciones_clinicas : text NULL
+RESTRICCIONES
+  administracion_medicamentos_id_uso_foreign : FOREIGN KEY (id_uso) REFERENCES uso_producto_atencions(id_uso)
+  administracion_medicamentos_pkey : PRIMARY KEY (id_uso)
+INDICES
+  administracion_medicamentos_pkey : CREATE UNIQUE INDEX administracion_medicamentos_pkey ON public.administracion_medicamentos USING btree (id_uso)
+TRIGGERS
+
+TABLA public.ajustes_tiempo_razas
+======================================================================
+  id_ajuste : bigint NOT NULL DEFAULT nextval('ajustes_tiempo_razas_id_ajuste_seq'::regclass)
+  id_tiempo_estimado : bigint NOT NULL
+  id_raza : bigint NOT NULL
+  duracion_minutos : integer NULL
+RESTRICCIONES
+  ajustes_tiempo_razas_id_raza_foreign : FOREIGN KEY (id_raza) REFERENCES razas(id_raza)
+  ajustes_tiempo_razas_id_tiempo_estimado_foreign : FOREIGN KEY (id_tiempo_estimado) REFERENCES tiempos_estimados(id_tiempo_estimado)
+  ajustes_tiempo_razas_pkey : PRIMARY KEY (id_ajuste)
+INDICES
+  ajustes_tiempo_razas_pkey : CREATE UNIQUE INDEX ajustes_tiempo_razas_pkey ON public.ajustes_tiempo_razas USING btree (id_ajuste)
+TRIGGERS
+
+TABLA public.aplicacion_pagos
+======================================================================
+  id_aplicacion : bigint NOT NULL DEFAULT nextval('aplicacion_pagos_id_aplicacion_seq'::regclass)
+  id_pago : bigint NOT NULL
+  id_cargo : bigint NOT NULL
+  monto_aplicado : numeric(10,2) NULL
+RESTRICCIONES
+  aplicacion_pagos_id_cargo_foreign : FOREIGN KEY (id_cargo) REFERENCES cargos(id_cargo)
+  aplicacion_pagos_id_pago_foreign : FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+  aplicacion_pagos_pkey : PRIMARY KEY (id_aplicacion)
+INDICES
+  aplicacion_pagos_pkey : CREATE UNIQUE INDEX aplicacion_pagos_pkey ON public.aplicacion_pagos USING btree (id_aplicacion)
+TRIGGERS
+  pago_completo_imp01 : CREATE TRIGGER pago_completo_imp01 BEFORE INSERT OR DELETE OR UPDATE ON public.aplicacion_pagos FOR EACH ROW EXECUTE FUNCTION proteger_pago_completo_imp01()
+
+TABLA public.atencion_esteticas
+======================================================================
+  id_atencion : bigint NOT NULL
+  modalidad : character varying(50) NULL
+  estado_pelaje : character varying(50) NULL
+  caracteristicas_observadas : text NULL
+  observaciones_cierre : text NULL
+RESTRICCIONES
+  atencion_esteticas_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  atencion_esteticas_pkey : PRIMARY KEY (id_atencion)
+INDICES
+  atencion_esteticas_pkey : CREATE UNIQUE INDEX atencion_esteticas_pkey ON public.atencion_esteticas USING btree (id_atencion)
+TRIGGERS
+
+TABLA public.atencion_servicios
+======================================================================
+  id_atencion_servicio : bigint NOT NULL DEFAULT nextval('atencion_servicios_id_atencion_servicio_seq'::regclass)
+  id_atencion : bigint NOT NULL
+  id_servicio : bigint NOT NULL
+  cantidad : integer NULL
+  precio_unitario : numeric(10,2) NULL
+  descuento : numeric(10,2) NULL
+  id_sesion_suscripcion : bigint NULL
+  motivo_cortesia : character varying(255) NULL
+RESTRICCIONES
+  atencion_servicios_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  atencion_servicios_id_servicio_foreign : FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  atencion_servicios_id_sesion_suscripcion_foreign : FOREIGN KEY (id_sesion_suscripcion) REFERENCES sesiones_suscripcion(id_sesion)
+  atencion_servicios_id_sesion_suscripcion_unique : UNIQUE (id_sesion_suscripcion)
+  atencion_servicios_pkey : PRIMARY KEY (id_atencion_servicio)
+  cobertura_no_cortesia : CHECK (((id_sesion_suscripcion IS NULL) OR (motivo_cortesia IS NULL)))
+INDICES
+  atencion_servicios_id_sesion_suscripcion_unique : CREATE UNIQUE INDEX atencion_servicios_id_sesion_suscripcion_unique ON public.atencion_servicios USING btree (id_sesion_suscripcion)
+  atencion_servicios_pkey : CREATE UNIQUE INDEX atencion_servicios_pkey ON public.atencion_servicios USING btree (id_atencion_servicio)
+TRIGGERS
+  cobertura_imp01 : CREATE TRIGGER cobertura_imp01 BEFORE DELETE OR UPDATE ON public.atencion_servicios FOR EACH ROW EXECUTE FUNCTION proteger_cobertura_cobro_imp01()
+
+TABLA public.atencion_tratamiento
+======================================================================
+  id_atencion : bigint NOT NULL
+  id_tratamiento : bigint NOT NULL
+  tipo_relacion : character varying(20) NULL
+RESTRICCIONES
+  atencion_tratamiento_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+  atencion_tratamiento_id_tratamiento_foreign : FOREIGN KEY (id_tratamiento) REFERENCES tratamientos(id_tratamiento)
+  atencion_tratamiento_pkey : PRIMARY KEY (id_atencion, id_tratamiento)
+INDICES
+  atencion_tratamiento_pkey : CREATE UNIQUE INDEX atencion_tratamiento_pkey ON public.atencion_tratamiento USING btree (id_atencion, id_tratamiento)
+TRIGGERS
+
+TABLA public.atencion_veterinarias
+======================================================================
+  id_atencion : bigint NOT NULL
+  motivo_consulta : text NULL
+  tipo : character varying(50) NULL
+  anamnesis : text NULL
+  sintomas : text NULL
+  examen_fisico : text NULL
+  conclusion : text NULL
+  fecha_reconsulta : timestamp without time zone NULL
+  observaciones_clinicas : text NULL
+RESTRICCIONES
+  atencion_veterinarias_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  atencion_veterinarias_pkey : PRIMARY KEY (id_atencion)
+INDICES
+  atencion_veterinarias_pkey : CREATE UNIQUE INDEX atencion_veterinarias_pkey ON public.atencion_veterinarias USING btree (id_atencion)
+TRIGGERS
+
+TABLA public.atenciones
+======================================================================
+  id_atencion : bigint NOT NULL DEFAULT nextval('atenciones_id_atencion_seq'::regclass)
+  id_paciente : bigint NOT NULL
+  id_cita : bigint NULL
+  fecha_hora_inicio : timestamp without time zone NULL
+  fecha_hora_fin : timestamp without time zone NULL
+  estado : character varying(20) NULL
+  observaciones : text NULL
+  recomendaciones : text NULL
+  total_final : numeric(10,2) NULL
+  es_urgencia : boolean NOT NULL DEFAULT false
+  motivo_urgencia : character varying(255) NULL
+  id_promocion : bigint NULL
+  motivo_gratuidad : character varying(255) NULL
+  costo_domicilio : numeric(10,2) NULL
+RESTRICCIONES
+  atenciones_id_cita_foreign : FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+  atenciones_id_paciente_foreign : FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+  atenciones_id_promocion_foreign : FOREIGN KEY (id_promocion) REFERENCES paquetes(id_paquete)
+  atenciones_pkey : PRIMARY KEY (id_atencion)
+INDICES
+  atenciones_pkey : CREATE UNIQUE INDEX atenciones_pkey ON public.atenciones USING btree (id_atencion)
+TRIGGERS
+
+TABLA public.auditoria_logs
+======================================================================
+  id : bigint NOT NULL DEFAULT nextval('auditoria_logs_id_seq'::regclass)
+  id_usuario : bigint NULL
+  accion : character varying(60) NOT NULL
+  modulo : character varying(40) NOT NULL
+  entidad_tipo : character varying(255) NULL
+  entidad_id : character varying(50) NULL
+  ip_address : character varying(45) NULL
+  user_agent : text NULL
+  detalles : json NULL
+  created_at : timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
+  resultado : character varying(30) NOT NULL DEFAULT 'EXITO'::character varying
+  descripcion : character varying(500) NULL
+RESTRICCIONES
+  auditoria_logs_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+  auditoria_logs_pkey : PRIMARY KEY (id)
+INDICES
+  auditoria_logs_accion_index : CREATE INDEX auditoria_logs_accion_index ON public.auditoria_logs USING btree (accion)
+  auditoria_logs_created_at_index : CREATE INDEX auditoria_logs_created_at_index ON public.auditoria_logs USING btree (created_at)
+  auditoria_logs_entidad_id_index : CREATE INDEX auditoria_logs_entidad_id_index ON public.auditoria_logs USING btree (entidad_id)
+  auditoria_logs_entidad_tipo_index : CREATE INDEX auditoria_logs_entidad_tipo_index ON public.auditoria_logs USING btree (entidad_tipo)
+  auditoria_logs_modulo_index : CREATE INDEX auditoria_logs_modulo_index ON public.auditoria_logs USING btree (modulo)
+  auditoria_logs_pkey : CREATE UNIQUE INDEX auditoria_logs_pkey ON public.auditoria_logs USING btree (id)
+  auditoria_logs_resultado_index : CREATE INDEX auditoria_logs_resultado_index ON public.auditoria_logs USING btree (resultado)
+TRIGGERS
+
+TABLA public.bloqueo_agendas
+======================================================================
+  id_bloqueo : bigint NOT NULL DEFAULT nextval('bloqueo_agendas_id_bloqueo_seq'::regclass)
+  id_profesional : bigint NOT NULL
+  fecha_hora_inicio : timestamp without time zone NULL
+  fecha_hora_fin : timestamp without time zone NULL
+  motivo : character varying(255) NULL
+RESTRICCIONES
+  bloqueo_agendas_id_profesional_foreign : FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+  bloqueo_agendas_pkey : PRIMARY KEY (id_bloqueo)
+INDICES
+  bloqueo_agendas_pkey : CREATE UNIQUE INDEX bloqueo_agendas_pkey ON public.bloqueo_agendas USING btree (id_bloqueo)
+TRIGGERS
+
+TABLA public.cache
+======================================================================
+  key : character varying(255) NOT NULL
+  value : text NOT NULL
+  expiration : integer NOT NULL
+RESTRICCIONES
+  cache_pkey : PRIMARY KEY (key)
+INDICES
+  cache_expiration_index : CREATE INDEX cache_expiration_index ON public.cache USING btree (expiration)
+  cache_pkey : CREATE UNIQUE INDEX cache_pkey ON public.cache USING btree (key)
+TRIGGERS
+
+TABLA public.cache_locks
+======================================================================
+  key : character varying(255) NOT NULL
+  owner : character varying(255) NOT NULL
+  expiration : integer NOT NULL
+RESTRICCIONES
+  cache_locks_pkey : PRIMARY KEY (key)
+INDICES
+  cache_locks_expiration_index : CREATE INDEX cache_locks_expiration_index ON public.cache_locks USING btree (expiration)
+  cache_locks_pkey : CREATE UNIQUE INDEX cache_locks_pkey ON public.cache_locks USING btree (key)
+TRIGGERS
+
+TABLA public.cargos
+======================================================================
+  id_cargo : bigint NOT NULL DEFAULT nextval('cargos_id_cargo_seq'::regclass)
+  id_cuenta : bigint NOT NULL
+  id_tratamiento : bigint NULL
+  fecha_hora : timestamp without time zone NULL
+  concepto : character varying(255) NULL
+  monto : numeric(10,2) NULL
+  descuento : numeric(10,2) NOT NULL DEFAULT '0'::numeric
+  estado : character varying(20) NULL
+  observaciones : text NULL
+RESTRICCIONES
+  cargos_id_cuenta_foreign : FOREIGN KEY (id_cuenta) REFERENCES cuentas(id_cuenta)
+  cargos_id_tratamiento_foreign : FOREIGN KEY (id_tratamiento) REFERENCES tratamientos(id_tratamiento)
+  cargos_pkey : PRIMARY KEY (id_cargo)
+INDICES
+  cargos_pkey : CREATE UNIQUE INDEX cargos_pkey ON public.cargos USING btree (id_cargo)
+TRIGGERS
+  cargo_imp01 : CREATE TRIGGER cargo_imp01 BEFORE UPDATE ON public.cargos FOR EACH ROW EXECUTE FUNCTION proteger_cobertura_cobro_imp01()
+
+TABLA public.cierre_cajas
+======================================================================
+  id_cierre : bigint NOT NULL DEFAULT nextval('cierre_cajas_id_cierre_seq'::regclass)
+  id_usuario : bigint NOT NULL
+  fecha_hora_apertura : timestamp without time zone NULL
+  fecha_hora_cierre : timestamp without time zone NULL
+  total_registrado : numeric(10,2) NULL
+  observaciones : text NULL
+  periodo_desde : timestamp without time zone NULL
+  periodo_hasta : timestamp without time zone NULL
+  total_ingresos : numeric(12,2) NULL
+  total_egresos : numeric(12,2) NULL
+  efectivo_esperado : numeric(12,2) NULL
+  efectivo_contado : numeric(12,2) NULL
+  huella : character varying(64) NULL
+RESTRICCIONES
+  cierre_cajas_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+  cierre_cajas_pkey : PRIMARY KEY (id_cierre)
+INDICES
+  cierre_cajas_periodo_desde_index : CREATE INDEX cierre_cajas_periodo_desde_index ON public.cierre_cajas USING btree (periodo_desde)
+  cierre_cajas_periodo_hasta_index : CREATE INDEX cierre_cajas_periodo_hasta_index ON public.cierre_cajas USING btree (periodo_hasta)
+  cierre_cajas_pkey : CREATE UNIQUE INDEX cierre_cajas_pkey ON public.cierre_cajas USING btree (id_cierre)
+TRIGGERS
+
+TABLA public.cierre_metodos
+======================================================================
+  id : bigint NOT NULL DEFAULT nextval('cierre_metodos_id_seq'::regclass)
+  id_cierre : bigint NOT NULL
+  id_metodo_pago : bigint NULL
+  metodo : character varying(100) NOT NULL
+  total : numeric(12,2) NOT NULL
+RESTRICCIONES
+  cierre_metodos_id_cierre_foreign : FOREIGN KEY (id_cierre) REFERENCES cierre_cajas(id_cierre)
+  cierre_metodos_pkey : PRIMARY KEY (id)
+INDICES
+  cierre_metodos_pkey : CREATE UNIQUE INDEX cierre_metodos_pkey ON public.cierre_metodos USING btree (id)
+TRIGGERS
+
+TABLA public.cirugias
+======================================================================
+  id_procedimiento : bigint NOT NULL
+  tipo_cirugia : character varying(50) NULL
+  diagnostico_preoperatorio : text NULL
+  complicaciones : text NULL
+  indicaciones_postoperatorias : text NULL
+  resultado : character varying(50) NULL
+  estado : character varying(30) NOT NULL DEFAULT 'PROGRAMADA'::character varying
+  riesgo_asa : character varying(20) NULL
+  tipo_anestesia : character varying(60) NULL
+  ayuno_solidos_horas : smallint NULL
+  ayuno_liquidos_horas : smallint NULL
+  fecha_programada : timestamp without time zone NULL
+  id_cirujano : bigint NULL
+  id_anestesista : bigint NULL
+  autorizacion_firmada : boolean NOT NULL DEFAULT false
+  firma_propietario_nombre : character varying(150) NULL
+  firma_propietario_documento : character varying(50) NULL
+  observaciones_prequirurgicas : text NULL
+  medicamentos_administrados : text NULL
+RESTRICCIONES
+  cirugias_id_anestesista_foreign : FOREIGN KEY (id_anestesista) REFERENCES profesionales(id_persona) ON DELETE SET NULL
+  cirugias_id_cirujano_foreign : FOREIGN KEY (id_cirujano) REFERENCES profesionales(id_persona) ON DELETE SET NULL
+  cirugias_id_procedimiento_foreign : FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento)
+  cirugias_pkey : PRIMARY KEY (id_procedimiento)
+INDICES
+  cirugias_pkey : CREATE UNIQUE INDEX cirugias_pkey ON public.cirugias USING btree (id_procedimiento)
+TRIGGERS
+
+TABLA public.citas
+======================================================================
+  id_cita : bigint NOT NULL DEFAULT nextval('citas_id_cita_seq'::regclass)
+  id_paciente : bigint NOT NULL
+  id_profesional : bigint NULL
+  fecha_hora_inicio : timestamp without time zone NULL
+  fecha_hora_fin : timestamp without time zone NULL
+  estado : character varying(20) NULL
+  motivo_cancelacion : character varying(255) NULL
+  origen : character varying(50) NULL
+RESTRICCIONES
+  citas_id_paciente_foreign : FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+  citas_id_profesional_foreign : FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+  citas_pkey : PRIMARY KEY (id_cita)
+INDICES
+  citas_pkey : CREATE UNIQUE INDEX citas_pkey ON public.citas USING btree (id_cita)
+TRIGGERS
+
+TABLA public.compras
+======================================================================
+  id_compra : bigint NOT NULL DEFAULT nextval('compras_id_compra_seq'::regclass)
+  id_proveedor : bigint NOT NULL
+  fecha_hora : timestamp without time zone NULL
+  estado : character varying(20) NULL
+  total : numeric(10,2) NULL
+  observaciones : text NULL
+RESTRICCIONES
+  compras_id_proveedor_foreign : FOREIGN KEY (id_proveedor) REFERENCES proveedores(id_proveedor)
+  compras_pkey : PRIMARY KEY (id_compra)
+INDICES
+  compras_pkey : CREATE UNIQUE INDEX compras_pkey ON public.compras USING btree (id_compra)
+TRIGGERS
+
+TABLA public.configuraciones
+======================================================================
+  id : bigint NOT NULL DEFAULT nextval('configuraciones_id_seq'::regclass)
+  clave : character varying(100) NOT NULL
+  valor : text NULL
+  created_at : timestamp without time zone NULL
+  updated_at : timestamp without time zone NULL
+RESTRICCIONES
+  configuraciones_clave_unique : UNIQUE (clave)
+  configuraciones_pkey : PRIMARY KEY (id)
+INDICES
+  configuraciones_clave_unique : CREATE UNIQUE INDEX configuraciones_clave_unique ON public.configuraciones USING btree (clave)
+  configuraciones_pkey : CREATE UNIQUE INDEX configuraciones_pkey ON public.configuraciones USING btree (id)
+TRIGGERS
+
+TABLA public.contratos_suscripcion
+======================================================================
+  id_contrato : bigint NOT NULL DEFAULT nextval('contratos_suscripcion_id_contrato_seq'::regclass)
+  id_suscripcion : bigint NOT NULL
+  fecha_emision : timestamp without time zone NOT NULL
+  fecha_aceptacion : timestamp without time zone NULL
+  id_persona_acepta : bigint NULL
+  condiciones : jsonb NOT NULL
+  archivo_pdf : character varying(255) NULL
+  archivo_firmado : character varying(255) NULL
+RESTRICCIONES
+  contratos_suscripcion_id_persona_acepta_foreign : FOREIGN KEY (id_persona_acepta) REFERENCES personas(id_persona)
+  contratos_suscripcion_id_suscripcion_foreign : FOREIGN KEY (id_suscripcion) REFERENCES suscripciones(id_suscripcion)
+  contratos_suscripcion_id_suscripcion_unique : UNIQUE (id_suscripcion)
+  contratos_suscripcion_pkey : PRIMARY KEY (id_contrato)
+INDICES
+  contratos_suscripcion_id_suscripcion_unique : CREATE UNIQUE INDEX contratos_suscripcion_id_suscripcion_unique ON public.contratos_suscripcion USING btree (id_suscripcion)
+  contratos_suscripcion_pkey : CREATE UNIQUE INDEX contratos_suscripcion_pkey ON public.contratos_suscripcion USING btree (id_contrato)
+TRIGGERS
+  condiciones_contrato_imp01 : CREATE TRIGGER condiciones_contrato_imp01 BEFORE UPDATE ON public.contratos_suscripcion FOR EACH ROW EXECUTE FUNCTION proteger_condiciones_imp01()
+
+TABLA public.control_caja
+======================================================================
+  id : integer NOT NULL
+RESTRICCIONES
+  control_caja_pkey : PRIMARY KEY (id)
+INDICES
+  control_caja_pkey : CREATE UNIQUE INDEX control_caja_pkey ON public.control_caja USING btree (id)
+TRIGGERS
+
+TABLA public.controles_cirugia
+======================================================================
+  id_control : bigint NOT NULL DEFAULT nextval('controles_cirugia_id_control_seq'::regclass)
+  id_cirugia : bigint NOT NULL
+  id_profesional : bigint NULL
+  fecha_control : timestamp without time zone NOT NULL
+  estado_herida : character varying(50) NULL
+  temperatura : numeric(5,2) NULL
+  peso : numeric(10,2) NULL
+  evolucion : text NOT NULL
+  indicaciones : text NULL
+  proximo_control : date NULL
+  created_at : timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
+  observaciones : text NULL
+  medicamentos_administrados : text NULL
+RESTRICCIONES
+  controles_cirugia_id_cirugia_foreign : FOREIGN KEY (id_cirugia) REFERENCES cirugias(id_procedimiento) ON DELETE CASCADE
+  controles_cirugia_id_profesional_foreign : FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona) ON DELETE SET NULL
+  controles_cirugia_pkey : PRIMARY KEY (id_control)
+INDICES
+  controles_cirugia_pkey : CREATE UNIQUE INDEX controles_cirugia_pkey ON public.controles_cirugia USING btree (id_control)
+TRIGGERS
+
+TABLA public.cuentas
+======================================================================
+  id_cuenta : bigint NOT NULL DEFAULT nextval('cuentas_id_cuenta_seq'::regclass)
+  id_propietario : bigint NOT NULL
+  fecha_apertura : date NULL
+  estado : character varying(20) NULL
+RESTRICCIONES
+  cuentas_id_propietario_foreign : FOREIGN KEY (id_propietario) REFERENCES propietarios(id_persona)
+  cuentas_id_propietario_unique : UNIQUE (id_propietario)
+  cuentas_pkey : PRIMARY KEY (id_cuenta)
+INDICES
+  cuentas_id_propietario_unique : CREATE UNIQUE INDEX cuentas_id_propietario_unique ON public.cuentas USING btree (id_propietario)
+  cuentas_pkey : CREATE UNIQUE INDEX cuentas_pkey ON public.cuentas USING btree (id_cuenta)
+TRIGGERS
+  cuenta_imp01 : CREATE TRIGGER cuenta_imp01 BEFORE UPDATE ON public.cuentas FOR EACH ROW EXECUTE FUNCTION proteger_cobertura_cobro_imp01()
+
+TABLA public.desparasitaciones
+======================================================================
+  id_procedimiento : bigint NOT NULL
+  id_uso : bigint NOT NULL
+  tipo : character varying(50) NULL
+  proxima_dosis : date NULL
+RESTRICCIONES
+  desparasitaciones_id_procedimiento_foreign : FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento)
+  desparasitaciones_id_uso_foreign : FOREIGN KEY (id_uso) REFERENCES administracion_medicamentos(id_uso)
+  desparasitaciones_id_uso_unique : UNIQUE (id_uso)
+  desparasitaciones_pkey : PRIMARY KEY (id_procedimiento)
+INDICES
+  desparasitaciones_id_uso_unique : CREATE UNIQUE INDEX desparasitaciones_id_uso_unique ON public.desparasitaciones USING btree (id_uso)
+  desparasitaciones_pkey : CREATE UNIQUE INDEX desparasitaciones_pkey ON public.desparasitaciones USING btree (id_procedimiento)
+TRIGGERS
+
+TABLA public.detalle_citas
+======================================================================
+  id_detalle_cita : bigint NOT NULL DEFAULT nextval('detalle_citas_id_detalle_cita_seq'::regclass)
+  id_cita : bigint NOT NULL
+  id_servicio : bigint NOT NULL
+  costo_estimado : numeric(10,2) NULL
+  tiempo_estimado_minutos : integer NULL
+RESTRICCIONES
+  detalle_citas_id_cita_foreign : FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+  detalle_citas_id_cita_id_servicio_unique : UNIQUE (id_cita, id_servicio)
+  detalle_citas_id_servicio_foreign : FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  detalle_citas_pkey : PRIMARY KEY (id_detalle_cita)
+INDICES
+  detalle_citas_id_cita_id_servicio_unique : CREATE UNIQUE INDEX detalle_citas_id_cita_id_servicio_unique ON public.detalle_citas USING btree (id_cita, id_servicio)
+  detalle_citas_pkey : CREATE UNIQUE INDEX detalle_citas_pkey ON public.detalle_citas USING btree (id_detalle_cita)
+TRIGGERS
+
+TABLA public.detalle_compras
+======================================================================
+  id_detalle_compra : bigint NOT NULL DEFAULT nextval('detalle_compras_id_detalle_compra_seq'::regclass)
+  id_compra : bigint NOT NULL
+  id_producto : bigint NOT NULL
+  cantidad : numeric(10,2) NULL
+  precio_unitario : numeric(10,2) NULL
+RESTRICCIONES
+  detalle_compras_id_compra_foreign : FOREIGN KEY (id_compra) REFERENCES compras(id_compra)
+  detalle_compras_id_producto_foreign : FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+  detalle_compras_pkey : PRIMARY KEY (id_detalle_compra)
+INDICES
+  detalle_compras_pkey : CREATE UNIQUE INDEX detalle_compras_pkey ON public.detalle_compras USING btree (id_detalle_compra)
+TRIGGERS
+
+TABLA public.detalle_pagos
+======================================================================
+  id_detalle_pago : bigint NOT NULL DEFAULT nextval('detalle_pagos_id_detalle_pago_seq'::regclass)
+  id_pago : bigint NOT NULL
+  id_metodo_pago : bigint NOT NULL
+  monto : numeric(10,2) NULL
+  referencia : character varying(100) NULL
+RESTRICCIONES
+  detalle_pagos_id_metodo_pago_foreign : FOREIGN KEY (id_metodo_pago) REFERENCES metodos_pago(id_metodo_pago)
+  detalle_pagos_id_pago_foreign : FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+  detalle_pagos_pkey : PRIMARY KEY (id_detalle_pago)
+INDICES
+  detalle_pagos_pkey : CREATE UNIQUE INDEX detalle_pagos_pkey ON public.detalle_pagos USING btree (id_detalle_pago)
+TRIGGERS
+  medios_completos_imp01 : CREATE TRIGGER medios_completos_imp01 BEFORE INSERT OR DELETE OR UPDATE ON public.detalle_pagos FOR EACH ROW EXECUTE FUNCTION proteger_pago_completo_imp01()
+
+TABLA public.detalle_paquetes
+======================================================================
+  id_detalle_paquete : bigint NOT NULL DEFAULT nextval('detalle_paquetes_id_detalle_paquete_seq'::regclass)
+  id_paquete : bigint NOT NULL
+  id_servicio : bigint NOT NULL
+  cantidad_incluida : integer NULL
+RESTRICCIONES
+  detalle_paquetes_id_paquete_foreign : FOREIGN KEY (id_paquete) REFERENCES paquetes(id_paquete)
+  detalle_paquetes_id_paquete_id_servicio_unique : UNIQUE (id_paquete, id_servicio)
+  detalle_paquetes_id_servicio_foreign : FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  detalle_paquetes_pkey : PRIMARY KEY (id_detalle_paquete)
+INDICES
+  detalle_paquetes_id_paquete_id_servicio_unique : CREATE UNIQUE INDEX detalle_paquetes_id_paquete_id_servicio_unique ON public.detalle_paquetes USING btree (id_paquete, id_servicio)
+  detalle_paquetes_pkey : CREATE UNIQUE INDEX detalle_paquetes_pkey ON public.detalle_paquetes USING btree (id_detalle_paquete)
+TRIGGERS
+
+TABLA public.detalle_recetas
+======================================================================
+  id_detalle_receta : bigint NOT NULL DEFAULT nextval('detalle_recetas_id_detalle_receta_seq'::regclass)
+  id_receta : bigint NOT NULL
+  id_producto : bigint NOT NULL
+  dosis : numeric(10,2) NULL
+  unidad_dosis : character varying(20) NULL
+  frecuencia : character varying(50) NULL
+  duracion : character varying(50) NULL
+  via_administracion : character varying(50) NULL
+  indicaciones : text NULL
+RESTRICCIONES
+  detalle_recetas_id_producto_foreign : FOREIGN KEY (id_producto) REFERENCES medicamentos(id_producto)
+  detalle_recetas_id_receta_foreign : FOREIGN KEY (id_receta) REFERENCES recetas(id_receta)
+  detalle_recetas_pkey : PRIMARY KEY (id_detalle_receta)
+INDICES
+  detalle_recetas_pkey : CREATE UNIQUE INDEX detalle_recetas_pkey ON public.detalle_recetas USING btree (id_detalle_receta)
+TRIGGERS
+
+TABLA public.detalle_ventas
+======================================================================
+  id_detalle_venta : bigint NOT NULL DEFAULT nextval('detalle_ventas_id_detalle_venta_seq'::regclass)
+  id_venta : bigint NOT NULL
+  id_producto : bigint NOT NULL
+  cantidad : numeric(10,2) NULL
+  precio_unitario : numeric(10,2) NULL
+  descuento : numeric(10,2) NOT NULL DEFAULT '0'::numeric
+RESTRICCIONES
+  detalle_ventas_id_producto_foreign : FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+  detalle_ventas_id_venta_foreign : FOREIGN KEY (id_venta) REFERENCES ventas(id_venta)
+  detalle_ventas_pkey : PRIMARY KEY (id_detalle_venta)
+INDICES
+  detalle_ventas_pkey : CREATE UNIQUE INDEX detalle_ventas_pkey ON public.detalle_ventas USING btree (id_detalle_venta)
+TRIGGERS
+
+TABLA public.devolucion_pagos
+======================================================================
+  id_devolucion : bigint NOT NULL DEFAULT nextval('devolucion_pagos_id_devolucion_seq'::regclass)
+  id_pago : bigint NOT NULL
+  id_usuario : bigint NOT NULL
+  fecha_hora : timestamp without time zone NULL
+  monto : numeric(10,2) NULL
+  motivo : text NULL
+  estado : character varying(20) NULL
+RESTRICCIONES
+  devolucion_pagos_id_pago_foreign : FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+  devolucion_pagos_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+  devolucion_pagos_pkey : PRIMARY KEY (id_devolucion)
+INDICES
+  devolucion_pagos_pkey : CREATE UNIQUE INDEX devolucion_pagos_pkey ON public.devolucion_pagos USING btree (id_devolucion)
+TRIGGERS
+
+TABLA public.diagnosticos
+======================================================================
+  id_diagnostico : bigint NOT NULL DEFAULT nextval('diagnosticos_id_diagnostico_seq'::regclass)
+  id_atencion : bigint NOT NULL
+  nombre : character varying(100) NULL
+  descripcion : text NULL
+  tipo : character varying(50) NULL
+  observaciones : text NULL
+RESTRICCIONES
+  diagnosticos_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+  diagnosticos_pkey : PRIMARY KEY (id_diagnostico)
+INDICES
+  diagnosticos_pkey : CREATE UNIQUE INDEX diagnosticos_pkey ON public.diagnosticos USING btree (id_diagnostico)
+TRIGGERS
+
+TABLA public.egresos_caja
+======================================================================
+  id_egreso : bigint NOT NULL DEFAULT nextval('egresos_caja_id_egreso_seq'::regclass)
+  id_cierre : bigint NULL
+  id_usuario : bigint NOT NULL
+  monto : numeric(10,2) NOT NULL
+  concepto : character varying(255) NOT NULL
+  categoria : character varying(50) NOT NULL DEFAULT 'GENERAL'::character varying
+  comprobante : character varying(100) NULL
+  fecha_hora : timestamp without time zone NOT NULL
+  created_at : timestamp without time zone NULL
+  updated_at : timestamp without time zone NULL
+RESTRICCIONES
+  egresos_caja_id_cierre_foreign : FOREIGN KEY (id_cierre) REFERENCES cierre_cajas(id_cierre) ON DELETE SET NULL
+  egresos_caja_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+  egresos_caja_pkey : PRIMARY KEY (id_egreso)
+INDICES
+  egresos_caja_pkey : CREATE UNIQUE INDEX egresos_caja_pkey ON public.egresos_caja USING btree (id_egreso)
+TRIGGERS
+
+TABLA public.especies
+======================================================================
+  id_especie : bigint NOT NULL DEFAULT nextval('especies_id_especie_seq'::regclass)
+  nombre : character varying(50) NOT NULL
+RESTRICCIONES
+  especies_nombre_unique : UNIQUE (nombre)
+  especies_pkey : PRIMARY KEY (id_especie)
+INDICES
+  especies_nombre_unique : CREATE UNIQUE INDEX especies_nombre_unique ON public.especies USING btree (nombre)
+  especies_pkey : CREATE UNIQUE INDEX especies_pkey ON public.especies USING btree (id_especie)
+TRIGGERS
+
+TABLA public.estudio_laboratorios
+======================================================================
+  id_procedimiento : bigint NOT NULL
+  tipo_estudio : character varying(50) NULL
+  fecha_resultado : timestamp without time zone NULL
+  resultado : text NULL
+  interpretacion : text NULL
+  archivo_adjunto : character varying(255) NULL
+  nombre_archivo_original : character varying(255) NULL
+RESTRICCIONES
+  estudio_laboratorios_id_procedimiento_foreign : FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento)
+  estudio_laboratorios_pkey : PRIMARY KEY (id_procedimiento)
+INDICES
+  estudio_laboratorios_pkey : CREATE UNIQUE INDEX estudio_laboratorios_pkey ON public.estudio_laboratorios USING btree (id_procedimiento)
+TRIGGERS
+
+TABLA public.failed_jobs
+======================================================================
+  id : bigint NOT NULL DEFAULT nextval('failed_jobs_id_seq'::regclass)
+  uuid : character varying(255) NOT NULL
+  connection : text NOT NULL
+  queue : text NOT NULL
+  payload : text NOT NULL
+  exception : text NOT NULL
+  failed_at : timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
+RESTRICCIONES
+  failed_jobs_pkey : PRIMARY KEY (id)
+  failed_jobs_uuid_unique : UNIQUE (uuid)
+INDICES
+  failed_jobs_pkey : CREATE UNIQUE INDEX failed_jobs_pkey ON public.failed_jobs USING btree (id)
+  failed_jobs_uuid_unique : CREATE UNIQUE INDEX failed_jobs_uuid_unique ON public.failed_jobs USING btree (uuid)
+TRIGGERS
+
+TABLA public.ficha_medicas
+======================================================================
+  id_ficha : bigint NOT NULL DEFAULT nextval('ficha_medicas_id_ficha_seq'::regclass)
+  id_paciente : bigint NOT NULL
+  fecha_apertura : date NULL
+  antecedentes : text NULL
+  alergias : text NULL
+  enfermedades_previas : text NULL
+  cirugias_previas : text NULL
+  medicamentos_habituales : text NULL
+  observaciones : text NULL
+RESTRICCIONES
+  ficha_medicas_id_paciente_foreign : FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+  ficha_medicas_id_paciente_unique : UNIQUE (id_paciente)
+  ficha_medicas_pkey : PRIMARY KEY (id_ficha)
+INDICES
+  ficha_medicas_id_paciente_unique : CREATE UNIQUE INDEX ficha_medicas_id_paciente_unique ON public.ficha_medicas USING btree (id_paciente)
+  ficha_medicas_pkey : CREATE UNIQUE INDEX ficha_medicas_pkey ON public.ficha_medicas USING btree (id_ficha)
+TRIGGERS
+
+TABLA public.horario_profesionales
+======================================================================
+  id_horario : bigint NOT NULL DEFAULT nextval('horario_profesionales_id_horario_seq'::regclass)
+  id_profesional : bigint NOT NULL
+  dia_semana : integer NULL
+  hora_inicio : time without time zone NULL
+  hora_fin : time without time zone NULL
+  estado : character varying(20) NULL
+RESTRICCIONES
+  horario_profesionales_id_profesional_foreign : FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+  horario_profesionales_pkey : PRIMARY KEY (id_horario)
+INDICES
+  horario_profesionales_pkey : CREATE UNIQUE INDEX horario_profesionales_pkey ON public.horario_profesionales USING btree (id_horario)
+TRIGGERS
+
+TABLA public.internaciones
+======================================================================
+  id_internacion : bigint NOT NULL DEFAULT nextval('internaciones_id_internacion_seq'::regclass)
+  id_atencion_ingreso : bigint NOT NULL
+  fecha_hora_ingreso : timestamp without time zone NULL
+  fecha_hora_alta : timestamp without time zone NULL
+  motivo : text NULL
+  estado : character varying(20) NULL
+  observaciones : text NULL
+  jaula_numero : character varying(50) NULL
+RESTRICCIONES
+  internaciones_id_atencion_ingreso_foreign : FOREIGN KEY (id_atencion_ingreso) REFERENCES atencion_veterinarias(id_atencion)
+  internaciones_id_atencion_ingreso_unique : UNIQUE (id_atencion_ingreso)
+  internaciones_pkey : PRIMARY KEY (id_internacion)
+INDICES
+  internaciones_id_atencion_ingreso_unique : CREATE UNIQUE INDEX internaciones_id_atencion_ingreso_unique ON public.internaciones USING btree (id_atencion_ingreso)
+  internaciones_pkey : CREATE UNIQUE INDEX internaciones_pkey ON public.internaciones USING btree (id_internacion)
+TRIGGERS
+
+TABLA public.job_batches
+======================================================================
+  id : character varying(255) NOT NULL
+  name : character varying(255) NOT NULL
+  total_jobs : integer NOT NULL
+  pending_jobs : integer NOT NULL
+  failed_jobs : integer NOT NULL
+  failed_job_ids : text NOT NULL
+  options : text NULL
+  cancelled_at : integer NULL
+  created_at : integer NOT NULL
+  finished_at : integer NULL
+RESTRICCIONES
+  job_batches_pkey : PRIMARY KEY (id)
+INDICES
+  job_batches_pkey : CREATE UNIQUE INDEX job_batches_pkey ON public.job_batches USING btree (id)
+TRIGGERS
+
+TABLA public.jobs
+======================================================================
+  id : bigint NOT NULL DEFAULT nextval('jobs_id_seq'::regclass)
+  queue : character varying(255) NOT NULL
+  payload : text NOT NULL
+  attempts : smallint NOT NULL
+  reserved_at : integer NULL
+  available_at : integer NOT NULL
+  created_at : integer NOT NULL
+RESTRICCIONES
+  jobs_pkey : PRIMARY KEY (id)
+INDICES
+  jobs_pkey : CREATE UNIQUE INDEX jobs_pkey ON public.jobs USING btree (id)
+  jobs_queue_index : CREATE INDEX jobs_queue_index ON public.jobs USING btree (queue)
+TRIGGERS
+
+TABLA public.lotes
+======================================================================
+  id_lote : bigint NOT NULL DEFAULT nextval('lotes_id_lote_seq'::regclass)
+  id_producto : bigint NOT NULL
+  id_detalle_compra : bigint NULL
+  numero_lote : character varying(50) NULL
+  fecha_vencimiento : date NULL
+  estado : character varying(20) NULL
+  numero_normalizado : character varying(50) NULL
+RESTRICCIONES
+  lotes_id_detalle_compra_foreign : FOREIGN KEY (id_detalle_compra) REFERENCES detalle_compras(id_detalle_compra)
+  lotes_id_producto_foreign : FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+  lotes_id_producto_numero_normalizado_unique : UNIQUE (id_producto, numero_normalizado)
+  lotes_pkey : PRIMARY KEY (id_lote)
+INDICES
+  lotes_id_producto_numero_normalizado_unique : CREATE UNIQUE INDEX lotes_id_producto_numero_normalizado_unique ON public.lotes USING btree (id_producto, numero_normalizado)
+  lotes_pkey : CREATE UNIQUE INDEX lotes_pkey ON public.lotes USING btree (id_lote)
+TRIGGERS
+
+TABLA public.medicamentos
+======================================================================
+  id_producto : bigint NOT NULL
+  principio_activo : character varying(100) NULL
+  presentacion : character varying(50) NULL
+  concentracion : numeric(10,2) NULL
+  unidad_concentracion : character varying(20) NULL
+RESTRICCIONES
+  medicamentos_id_producto_foreign : FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+  medicamentos_pkey : PRIMARY KEY (id_producto)
+INDICES
+  medicamentos_pkey : CREATE UNIQUE INDEX medicamentos_pkey ON public.medicamentos USING btree (id_producto)
+TRIGGERS
+
+TABLA public.metodos_pago
+======================================================================
+  id_metodo_pago : bigint NOT NULL DEFAULT nextval('metodos_pago_id_metodo_pago_seq'::regclass)
+  nombre : character varying(50) NOT NULL
+  estado : character varying(20) NULL
+RESTRICCIONES
+  metodos_pago_nombre_unique : UNIQUE (nombre)
+  metodos_pago_pkey : PRIMARY KEY (id_metodo_pago)
+INDICES
+  metodos_pago_nombre_unique : CREATE UNIQUE INDEX metodos_pago_nombre_unique ON public.metodos_pago USING btree (nombre)
+  metodos_pago_pkey : CREATE UNIQUE INDEX metodos_pago_pkey ON public.metodos_pago USING btree (id_metodo_pago)
+TRIGGERS
+
+TABLA public.migrations
+======================================================================
+  id : integer NOT NULL DEFAULT nextval('migrations_id_seq'::regclass)
+  migration : character varying(255) NOT NULL
+  batch : integer NOT NULL
+RESTRICCIONES
+  migrations_pkey : PRIMARY KEY (id)
+INDICES
+  migrations_pkey : CREATE UNIQUE INDEX migrations_pkey ON public.migrations USING btree (id)
+TRIGGERS
+
+TABLA public.movimiento_inventarios
+======================================================================
+  id_movimiento : bigint NOT NULL DEFAULT nextval('movimiento_inventarios_id_movimiento_seq'::regclass)
+  id_producto : bigint NOT NULL
+  id_lote : bigint NULL
+  id_usuario : bigint NOT NULL
+  id_detalle_compra : bigint NULL
+  id_uso : bigint NULL
+  id_detalle_venta : bigint NULL
+  fecha_hora : timestamp without time zone NULL
+  tipo_movimiento : character varying(20) NULL
+  cantidad : numeric(10,2) NULL
+  motivo : character varying(50) NULL
+  justificacion : text NULL
+  id_movimiento_origen : bigint NULL
+  id_operacion : bigint NULL
+RESTRICCIONES
+  movimiento_inventarios_id_detalle_compra_foreign : FOREIGN KEY (id_detalle_compra) REFERENCES detalle_compras(id_detalle_compra)
+  movimiento_inventarios_id_detalle_venta_foreign : FOREIGN KEY (id_detalle_venta) REFERENCES detalle_ventas(id_detalle_venta)
+  movimiento_inventarios_id_lote_foreign : FOREIGN KEY (id_lote) REFERENCES lotes(id_lote)
+  movimiento_inventarios_id_operacion_foreign : FOREIGN KEY (id_operacion) REFERENCES operaciones_inventario(id_operacion)
+  movimiento_inventarios_id_producto_foreign : FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+  movimiento_inventarios_id_uso_foreign : FOREIGN KEY (id_uso) REFERENCES uso_producto_atencions(id_uso)
+  movimiento_inventarios_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+  movimiento_inventarios_pkey : PRIMARY KEY (id_movimiento)
+INDICES
+  movimiento_inventarios_id_movimiento_origen_index : CREATE INDEX movimiento_inventarios_id_movimiento_origen_index ON public.movimiento_inventarios USING btree (id_movimiento_origen)
+  movimiento_inventarios_pkey : CREATE UNIQUE INDEX movimiento_inventarios_pkey ON public.movimiento_inventarios USING btree (id_movimiento)
+  movimientos_producto_lote_idx : CREATE INDEX movimientos_producto_lote_idx ON public.movimiento_inventarios USING btree (id_producto, id_lote)
+TRIGGERS
+
+TABLA public.observaciones_registros
+======================================================================
+  id_observacion : bigint NOT NULL DEFAULT nextval('observaciones_registros_id_observacion_seq'::regclass)
+  id_paciente : bigint NOT NULL
+  id_atencion : bigint NULL
+  id_procedimiento : bigint NULL
+  id_usuario : bigint NULL
+  tipo : character varying(20) NOT NULL DEFAULT 'CLINICA'::character varying
+  categoria : character varying(50) NULL
+  observacion : text NOT NULL
+  fecha_hora : timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at : timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
+RESTRICCIONES
+  observaciones_registros_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion) ON DELETE SET NULL
+  observaciones_registros_id_paciente_foreign : FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente) ON DELETE CASCADE
+  observaciones_registros_id_procedimiento_foreign : FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento) ON DELETE SET NULL
+  observaciones_registros_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+  observaciones_registros_pkey : PRIMARY KEY (id_observacion)
+INDICES
+  observaciones_registros_fecha_hora_index : CREATE INDEX observaciones_registros_fecha_hora_index ON public.observaciones_registros USING btree (fecha_hora)
+  observaciones_registros_pkey : CREATE UNIQUE INDEX observaciones_registros_pkey ON public.observaciones_registros USING btree (id_observacion)
+  observaciones_registros_tipo_index : CREATE INDEX observaciones_registros_tipo_index ON public.observaciones_registros USING btree (tipo)
+TRIGGERS
+
+TABLA public.operaciones_anticipo
+======================================================================
+  clave : uuid NOT NULL
+  huella : character varying(64) NOT NULL
+RESTRICCIONES
+  operaciones_anticipo_pkey : PRIMARY KEY (clave)
+INDICES
+  operaciones_anticipo_pkey : CREATE UNIQUE INDEX operaciones_anticipo_pkey ON public.operaciones_anticipo USING btree (clave)
+TRIGGERS
+
+TABLA public.operaciones_inventario
+======================================================================
+  id_operacion : bigint NOT NULL DEFAULT nextval('operaciones_inventario_id_operacion_seq'::regclass)
+  clave : uuid NOT NULL
+  id_usuario : bigint NOT NULL
+  tipo : character varying(30) NOT NULL
+  huella : character varying(64) NOT NULL
+  resultado : text NULL
+  fecha_hora : timestamp without time zone NOT NULL
+RESTRICCIONES
+  operaciones_inventario_clave_unique : UNIQUE (clave)
+  operaciones_inventario_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+  operaciones_inventario_pkey : PRIMARY KEY (id_operacion)
+INDICES
+  operaciones_inventario_clave_unique : CREATE UNIQUE INDEX operaciones_inventario_clave_unique ON public.operaciones_inventario USING btree (clave)
+  operaciones_inventario_pkey : CREATE UNIQUE INDEX operaciones_inventario_pkey ON public.operaciones_inventario USING btree (id_operacion)
+TRIGGERS
+
+TABLA public.pacientes
+======================================================================
+  id_paciente : bigint NOT NULL DEFAULT nextval('pacientes_id_paciente_seq'::regclass)
+  id_raza : bigint NOT NULL
+  id_propietario : bigint NULL
+  nombre : character varying(100) NOT NULL
+  sexo : character varying(10) NULL
+  fecha_nacimiento : date NULL
+  tamanio : character varying(20) NULL
+  condicion_reproductiva : character varying(50) NULL
+  color : character varying(50) NULL
+  microchip : character varying(50) NULL
+  fecha_implantacion : date NULL
+  estado : character varying(20) NULL
+  caract_particulares : text NULL
+  tipo_pelaje : character varying(50) NULL
+  comportamiento_normal : text NULL
+  recomendaciones : text NULL
+  autorizacion_redes : boolean NOT NULL DEFAULT false
+  foto : character varying(255) NULL
+RESTRICCIONES
+  pacientes_id_propietario_foreign : FOREIGN KEY (id_propietario) REFERENCES propietarios(id_persona)
+  pacientes_id_raza_foreign : FOREIGN KEY (id_raza) REFERENCES razas(id_raza)
+  pacientes_microchip_unique : UNIQUE (microchip)
+  pacientes_pkey : PRIMARY KEY (id_paciente)
+INDICES
+  pacientes_microchip_unique : CREATE UNIQUE INDEX pacientes_microchip_unique ON public.pacientes USING btree (microchip)
+  pacientes_pkey : CREATE UNIQUE INDEX pacientes_pkey ON public.pacientes USING btree (id_paciente)
+TRIGGERS
+
+TABLA public.pago_atencions
+======================================================================
+  id_pago_atencion : bigint NOT NULL DEFAULT nextval('pago_atencions_id_pago_atencion_seq'::regclass)
+  id_pago : bigint NOT NULL
+  id_atencion : bigint NOT NULL
+  monto_aplicado : numeric(10,2) NULL
+  descuento_aplicado : numeric(10,2) NULL
+  motivo_descuento : character varying(255) NULL
+RESTRICCIONES
+  pago_atencions_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  pago_atencions_id_pago_foreign : FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+  pago_atencions_pkey : PRIMARY KEY (id_pago_atencion)
+INDICES
+  pago_atencions_pkey : CREATE UNIQUE INDEX pago_atencions_pkey ON public.pago_atencions USING btree (id_pago_atencion)
+TRIGGERS
+
+TABLA public.pago_ventas
+======================================================================
+  id_pago_venta : bigint NOT NULL DEFAULT nextval('pago_ventas_id_pago_venta_seq'::regclass)
+  id_pago : bigint NOT NULL
+  id_venta : bigint NOT NULL
+  monto_aplicado : numeric(10,2) NULL
+RESTRICCIONES
+  pago_ventas_id_pago_foreign : FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+  pago_ventas_id_venta_foreign : FOREIGN KEY (id_venta) REFERENCES ventas(id_venta)
+  pago_ventas_pkey : PRIMARY KEY (id_pago_venta)
+INDICES
+  pago_ventas_pkey : CREATE UNIQUE INDEX pago_ventas_pkey ON public.pago_ventas USING btree (id_pago_venta)
+TRIGGERS
+
+TABLA public.pagos
+======================================================================
+  id_pago : bigint NOT NULL DEFAULT nextval('pagos_id_pago_seq'::regclass)
+  id_cuenta : bigint NULL
+  id_cierre : bigint NULL
+  fecha_hora : timestamp without time zone NULL
+  estado : character varying(20) NULL
+  observaciones : text NULL
+  clave_operacion : character varying(64) NULL
+  operacion_huella : character varying(64) NULL
+  concepto : character varying(255) NULL
+  es_anticipo : boolean NOT NULL DEFAULT false
+  id_persona_pagador : bigint NULL
+RESTRICCIONES
+  pagos_clave_operacion_unique : UNIQUE (clave_operacion)
+  pagos_id_cierre_foreign : FOREIGN KEY (id_cierre) REFERENCES cierre_cajas(id_cierre)
+  pagos_id_cuenta_foreign : FOREIGN KEY (id_cuenta) REFERENCES cuentas(id_cuenta)
+  pagos_id_persona_pagador_foreign : FOREIGN KEY (id_persona_pagador) REFERENCES personas(id_persona)
+  pagos_pkey : PRIMARY KEY (id_pago)
+INDICES
+  pagos_clave_operacion_unique : CREATE UNIQUE INDEX pagos_clave_operacion_unique ON public.pagos USING btree (clave_operacion)
+  pagos_pkey : CREATE UNIQUE INDEX pagos_pkey ON public.pagos USING btree (id_pago)
+TRIGGERS
+  recibo_completo_imp01 : CREATE TRIGGER recibo_completo_imp01 BEFORE DELETE OR UPDATE ON public.pagos FOR EACH ROW EXECUTE FUNCTION proteger_pago_completo_imp01()
+
+TABLA public.pagos_paypal
+======================================================================
+  id : uuid NOT NULL
+  token_acceso : character varying(64) NOT NULL
+  id_usuario : bigint NOT NULL
+  id_atencion : bigint NULL
+  id_pago : bigint NULL
+  monto_bob : numeric(10,2) NOT NULL
+  monto_usd : numeric(10,2) NOT NULL
+  tipo_cambio : numeric(14,6) NOT NULL
+  estado : character varying(20) NOT NULL DEFAULT 'CREADO'::character varying
+  proveedor_order_id : character varying(64) NULL
+  proveedor_capture_id : character varying(64) NULL
+  approval_url : text NULL
+  observaciones : text NULL
+  detalle_revision : text NULL
+  created_at : timestamp without time zone NULL
+  updated_at : timestamp without time zone NULL
+RESTRICCIONES
+  pagos_paypal_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  pagos_paypal_id_pago_foreign : FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+  pagos_paypal_id_pago_unique : UNIQUE (id_pago)
+  pagos_paypal_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+  pagos_paypal_pkey : PRIMARY KEY (id)
+  pagos_paypal_proveedor_capture_id_unique : UNIQUE (proveedor_capture_id)
+  pagos_paypal_proveedor_order_id_unique : UNIQUE (proveedor_order_id)
+INDICES
+  pagos_paypal_id_atencion_estado_index : CREATE INDEX pagos_paypal_id_atencion_estado_index ON public.pagos_paypal USING btree (id_atencion, estado)
+  pagos_paypal_id_pago_unique : CREATE UNIQUE INDEX pagos_paypal_id_pago_unique ON public.pagos_paypal USING btree (id_pago)
+  pagos_paypal_pkey : CREATE UNIQUE INDEX pagos_paypal_pkey ON public.pagos_paypal USING btree (id)
+  pagos_paypal_proveedor_capture_id_unique : CREATE UNIQUE INDEX pagos_paypal_proveedor_capture_id_unique ON public.pagos_paypal USING btree (proveedor_capture_id)
+  pagos_paypal_proveedor_order_id_unique : CREATE UNIQUE INDEX pagos_paypal_proveedor_order_id_unique ON public.pagos_paypal USING btree (proveedor_order_id)
+TRIGGERS
+
+TABLA public.paquetes
+======================================================================
+  id_paquete : bigint NOT NULL DEFAULT nextval('paquetes_id_paquete_seq'::regclass)
+  nombre : character varying(100) NULL
+  descripcion : text NULL
+  precio : numeric(10,2) NULL
+  estado : character varying(20) NULL
+  es_promocion : boolean NOT NULL DEFAULT false
+  vigente_desde : date NULL
+  vigente_hasta : date NULL
+  id_especie_promocion : bigint NULL
+  descuento_porcentaje : numeric(5,2) NOT NULL DEFAULT '0'::numeric
+  tipo_paquete : character varying(20) NULL
+  frecuencia_dias : smallint NULL
+RESTRICCIONES
+  paquete_banios_descuento : CHECK (((tipo_paquete IS NULL) OR ((descuento_porcentaje IS NOT NULL) AND (descuento_porcentaje >= (0)::numeric) AND (descuento_porcentaje < (100)::numeric))))
+  paquete_banios_modalidad : CHECK (((tipo_paquete IS NULL) OR ((NOT es_promocion) AND ((((tipo_paquete)::text = 'BANIOS_SEMANAL'::text) AND (frecuencia_dias = 7)) OR (((tipo_paquete)::text = 'BANIOS_QUINCENAL'::text) AND (frecuencia_dias = 14))))))
+  paquetes_id_especie_promocion_foreign : FOREIGN KEY (id_especie_promocion) REFERENCES especies(id_especie)
+  paquetes_pkey : PRIMARY KEY (id_paquete)
+INDICES
+  paquetes_pkey : CREATE UNIQUE INDEX paquetes_pkey ON public.paquetes USING btree (id_paquete)
+TRIGGERS
+
+TABLA public.participacion_atencions
+======================================================================
+  id_participacion : bigint NOT NULL DEFAULT nextval('participacion_atencions_id_participacion_seq'::regclass)
+  id_atencion : bigint NOT NULL
+  id_profesional : bigint NOT NULL
+  rol_atencion : character varying(50) NULL
+  observaciones : text NULL
+RESTRICCIONES
+  participacion_atencions_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  participacion_atencions_id_profesional_foreign : FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+  participacion_atencions_pkey : PRIMARY KEY (id_participacion)
+INDICES
+  participacion_atencions_pkey : CREATE UNIQUE INDEX participacion_atencions_pkey ON public.participacion_atencions USING btree (id_participacion)
+TRIGGERS
+
+TABLA public.password_reset_tokens
+======================================================================
+  email : character varying(255) NOT NULL
+  token : character varying(255) NOT NULL
+  created_at : timestamp without time zone NULL
+RESTRICCIONES
+  password_reset_tokens_pkey : PRIMARY KEY (email)
+INDICES
+  password_reset_tokens_pkey : CREATE UNIQUE INDEX password_reset_tokens_pkey ON public.password_reset_tokens USING btree (email)
+TRIGGERS
+
+TABLA public.permisos
+======================================================================
+  id_permiso : bigint NOT NULL DEFAULT nextval('permisos_id_permiso_seq'::regclass)
+  nombre : character varying(50) NOT NULL
+  descripcion : character varying(255) NULL
+  modulo : character varying(50) NOT NULL DEFAULT 'GENERAL'::character varying
+  codigo : character varying(60) NULL
+RESTRICCIONES
+  permisos_nombre_unique : UNIQUE (nombre)
+  permisos_pkey : PRIMARY KEY (id_permiso)
+INDICES
+  permisos_codigo_index : CREATE INDEX permisos_codigo_index ON public.permisos USING btree (codigo)
+  permisos_modulo_index : CREATE INDEX permisos_modulo_index ON public.permisos USING btree (modulo)
+  permisos_nombre_unique : CREATE UNIQUE INDEX permisos_nombre_unique ON public.permisos USING btree (nombre)
+  permisos_pkey : CREATE UNIQUE INDEX permisos_pkey ON public.permisos USING btree (id_permiso)
+TRIGGERS
+
+TABLA public.personas
+======================================================================
+  id_persona : bigint NOT NULL DEFAULT nextval('personas_id_persona_seq'::regclass)
+  documento : character varying(50) NOT NULL
+  nombre : character varying(100) NOT NULL
+  apellido1 : character varying(100) NOT NULL
+  apellido2 : character varying(100) NULL
+  telefono : character varying(20) NULL
+  email : character varying(100) NULL
+  direccion : character varying(255) NULL
+RESTRICCIONES
+  personas_documento_unique : UNIQUE (documento)
+  personas_pkey : PRIMARY KEY (id_persona)
+INDICES
+  personas_documento_unique : CREATE UNIQUE INDEX personas_documento_unique ON public.personas USING btree (documento)
+  personas_pkey : CREATE UNIQUE INDEX personas_pkey ON public.personas USING btree (id_persona)
+TRIGGERS
+
+TABLA public.procedimientos
+======================================================================
+  id_procedimiento : bigint NOT NULL DEFAULT nextval('procedimientos_id_procedimiento_seq'::regclass)
+  id_atencion : bigint NOT NULL
+  fecha_hora : timestamp without time zone NULL
+  descripcion : text NULL
+  observaciones : text NULL
+RESTRICCIONES
+  procedimientos_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+  procedimientos_pkey : PRIMARY KEY (id_procedimiento)
+INDICES
+  procedimientos_pkey : CREATE UNIQUE INDEX procedimientos_pkey ON public.procedimientos USING btree (id_procedimiento)
+TRIGGERS
+
+TABLA public.productos
+======================================================================
+  id_producto : bigint NOT NULL DEFAULT nextval('productos_id_producto_seq'::regclass)
+  nombre : character varying(100) NOT NULL
+  tipo : character varying(50) NULL
+  categoria : character varying(50) NULL
+  marca : character varying(50) NULL
+  unidad_medida : character varying(20) NULL
+  descripcion : text NULL
+  precio_venta : numeric(10,2) NULL
+  stock_minimo : numeric(10,2) NULL
+  control_lotes : boolean NOT NULL DEFAULT false
+  estado : character varying(20) NULL
+  codigo_barra : character varying(100) NULL
+  uso_catalogo : character varying(10) NULL
+  precio_compra : numeric(10,2) NULL
+RESTRICCIONES
+  productos_codigo_barra_unique : UNIQUE (codigo_barra)
+  productos_pkey : PRIMARY KEY (id_producto)
+INDICES
+  productos_codigo_barra_unique : CREATE UNIQUE INDEX productos_codigo_barra_unique ON public.productos USING btree (codigo_barra)
+  productos_pkey : CREATE UNIQUE INDEX productos_pkey ON public.productos USING btree (id_producto)
+  productos_uso_catalogo_index : CREATE INDEX productos_uso_catalogo_index ON public.productos USING btree (uso_catalogo)
+TRIGGERS
+
+TABLA public.profesional_servicio
+======================================================================
+  id_profesional : bigint NOT NULL
+  id_servicio : bigint NOT NULL
+  estado : character varying(20) NULL
+RESTRICCIONES
+  profesional_servicio_id_profesional_foreign : FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+  profesional_servicio_id_servicio_foreign : FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  profesional_servicio_pkey : PRIMARY KEY (id_profesional, id_servicio)
+INDICES
+  profesional_servicio_pkey : CREATE UNIQUE INDEX profesional_servicio_pkey ON public.profesional_servicio USING btree (id_profesional, id_servicio)
+TRIGGERS
+
+TABLA public.profesionales
+======================================================================
+  id_persona : bigint NOT NULL
+  especialidad : character varying(100) NULL
+  registro_profesional : character varying(50) NULL
+  estado : character varying(20) NULL
+RESTRICCIONES
+  profesionales_id_persona_foreign : FOREIGN KEY (id_persona) REFERENCES personas(id_persona)
+  profesionales_pkey : PRIMARY KEY (id_persona)
+  profesionales_registro_profesional_unique : UNIQUE (registro_profesional)
+INDICES
+  profesionales_pkey : CREATE UNIQUE INDEX profesionales_pkey ON public.profesionales USING btree (id_persona)
+  profesionales_registro_profesional_unique : CREATE UNIQUE INDEX profesionales_registro_profesional_unique ON public.profesionales USING btree (registro_profesional)
+TRIGGERS
+
+TABLA public.propietarios
+======================================================================
+  id_persona : bigint NOT NULL
+RESTRICCIONES
+  propietarios_id_persona_foreign : FOREIGN KEY (id_persona) REFERENCES personas(id_persona)
+  propietarios_pkey : PRIMARY KEY (id_persona)
+INDICES
+  propietarios_pkey : CREATE UNIQUE INDEX propietarios_pkey ON public.propietarios USING btree (id_persona)
+TRIGGERS
+
+TABLA public.proveedores
+======================================================================
+  id_proveedor : bigint NOT NULL DEFAULT nextval('proveedores_id_proveedor_seq'::regclass)
+  nombre : character varying(100) NOT NULL
+  nit : character varying(50) NULL
+  telefono : character varying(20) NULL
+  email : character varying(100) NULL
+  direccion : character varying(255) NULL
+  estado : character varying(20) NULL
+  tipo_productos : character varying(255) NULL
+  nit_normalizado : character varying(50) NULL
+RESTRICCIONES
+  proveedores_nit_normalizado_unique : UNIQUE (nit_normalizado)
+  proveedores_pkey : PRIMARY KEY (id_proveedor)
+INDICES
+  proveedores_nit_normalizado_unique : CREATE UNIQUE INDEX proveedores_nit_normalizado_unique ON public.proveedores USING btree (nit_normalizado)
+  proveedores_pkey : CREATE UNIQUE INDEX proveedores_pkey ON public.proveedores USING btree (id_proveedor)
+TRIGGERS
+
+TABLA public.razas
+======================================================================
+  id_raza : bigint NOT NULL DEFAULT nextval('razas_id_raza_seq'::regclass)
+  id_especie : bigint NOT NULL
+  nombre : character varying(50) NOT NULL
+RESTRICCIONES
+  razas_id_especie_foreign : FOREIGN KEY (id_especie) REFERENCES especies(id_especie)
+  razas_pkey : PRIMARY KEY (id_raza)
+INDICES
+  razas_pkey : CREATE UNIQUE INDEX razas_pkey ON public.razas USING btree (id_raza)
+TRIGGERS
+
+TABLA public.recetas
+======================================================================
+  id_receta : bigint NOT NULL DEFAULT nextval('recetas_id_receta_seq'::regclass)
+  id_atencion : bigint NOT NULL
+  fecha_hora : timestamp without time zone NULL
+  indicaciones_generales : text NULL
+RESTRICCIONES
+  recetas_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+  recetas_pkey : PRIMARY KEY (id_receta)
+INDICES
+  recetas_pkey : CREATE UNIQUE INDEX recetas_pkey ON public.recetas USING btree (id_receta)
+TRIGGERS
+
+TABLA public.recordatorios
+======================================================================
+  id_recordatorio : bigint NOT NULL DEFAULT nextval('recordatorios_id_recordatorio_seq'::regclass)
+  id_paciente : bigint NOT NULL
+  id_servicio : bigint NULL
+  id_atencion_origen : bigint NULL
+  id_cita : bigint NULL
+  tipo : character varying(50) NULL
+  fecha_hora_programada : timestamp without time zone NULL
+  fecha_hora_envio : timestamp without time zone NULL
+  medio_envio : character varying(50) NULL
+  mensaje : text NULL
+  estado : character varying(20) NULL
+  id_profesional : bigint NULL
+RESTRICCIONES
+  recordatorios_id_atencion_origen_foreign : FOREIGN KEY (id_atencion_origen) REFERENCES atenciones(id_atencion)
+  recordatorios_id_cita_foreign : FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+  recordatorios_id_paciente_foreign : FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+  recordatorios_id_profesional_foreign : FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona) ON DELETE SET NULL
+  recordatorios_id_servicio_foreign : FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  recordatorios_pkey : PRIMARY KEY (id_recordatorio)
+INDICES
+  recordatorios_pkey : CREATE UNIQUE INDEX recordatorios_pkey ON public.recordatorios USING btree (id_recordatorio)
+TRIGGERS
+
+TABLA public.registro_accesos
+======================================================================
+  id_acceso : bigint NOT NULL DEFAULT nextval('registro_accesos_id_acceso_seq'::regclass)
+  id_usuario : bigint NULL
+  nombre_usuario : character varying(50) NOT NULL
+  rol : character varying(50) NULL
+  fecha_ingreso : date NOT NULL
+  hora_ingreso : time without time zone NOT NULL
+  fecha_hora_cierre : timestamp without time zone NULL
+  estado : character varying(20) NOT NULL DEFAULT 'ACTIVA'::character varying
+  ip_address : character varying(45) NULL
+  user_agent : text NULL
+  created_at : timestamp without time zone NULL
+  updated_at : timestamp without time zone NULL
+  session_id : character varying(120) NULL
+  last_activity_at : timestamp without time zone NULL
+RESTRICCIONES
+  registro_accesos_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+  registro_accesos_pkey : PRIMARY KEY (id_acceso)
+INDICES
+  registro_accesos_last_activity_at_index : CREATE INDEX registro_accesos_last_activity_at_index ON public.registro_accesos USING btree (last_activity_at)
+  registro_accesos_pkey : CREATE UNIQUE INDEX registro_accesos_pkey ON public.registro_accesos USING btree (id_acceso)
+  registro_accesos_session_id_index : CREATE INDEX registro_accesos_session_id_index ON public.registro_accesos USING btree (session_id)
+TRIGGERS
+
+TABLA public.registro_signos_vitales
+======================================================================
+  id_registro_signos : bigint NOT NULL DEFAULT nextval('registro_signos_vitales_id_registro_signos_seq'::regclass)
+  id_atencion : bigint NOT NULL
+  fecha_hora : timestamp without time zone NULL
+  peso : numeric(10,2) NULL
+  temperatura : numeric(5,2) NULL
+  frecuencia_cardiaca : integer NULL
+  frecuencia_respiratoria : integer NULL
+RESTRICCIONES
+  registro_signos_vitales_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+  registro_signos_vitales_pkey : PRIMARY KEY (id_registro_signos)
+INDICES
+  registro_signos_vitales_pkey : CREATE UNIQUE INDEX registro_signos_vitales_pkey ON public.registro_signos_vitales USING btree (id_registro_signos)
+TRIGGERS
+
+TABLA public.rol_permiso
+======================================================================
+  id_rol : bigint NOT NULL
+  id_permiso : bigint NOT NULL
+RESTRICCIONES
+  rol_permiso_id_permiso_foreign : FOREIGN KEY (id_permiso) REFERENCES permisos(id_permiso)
+  rol_permiso_id_rol_foreign : FOREIGN KEY (id_rol) REFERENCES roles(id_rol)
+  rol_permiso_pkey : PRIMARY KEY (id_rol, id_permiso)
+INDICES
+  rol_permiso_pkey : CREATE UNIQUE INDEX rol_permiso_pkey ON public.rol_permiso USING btree (id_rol, id_permiso)
+TRIGGERS
+
+TABLA public.roles
+======================================================================
+  id_rol : bigint NOT NULL DEFAULT nextval('roles_id_rol_seq'::regclass)
+  nombre : character varying(50) NOT NULL
+  descripcion : character varying(255) NULL
+  estado : character varying(20) NOT NULL DEFAULT 'ACTIVO'::character varying
+  permisos_configurados : boolean NOT NULL DEFAULT false
+RESTRICCIONES
+  roles_nombre_unique : UNIQUE (nombre)
+  roles_pkey : PRIMARY KEY (id_rol)
+INDICES
+  roles_estado_index : CREATE INDEX roles_estado_index ON public.roles USING btree (estado)
+  roles_nombre_unique : CREATE UNIQUE INDEX roles_nombre_unique ON public.roles USING btree (nombre)
+  roles_pkey : CREATE UNIQUE INDEX roles_pkey ON public.roles USING btree (id_rol)
+TRIGGERS
+
+TABLA public.seguimiento_internaciones
+======================================================================
+  id_seguimiento : bigint NOT NULL DEFAULT nextval('seguimiento_internaciones_id_seguimiento_seq'::regclass)
+  id_internacion : bigint NOT NULL
+  id_profesional : bigint NOT NULL
+  fecha_hora : timestamp without time zone NULL
+  cuidados : text NULL
+  observaciones : text NULL
+  temperatura : numeric(4,1) NULL
+  frecuencia_cardiaca : integer NULL
+  frecuencia_respiratoria : integer NULL
+  peso : numeric(5,2) NULL
+  estado_animo : character varying(50) NULL
+  alimentacion : character varying(50) NULL
+  hidratacion : character varying(50) NULL
+  deposiciones : character varying(50) NULL
+  orina : character varying(50) NULL
+RESTRICCIONES
+  seguimiento_internaciones_id_internacion_foreign : FOREIGN KEY (id_internacion) REFERENCES internaciones(id_internacion)
+  seguimiento_internaciones_id_profesional_foreign : FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+  seguimiento_internaciones_pkey : PRIMARY KEY (id_seguimiento)
+INDICES
+  seguimiento_internaciones_pkey : CREATE UNIQUE INDEX seguimiento_internaciones_pkey ON public.seguimiento_internaciones USING btree (id_seguimiento)
+TRIGGERS
+
+TABLA public.servicio_domicilios
+======================================================================
+  id_servicio_domicilio : bigint NOT NULL DEFAULT nextval('servicio_domicilios_id_servicio_domicilio_seq'::regclass)
+  id_cita : bigint NOT NULL
+  direccion : character varying(255) NULL
+  referencia : character varying(255) NULL
+  distancia_estimada : numeric(10,2) NULL
+  costo_domicilio : numeric(10,2) NULL
+  estado : character varying(20) NULL
+  direccion_destino : character varying(255) NULL
+  id_vehiculo : bigint NULL
+  id_responsable : bigint NULL
+  recogida_at : timestamp without time zone NULL
+  llegada_at : timestamp without time zone NULL
+  notas_solicitud : text NULL
+  conformidad : text NULL
+RESTRICCIONES
+  servicio_domicilios_id_cita_foreign : FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+  servicio_domicilios_id_cita_unique : UNIQUE (id_cita)
+  servicio_domicilios_id_responsable_foreign : FOREIGN KEY (id_responsable) REFERENCES profesionales(id_persona)
+  servicio_domicilios_id_vehiculo_foreign : FOREIGN KEY (id_vehiculo) REFERENCES vehiculos(id_vehiculo)
+  servicio_domicilios_pkey : PRIMARY KEY (id_servicio_domicilio)
+INDICES
+  servicio_domicilios_id_cita_unique : CREATE UNIQUE INDEX servicio_domicilios_id_cita_unique ON public.servicio_domicilios USING btree (id_cita)
+  servicio_domicilios_pkey : CREATE UNIQUE INDEX servicio_domicilios_pkey ON public.servicio_domicilios USING btree (id_servicio_domicilio)
+  traslado_responsable_horario : CREATE INDEX traslado_responsable_horario ON public.servicio_domicilios USING btree (id_responsable, recogida_at, llegada_at)
+  traslado_vehiculo_horario : CREATE INDEX traslado_vehiculo_horario ON public.servicio_domicilios USING btree (id_vehiculo, recogida_at, llegada_at)
+TRIGGERS
+
+TABLA public.servicios
+======================================================================
+  id_servicio : bigint NOT NULL DEFAULT nextval('servicios_id_servicio_seq'::regclass)
+  nombre : character varying(100) NOT NULL
+  categoria : character varying(50) NULL
+  descripcion : text NULL
+  observaciones : text NULL
+  precio_base : numeric(10,2) NULL
+  disponible_domicilio : boolean NOT NULL DEFAULT false
+  estado : character varying(20) NULL
+  es_banio : boolean NOT NULL DEFAULT false
+RESTRICCIONES
+  servicios_pkey : PRIMARY KEY (id_servicio)
+INDICES
+  servicios_pkey : CREATE UNIQUE INDEX servicios_pkey ON public.servicios USING btree (id_servicio)
+TRIGGERS
+
+TABLA public.sesiones_suscripcion
+======================================================================
+  id_sesion : bigint NOT NULL DEFAULT nextval('sesiones_suscripcion_id_sesion_seq'::regclass)
+  id_suscripcion : bigint NOT NULL
+  id_servicio : bigint NOT NULL
+  id_cita : bigint NULL
+  id_atencion : bigint NULL
+  numero_sesion : smallint NOT NULL
+  fecha_programada_original : timestamp without time zone NOT NULL
+  fecha_limite : date NOT NULL
+  estado : character varying(30) NOT NULL DEFAULT 'PROGRAMADA'::character varying
+  responsabilidad : character varying(15) NULL
+  motivo : text NULL
+  fecha_solicitud_reprogramacion : timestamp without time zone NULL
+  id_profesional_propuesto : bigint NOT NULL
+RESTRICCIONES
+  sesion_suscripcion_estado : CHECK ((((estado)::text = ANY ((ARRAY['PROGRAMADA'::character varying, 'EN_ATENCION'::character varying, 'REALIZADA'::character varying, 'PERDIDA'::character varying, 'PENDIENTE_REPROGRAMACION'::character varying])::text[])) AND ((responsabilidad IS NULL) OR ((responsabilidad)::text = ANY ((ARRAY['PROPIETARIO'::character varying, 'VETERINARIA'::character varying])::text[])))))
+  sesiones_suscripcion_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  sesiones_suscripcion_id_atencion_unique : UNIQUE (id_atencion)
+  sesiones_suscripcion_id_cita_foreign : FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+  sesiones_suscripcion_id_cita_unique : UNIQUE (id_cita)
+  sesiones_suscripcion_id_profesional_propuesto_foreign : FOREIGN KEY (id_profesional_propuesto) REFERENCES profesionales(id_persona)
+  sesiones_suscripcion_id_servicio_foreign : FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  sesiones_suscripcion_id_suscripcion_foreign : FOREIGN KEY (id_suscripcion) REFERENCES suscripciones(id_suscripcion)
+  sesiones_suscripcion_id_suscripcion_numero_sesion_unique : UNIQUE (id_suscripcion, numero_sesion)
+  sesiones_suscripcion_pkey : PRIMARY KEY (id_sesion)
+INDICES
+  sesiones_suscripcion_id_atencion_unique : CREATE UNIQUE INDEX sesiones_suscripcion_id_atencion_unique ON public.sesiones_suscripcion USING btree (id_atencion)
+  sesiones_suscripcion_id_cita_unique : CREATE UNIQUE INDEX sesiones_suscripcion_id_cita_unique ON public.sesiones_suscripcion USING btree (id_cita)
+  sesiones_suscripcion_id_suscripcion_numero_sesion_unique : CREATE UNIQUE INDEX sesiones_suscripcion_id_suscripcion_numero_sesion_unique ON public.sesiones_suscripcion USING btree (id_suscripcion, numero_sesion)
+  sesiones_suscripcion_pkey : CREATE UNIQUE INDEX sesiones_suscripcion_pkey ON public.sesiones_suscripcion USING btree (id_sesion)
+TRIGGERS
+  condiciones_sesion_imp01 : CREATE TRIGGER condiciones_sesion_imp01 BEFORE UPDATE ON public.sesiones_suscripcion FOR EACH ROW EXECUTE FUNCTION proteger_condiciones_imp01()
+
+TABLA public.sessions
+======================================================================
+  id : character varying(255) NOT NULL
+  user_id : bigint NULL
+  ip_address : character varying(45) NULL
+  user_agent : text NULL
+  payload : text NOT NULL
+  last_activity : integer NOT NULL
+RESTRICCIONES
+  sessions_pkey : PRIMARY KEY (id)
+INDICES
+  sessions_last_activity_index : CREATE INDEX sessions_last_activity_index ON public.sessions USING btree (last_activity)
+  sessions_pkey : CREATE UNIQUE INDEX sessions_pkey ON public.sessions USING btree (id)
+  sessions_user_id_index : CREATE INDEX sessions_user_id_index ON public.sessions USING btree (user_id)
+TRIGGERS
+
+TABLA public.suscripciones
+======================================================================
+  id_suscripcion : bigint NOT NULL DEFAULT nextval('suscripciones_id_suscripcion_seq'::regclass)
+  id_paciente : bigint NOT NULL
+  id_paquete : bigint NOT NULL
+  fecha_inicio : date NULL
+  fecha_fin : date NULL
+  estado : character varying(20) NULL
+  arquitectura_imp01 : boolean NOT NULL DEFAULT false
+  id_propietario : bigint NULL
+  fecha_contratacion : timestamp without time zone NULL
+  fecha_pago : timestamp without time zone NULL
+  inicio_programado : timestamp without time zone NULL
+  fecha_finalizacion : timestamp without time zone NULL
+  precio_banio : numeric(10,2) NULL
+  descuento_porcentaje : numeric(5,2) NULL
+  precio_final : numeric(10,2) NULL
+  precio_manual : boolean NULL
+  renovacion_automatica : boolean NOT NULL DEFAULT false
+  tipo_renovacion : character varying(12) NULL
+  hora_habitual : time without time zone NULL
+  dia_habitual : smallint NULL
+  id_suscripcion_anterior : bigint NULL
+  id_cargo : bigint NULL
+  periodo_efectivo : tsrange NULL GENERATED ALWAYS AS (
+CASE
+    WHEN (arquitectura_imp01 AND (fecha_pago IS NOT NULL)) THEN tsrange(inicio_programado, LEAST(COALESCE(fecha_finalizacion, ((fecha_fin)::timestamp without time zone + '1 day'::interval)), ((fecha_fin)::timestamp without time zone + '1 day'::interval)), '[)'::text)
+    ELSE NULL::tsrange
+END) STORED
+  fecha_propuesta : timestamp without time zone NULL
+  fecha_descarte : timestamp without time zone NULL
+  id_usuario_descarte : bigint NULL
+  motivo_descarte : text NULL
+  propuesta_huella : character varying(64) NULL
+  referencia_demostracion : character varying(80) NULL
+  id_pago : bigint NULL
+RESTRICCIONES
+  suscripcion_imp01_datos : CHECK (((NOT arquitectura_imp01) OR ((id_propietario IS NOT NULL) AND (fecha_propuesta IS NOT NULL) AND (inicio_programado IS NOT NULL) AND (fecha_inicio IS NOT NULL) AND (fecha_fin >= fecha_inicio) AND (precio_banio IS NOT NULL) AND (precio_manual IS NOT NULL) AND (precio_final IS NOT NULL) AND (precio_final > (0)::numeric) AND (descuento_porcentaje IS NOT NULL) AND (descuento_porcentaje >= (0)::numeric) AND (descuento_porcentaje < (100)::numeric) AND (((fecha_pago IS NULL) AND (fecha_contratacion IS NULL) AND (id_pago IS NULL) AND ((estado)::text = ANY ((ARRAY['PENDIENTE_PAGO'::character varying, 'DESCARTADA'::character varying])::text[]))) OR ((fecha_pago IS NOT NULL) AND (fecha_contratacion IS NOT NULL) AND (id_pago IS NOT NULL) AND (id_cargo IS NOT NULL) AND ((estado)::text = ANY ((ARRAY['PROGRAMADA'::character varying, 'ACTIVA'::character varying, 'COMPLETADA'::character varying, 'VENCIDA'::character varying, 'RECUPERACION'::character varying])::text[])))) AND (((estado)::text <> 'DESCARTADA'::text) OR ((fecha_descarte IS NOT NULL) AND (id_usuario_descarte IS NOT NULL) AND (length(TRIM(BOTH FROM motivo_descarte)) > 0))))))
+  suscripciones_id_cargo_foreign : FOREIGN KEY (id_cargo) REFERENCES cargos(id_cargo)
+  suscripciones_id_cargo_unique : UNIQUE (id_cargo)
+  suscripciones_id_paciente_foreign : FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+  suscripciones_id_pago_foreign : FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+  suscripciones_id_pago_unique : UNIQUE (id_pago)
+  suscripciones_id_paquete_foreign : FOREIGN KEY (id_paquete) REFERENCES paquetes(id_paquete)
+  suscripciones_id_propietario_foreign : FOREIGN KEY (id_propietario) REFERENCES propietarios(id_persona)
+  suscripciones_id_suscripcion_anterior_foreign : FOREIGN KEY (id_suscripcion_anterior) REFERENCES suscripciones(id_suscripcion)
+  suscripciones_id_usuario_descarte_foreign : FOREIGN KEY (id_usuario_descarte) REFERENCES usuarios(id_usuario)
+  suscripciones_periodos_no_superpuestos : EXCLUDE USING gist (int8range(id_paciente, id_paciente, '[]'::text) WITH &&, periodo_efectivo WITH &&) WHERE ((arquitectura_imp01 AND (fecha_pago IS NOT NULL)))
+  suscripciones_pkey : PRIMARY KEY (id_suscripcion)
+  suscripciones_referencia_demostracion_unique : UNIQUE (referencia_demostracion)
+INDICES
+  suscripciones_id_cargo_unique : CREATE UNIQUE INDEX suscripciones_id_cargo_unique ON public.suscripciones USING btree (id_cargo)
+  suscripciones_id_pago_unique : CREATE UNIQUE INDEX suscripciones_id_pago_unique ON public.suscripciones USING btree (id_pago)
+  suscripciones_periodos_no_superpuestos : CREATE INDEX suscripciones_periodos_no_superpuestos ON public.suscripciones USING gist (int8range(id_paciente, id_paciente, '[]'::text), periodo_efectivo) WHERE (arquitectura_imp01 AND (fecha_pago IS NOT NULL))
+  suscripciones_pkey : CREATE UNIQUE INDEX suscripciones_pkey ON public.suscripciones USING btree (id_suscripcion)
+  suscripciones_propuesta_unique : CREATE UNIQUE INDEX suscripciones_propuesta_unique ON public.suscripciones USING btree (id_paciente, propuesta_huella) WHERE (arquitectura_imp01 AND ((estado)::text = 'PENDIENTE_PAGO'::text))
+  suscripciones_referencia_demostracion_unique : CREATE UNIQUE INDEX suscripciones_referencia_demostracion_unique ON public.suscripciones USING btree (referencia_demostracion)
+  suscripciones_renovacion_vigente_unique : CREATE UNIQUE INDEX suscripciones_renovacion_vigente_unique ON public.suscripciones USING btree (id_suscripcion_anterior) WHERE ((estado)::text <> 'DESCARTADA'::text)
+TRIGGERS
+  condiciones_suscripcion_imp01 : CREATE TRIGGER condiciones_suscripcion_imp01 BEFORE UPDATE ON public.suscripciones FOR EACH ROW EXECUTE FUNCTION proteger_condiciones_imp01()
+
+TABLA public.tarifas_servicio_especie
+======================================================================
+  id_servicio : bigint NOT NULL
+  id_especie : bigint NOT NULL
+  precio : numeric(10,2) NOT NULL
+RESTRICCIONES
+  tarifas_servicio_especie_id_especie_foreign : FOREIGN KEY (id_especie) REFERENCES especies(id_especie)
+  tarifas_servicio_especie_id_servicio_foreign : FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  tarifas_servicio_especie_pkey : PRIMARY KEY (id_servicio, id_especie)
+INDICES
+  tarifas_servicio_especie_pkey : CREATE UNIQUE INDEX tarifas_servicio_especie_pkey ON public.tarifas_servicio_especie USING btree (id_servicio, id_especie)
+TRIGGERS
+
+TABLA public.tiempos_estimados
+======================================================================
+  id_tiempo_estimado : bigint NOT NULL DEFAULT nextval('tiempos_estimados_id_tiempo_estimado_seq'::regclass)
+  id_servicio : bigint NOT NULL
+  id_especie : bigint NOT NULL
+  peso_min : numeric(10,2) NULL
+  peso_max : numeric(10,2) NULL
+  duracion_minutos : integer NULL
+RESTRICCIONES
+  tiempos_estimados_id_especie_foreign : FOREIGN KEY (id_especie) REFERENCES especies(id_especie)
+  tiempos_estimados_id_servicio_foreign : FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  tiempos_estimados_pkey : PRIMARY KEY (id_tiempo_estimado)
+INDICES
+  tiempos_estimados_pkey : CREATE UNIQUE INDEX tiempos_estimados_pkey ON public.tiempos_estimados USING btree (id_tiempo_estimado)
+TRIGGERS
+
+TABLA public.tratamientos
+======================================================================
+  id_tratamiento : bigint NOT NULL DEFAULT nextval('tratamientos_id_tratamiento_seq'::regclass)
+  id_paciente : bigint NOT NULL
+  descripcion : text NULL
+  indicaciones : text NULL
+  fecha_inicio : date NULL
+  fecha_fin : date NULL
+  estado : character varying(20) NULL
+  observaciones : text NULL
+  medicamento : character varying(255) NULL
+  dosis : character varying(255) NULL
+  frecuencia : character varying(255) NULL
+  via_administracion : character varying(255) NULL
+  duracion_dias : integer NULL
+RESTRICCIONES
+  tratamientos_id_paciente_foreign : FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+  tratamientos_pkey : PRIMARY KEY (id_tratamiento)
+INDICES
+  tratamientos_pkey : CREATE UNIQUE INDEX tratamientos_pkey ON public.tratamientos USING btree (id_tratamiento)
+TRIGGERS
+
+TABLA public.uso_producto_atencions
+======================================================================
+  id_uso : bigint NOT NULL DEFAULT nextval('uso_producto_atencions_id_uso_seq'::regclass)
+  id_atencion : bigint NOT NULL
+  id_producto : bigint NOT NULL
+  id_lote : bigint NULL
+  cantidad : numeric(10,2) NULL
+  observaciones : text NULL
+RESTRICCIONES
+  uso_producto_atencions_id_atencion_foreign : FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  uso_producto_atencions_id_producto_foreign : FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+  uso_producto_atencions_pkey : PRIMARY KEY (id_uso)
+INDICES
+  uso_producto_atencions_pkey : CREATE UNIQUE INDEX uso_producto_atencions_pkey ON public.uso_producto_atencions USING btree (id_uso)
+TRIGGERS
+
+TABLA public.usuario_rol
+======================================================================
+  id_usuario : bigint NOT NULL
+  id_rol : bigint NOT NULL
+RESTRICCIONES
+  usuario_rol_id_rol_foreign : FOREIGN KEY (id_rol) REFERENCES roles(id_rol) ON DELETE CASCADE
+  usuario_rol_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
+  usuario_rol_pkey : PRIMARY KEY (id_usuario, id_rol)
+INDICES
+  usuario_rol_pkey : CREATE UNIQUE INDEX usuario_rol_pkey ON public.usuario_rol USING btree (id_usuario, id_rol)
+TRIGGERS
+
+TABLA public.usuarios
+======================================================================
+  id_usuario : bigint NOT NULL DEFAULT nextval('usuarios_id_usuario_seq'::regclass)
+  id_persona : bigint NOT NULL
+  nombre_usuario : character varying(50) NOT NULL
+  password_hash : character varying(255) NOT NULL
+  estado : character varying(20) NULL
+  ultimo_acceso : timestamp without time zone NULL
+  email_verified_at : timestamp without time zone NULL
+  email_verification_token : character varying(64) NULL
+  email_verification_expires_at : timestamp without time zone NULL
+  two_factor_secret : text NULL
+  two_factor_confirmed_at : timestamp without time zone NULL
+  two_factor_recovery_codes : text NULL
+RESTRICCIONES
+  usuarios_id_persona_foreign : FOREIGN KEY (id_persona) REFERENCES personas(id_persona)
+  usuarios_id_persona_unique : UNIQUE (id_persona)
+  usuarios_nombre_usuario_unique : UNIQUE (nombre_usuario)
+  usuarios_pkey : PRIMARY KEY (id_usuario)
+INDICES
+  usuarios_id_persona_unique : CREATE UNIQUE INDEX usuarios_id_persona_unique ON public.usuarios USING btree (id_persona)
+  usuarios_nombre_usuario_unique : CREATE UNIQUE INDEX usuarios_nombre_usuario_unique ON public.usuarios USING btree (nombre_usuario)
+  usuarios_pkey : CREATE UNIQUE INDEX usuarios_pkey ON public.usuarios USING btree (id_usuario)
+TRIGGERS
+
+TABLA public.vacunaciones
+======================================================================
+  id_procedimiento : bigint NOT NULL
+  id_uso : bigint NOT NULL
+  proxima_dosis : date NULL
+  sitio_aplicacion : character varying(100) NULL
+RESTRICCIONES
+  vacunaciones_id_procedimiento_foreign : FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento)
+  vacunaciones_id_uso_foreign : FOREIGN KEY (id_uso) REFERENCES administracion_medicamentos(id_uso)
+  vacunaciones_id_uso_unique : UNIQUE (id_uso)
+  vacunaciones_pkey : PRIMARY KEY (id_procedimiento)
+INDICES
+  vacunaciones_id_uso_unique : CREATE UNIQUE INDEX vacunaciones_id_uso_unique ON public.vacunaciones USING btree (id_uso)
+  vacunaciones_pkey : CREATE UNIQUE INDEX vacunaciones_pkey ON public.vacunaciones USING btree (id_procedimiento)
+TRIGGERS
+
+TABLA public.vehiculos
+======================================================================
+  id_vehiculo : bigint NOT NULL DEFAULT nextval('vehiculos_id_vehiculo_seq'::regclass)
+  placa : character varying(30) NOT NULL
+  modelo : character varying(100) NOT NULL
+  estado : character varying(20) NOT NULL DEFAULT 'DISPONIBLE'::character varying
+RESTRICCIONES
+  vehiculos_pkey : PRIMARY KEY (id_vehiculo)
+  vehiculos_placa_unique : UNIQUE (placa)
+INDICES
+  vehiculos_pkey : CREATE UNIQUE INDEX vehiculos_pkey ON public.vehiculos USING btree (id_vehiculo)
+  vehiculos_placa_unique : CREATE UNIQUE INDEX vehiculos_placa_unique ON public.vehiculos USING btree (placa)
+TRIGGERS
+
+TABLA public.ventas
+======================================================================
+  id_venta : bigint NOT NULL DEFAULT nextval('ventas_id_venta_seq'::regclass)
+  id_propietario : bigint NULL
+  id_usuario : bigint NOT NULL
+  fecha_hora : timestamp without time zone NULL
+  estado : character varying(20) NULL
+  total : numeric(10,2) NULL
+  observaciones : text NULL
+RESTRICCIONES
+  ventas_id_propietario_foreign : FOREIGN KEY (id_propietario) REFERENCES propietarios(id_persona)
+  ventas_id_usuario_foreign : FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+  ventas_pkey : PRIMARY KEY (id_venta)
+INDICES
+  ventas_pkey : CREATE UNIQUE INDEX ventas_pkey ON public.ventas USING btree (id_venta)
+TRIGGERS
+
+TODAS LAS FK Y MULTIPLICIDADES FISICAS
+A [A por B] -- [B por A] B. Los indices parciales no se generalizan a todas las filas.
+uso_producto_atencions [1] -- [0..1] public.administracion_medicamentos; FOREIGN KEY (id_uso) REFERENCES uso_producto_atencions(id_uso)
+razas [1] -- [0..*] public.ajustes_tiempo_razas; FOREIGN KEY (id_raza) REFERENCES razas(id_raza)
+tiempos_estimados [1] -- [0..*] public.ajustes_tiempo_razas; FOREIGN KEY (id_tiempo_estimado) REFERENCES tiempos_estimados(id_tiempo_estimado)
+cargos [1] -- [0..*] public.aplicacion_pagos; FOREIGN KEY (id_cargo) REFERENCES cargos(id_cargo)
+pagos [1] -- [0..*] public.aplicacion_pagos; FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+atenciones [1] -- [0..1] public.atencion_esteticas; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+atenciones [1] -- [0..*] public.atencion_servicios; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+servicios [1] -- [0..*] public.atencion_servicios; FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+sesiones_suscripcion [0..1] -- [0..1] public.atencion_servicios; FOREIGN KEY (id_sesion_suscripcion) REFERENCES sesiones_suscripcion(id_sesion)
+atencion_veterinarias [1] -- [0..*] public.atencion_tratamiento; FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+tratamientos [1] -- [0..*] public.atencion_tratamiento; FOREIGN KEY (id_tratamiento) REFERENCES tratamientos(id_tratamiento)
+atenciones [1] -- [0..1] public.atencion_veterinarias; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+citas [0..1] -- [0..*] public.atenciones; FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+pacientes [1] -- [0..*] public.atenciones; FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+paquetes [0..1] -- [0..*] public.atenciones; FOREIGN KEY (id_promocion) REFERENCES paquetes(id_paquete)
+usuarios [0..1] -- [0..*] public.auditoria_logs; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+profesionales [1] -- [0..*] public.bloqueo_agendas; FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+cuentas [1] -- [0..*] public.cargos; FOREIGN KEY (id_cuenta) REFERENCES cuentas(id_cuenta)
+tratamientos [0..1] -- [0..*] public.cargos; FOREIGN KEY (id_tratamiento) REFERENCES tratamientos(id_tratamiento)
+usuarios [1] -- [0..*] public.cierre_cajas; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+cierre_cajas [1] -- [0..*] public.cierre_metodos; FOREIGN KEY (id_cierre) REFERENCES cierre_cajas(id_cierre)
+profesionales [0..1] -- [0..*] public.cirugias; FOREIGN KEY (id_anestesista) REFERENCES profesionales(id_persona) ON DELETE SET NULL
+profesionales [0..1] -- [0..*] public.cirugias; FOREIGN KEY (id_cirujano) REFERENCES profesionales(id_persona) ON DELETE SET NULL
+procedimientos [1] -- [0..1] public.cirugias; FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento)
+pacientes [1] -- [0..*] public.citas; FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+profesionales [0..1] -- [0..*] public.citas; FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+proveedores [1] -- [0..*] public.compras; FOREIGN KEY (id_proveedor) REFERENCES proveedores(id_proveedor)
+personas [0..1] -- [0..*] public.contratos_suscripcion; FOREIGN KEY (id_persona_acepta) REFERENCES personas(id_persona)
+suscripciones [1] -- [0..1] public.contratos_suscripcion; FOREIGN KEY (id_suscripcion) REFERENCES suscripciones(id_suscripcion)
+cirugias [1] -- [0..*] public.controles_cirugia; FOREIGN KEY (id_cirugia) REFERENCES cirugias(id_procedimiento) ON DELETE CASCADE
+profesionales [0..1] -- [0..*] public.controles_cirugia; FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona) ON DELETE SET NULL
+propietarios [1] -- [0..1] public.cuentas; FOREIGN KEY (id_propietario) REFERENCES propietarios(id_persona)
+procedimientos [1] -- [0..1] public.desparasitaciones; FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento)
+administracion_medicamentos [1] -- [0..1] public.desparasitaciones; FOREIGN KEY (id_uso) REFERENCES administracion_medicamentos(id_uso)
+citas [1] -- [0..*] public.detalle_citas; FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+servicios [1] -- [0..*] public.detalle_citas; FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+compras [1] -- [0..*] public.detalle_compras; FOREIGN KEY (id_compra) REFERENCES compras(id_compra)
+productos [1] -- [0..*] public.detalle_compras; FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+metodos_pago [1] -- [0..*] public.detalle_pagos; FOREIGN KEY (id_metodo_pago) REFERENCES metodos_pago(id_metodo_pago)
+pagos [1] -- [0..*] public.detalle_pagos; FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+paquetes [1] -- [0..*] public.detalle_paquetes; FOREIGN KEY (id_paquete) REFERENCES paquetes(id_paquete)
+servicios [1] -- [0..*] public.detalle_paquetes; FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+medicamentos [1] -- [0..*] public.detalle_recetas; FOREIGN KEY (id_producto) REFERENCES medicamentos(id_producto)
+recetas [1] -- [0..*] public.detalle_recetas; FOREIGN KEY (id_receta) REFERENCES recetas(id_receta)
+productos [1] -- [0..*] public.detalle_ventas; FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+ventas [1] -- [0..*] public.detalle_ventas; FOREIGN KEY (id_venta) REFERENCES ventas(id_venta)
+pagos [1] -- [0..*] public.devolucion_pagos; FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+usuarios [1] -- [0..*] public.devolucion_pagos; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+atencion_veterinarias [1] -- [0..*] public.diagnosticos; FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+cierre_cajas [0..1] -- [0..*] public.egresos_caja; FOREIGN KEY (id_cierre) REFERENCES cierre_cajas(id_cierre) ON DELETE SET NULL
+usuarios [1] -- [0..*] public.egresos_caja; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+procedimientos [1] -- [0..1] public.estudio_laboratorios; FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento)
+pacientes [1] -- [0..1] public.ficha_medicas; FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+profesionales [1] -- [0..*] public.horario_profesionales; FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+atencion_veterinarias [1] -- [0..1] public.internaciones; FOREIGN KEY (id_atencion_ingreso) REFERENCES atencion_veterinarias(id_atencion)
+detalle_compras [0..1] -- [0..*] public.lotes; FOREIGN KEY (id_detalle_compra) REFERENCES detalle_compras(id_detalle_compra)
+productos [1] -- [0..*] public.lotes; FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+productos [1] -- [0..1] public.medicamentos; FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+detalle_compras [0..1] -- [0..*] public.movimiento_inventarios; FOREIGN KEY (id_detalle_compra) REFERENCES detalle_compras(id_detalle_compra)
+detalle_ventas [0..1] -- [0..*] public.movimiento_inventarios; FOREIGN KEY (id_detalle_venta) REFERENCES detalle_ventas(id_detalle_venta)
+lotes [0..1] -- [0..*] public.movimiento_inventarios; FOREIGN KEY (id_lote) REFERENCES lotes(id_lote)
+operaciones_inventario [0..1] -- [0..*] public.movimiento_inventarios; FOREIGN KEY (id_operacion) REFERENCES operaciones_inventario(id_operacion)
+productos [1] -- [0..*] public.movimiento_inventarios; FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+uso_producto_atencions [0..1] -- [0..*] public.movimiento_inventarios; FOREIGN KEY (id_uso) REFERENCES uso_producto_atencions(id_uso)
+usuarios [1] -- [0..*] public.movimiento_inventarios; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+atenciones [0..1] -- [0..*] public.observaciones_registros; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion) ON DELETE SET NULL
+pacientes [1] -- [0..*] public.observaciones_registros; FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente) ON DELETE CASCADE
+procedimientos [0..1] -- [0..*] public.observaciones_registros; FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento) ON DELETE SET NULL
+usuarios [0..1] -- [0..*] public.observaciones_registros; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+usuarios [1] -- [0..*] public.operaciones_inventario; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+propietarios [0..1] -- [0..*] public.pacientes; FOREIGN KEY (id_propietario) REFERENCES propietarios(id_persona)
+razas [1] -- [0..*] public.pacientes; FOREIGN KEY (id_raza) REFERENCES razas(id_raza)
+atenciones [1] -- [0..*] public.pago_atencions; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+pagos [1] -- [0..*] public.pago_atencions; FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+pagos [1] -- [0..*] public.pago_ventas; FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+ventas [1] -- [0..*] public.pago_ventas; FOREIGN KEY (id_venta) REFERENCES ventas(id_venta)
+cierre_cajas [0..1] -- [0..*] public.pagos; FOREIGN KEY (id_cierre) REFERENCES cierre_cajas(id_cierre)
+cuentas [0..1] -- [0..*] public.pagos; FOREIGN KEY (id_cuenta) REFERENCES cuentas(id_cuenta)
+personas [0..1] -- [0..*] public.pagos; FOREIGN KEY (id_persona_pagador) REFERENCES personas(id_persona)
+atenciones [0..1] -- [0..*] public.pagos_paypal; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+pagos [0..1] -- [0..1] public.pagos_paypal; FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+usuarios [1] -- [0..*] public.pagos_paypal; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+especies [0..1] -- [0..*] public.paquetes; FOREIGN KEY (id_especie_promocion) REFERENCES especies(id_especie)
+atenciones [1] -- [0..*] public.participacion_atencions; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+profesionales [1] -- [0..*] public.participacion_atencions; FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+atencion_veterinarias [1] -- [0..*] public.procedimientos; FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+profesionales [1] -- [0..*] public.profesional_servicio; FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+servicios [1] -- [0..*] public.profesional_servicio; FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+personas [1] -- [0..1] public.profesionales; FOREIGN KEY (id_persona) REFERENCES personas(id_persona)
+personas [1] -- [0..1] public.propietarios; FOREIGN KEY (id_persona) REFERENCES personas(id_persona)
+especies [1] -- [0..*] public.razas; FOREIGN KEY (id_especie) REFERENCES especies(id_especie)
+atencion_veterinarias [1] -- [0..*] public.recetas; FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+atenciones [0..1] -- [0..*] public.recordatorios; FOREIGN KEY (id_atencion_origen) REFERENCES atenciones(id_atencion)
+citas [0..1] -- [0..*] public.recordatorios; FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+pacientes [1] -- [0..*] public.recordatorios; FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+profesionales [0..1] -- [0..*] public.recordatorios; FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona) ON DELETE SET NULL
+servicios [0..1] -- [0..*] public.recordatorios; FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+usuarios [0..1] -- [0..*] public.registro_accesos; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+atencion_veterinarias [1] -- [0..*] public.registro_signos_vitales; FOREIGN KEY (id_atencion) REFERENCES atencion_veterinarias(id_atencion)
+permisos [1] -- [0..*] public.rol_permiso; FOREIGN KEY (id_permiso) REFERENCES permisos(id_permiso)
+roles [1] -- [0..*] public.rol_permiso; FOREIGN KEY (id_rol) REFERENCES roles(id_rol)
+internaciones [1] -- [0..*] public.seguimiento_internaciones; FOREIGN KEY (id_internacion) REFERENCES internaciones(id_internacion)
+profesionales [1] -- [0..*] public.seguimiento_internaciones; FOREIGN KEY (id_profesional) REFERENCES profesionales(id_persona)
+citas [1] -- [0..1] public.servicio_domicilios; FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+profesionales [0..1] -- [0..*] public.servicio_domicilios; FOREIGN KEY (id_responsable) REFERENCES profesionales(id_persona)
+vehiculos [0..1] -- [0..*] public.servicio_domicilios; FOREIGN KEY (id_vehiculo) REFERENCES vehiculos(id_vehiculo)
+atenciones [0..1] -- [0..1] public.sesiones_suscripcion; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+citas [0..1] -- [0..1] public.sesiones_suscripcion; FOREIGN KEY (id_cita) REFERENCES citas(id_cita)
+profesionales [1] -- [0..*] public.sesiones_suscripcion; FOREIGN KEY (id_profesional_propuesto) REFERENCES profesionales(id_persona)
+servicios [1] -- [0..*] public.sesiones_suscripcion; FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+suscripciones [1] -- [0..*] public.sesiones_suscripcion; FOREIGN KEY (id_suscripcion) REFERENCES suscripciones(id_suscripcion)
+cargos [0..1] -- [0..1] public.suscripciones; FOREIGN KEY (id_cargo) REFERENCES cargos(id_cargo)
+pacientes [1] -- [0..*] public.suscripciones; FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+pagos [0..1] -- [0..1] public.suscripciones; FOREIGN KEY (id_pago) REFERENCES pagos(id_pago)
+paquetes [1] -- [0..*] public.suscripciones; FOREIGN KEY (id_paquete) REFERENCES paquetes(id_paquete)
+propietarios [0..1] -- [0..*] public.suscripciones; FOREIGN KEY (id_propietario) REFERENCES propietarios(id_persona)
+suscripciones [0..1] -- [0..*] public.suscripciones; FOREIGN KEY (id_suscripcion_anterior) REFERENCES suscripciones(id_suscripcion)
+usuarios [0..1] -- [0..*] public.suscripciones; FOREIGN KEY (id_usuario_descarte) REFERENCES usuarios(id_usuario)
+especies [1] -- [0..*] public.tarifas_servicio_especie; FOREIGN KEY (id_especie) REFERENCES especies(id_especie)
+servicios [1] -- [0..*] public.tarifas_servicio_especie; FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+especies [1] -- [0..*] public.tiempos_estimados; FOREIGN KEY (id_especie) REFERENCES especies(id_especie)
+servicios [1] -- [0..*] public.tiempos_estimados; FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+pacientes [1] -- [0..*] public.tratamientos; FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente)
+atenciones [1] -- [0..*] public.uso_producto_atencions; FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+productos [1] -- [0..*] public.uso_producto_atencions; FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+roles [1] -- [0..*] public.usuario_rol; FOREIGN KEY (id_rol) REFERENCES roles(id_rol) ON DELETE CASCADE
+usuarios [1] -- [0..*] public.usuario_rol; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
+personas [1] -- [0..1] public.usuarios; FOREIGN KEY (id_persona) REFERENCES personas(id_persona)
+procedimientos [1] -- [0..1] public.vacunaciones; FOREIGN KEY (id_procedimiento) REFERENCES procedimientos(id_procedimiento)
+administracion_medicamentos [1] -- [0..1] public.vacunaciones; FOREIGN KEY (id_uso) REFERENCES administracion_medicamentos(id_uso)
+propietarios [0..1] -- [0..*] public.ventas; FOREIGN KEY (id_propietario) REFERENCES propietarios(id_persona)
+usuarios [1] -- [0..*] public.ventas; FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+
+COLUMNAS A?ADIDAS RESPECTO DE veterinaria_backup_c4 EN 5432
+atencion_servicios.id_sesion_suscripcion
+atencion_servicios.motivo_cortesia
+contratos_suscripcion.id_contrato
+contratos_suscripcion.id_suscripcion
+contratos_suscripcion.fecha_emision
+contratos_suscripcion.fecha_aceptacion
+contratos_suscripcion.id_persona_acepta
+contratos_suscripcion.condiciones
+contratos_suscripcion.archivo_pdf
+contratos_suscripcion.archivo_firmado
+pagos.id_persona_pagador
+paquetes.tipo_paquete
+paquetes.frecuencia_dias
+servicios.es_banio
+sesiones_suscripcion.id_sesion
+sesiones_suscripcion.id_suscripcion
+sesiones_suscripcion.id_servicio
+sesiones_suscripcion.id_cita
+sesiones_suscripcion.id_atencion
+sesiones_suscripcion.numero_sesion
+sesiones_suscripcion.fecha_programada_original
+sesiones_suscripcion.fecha_limite
+sesiones_suscripcion.estado
+sesiones_suscripcion.responsabilidad
+sesiones_suscripcion.motivo
+sesiones_suscripcion.fecha_solicitud_reprogramacion
+sesiones_suscripcion.id_profesional_propuesto
+suscripciones.arquitectura_imp01
+suscripciones.id_propietario
+suscripciones.fecha_contratacion
+suscripciones.fecha_pago
+suscripciones.inicio_programado
+suscripciones.fecha_finalizacion
+suscripciones.precio_banio
+suscripciones.descuento_porcentaje
+suscripciones.precio_final
+suscripciones.precio_manual
+suscripciones.renovacion_automatica
+suscripciones.tipo_renovacion
+suscripciones.hora_habitual
+suscripciones.dia_habitual
+suscripciones.id_suscripcion_anterior
+suscripciones.id_cargo
+suscripciones.periodo_efectivo
+suscripciones.fecha_propuesta
+suscripciones.fecha_descarte
+suscripciones.id_usuario_descarte
+suscripciones.motivo_descarte
+suscripciones.propuesta_huella
+suscripciones.referencia_demostracion
+suscripciones.id_pago
+
+FUNCIONES DE PROTECCION IMP01
+CREATE FUNCTION public.proteger_cobertura_cobro_imp01() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    IF TG_TABLE_NAME='atencion_servicios' THEN
+        IF OLD.id_sesion_suscripcion IS NOT NULL THEN
+            IF TG_OP='DELETE' THEN RAISE EXCEPTION 'No se elimina una cobertura contratada' USING ERRCODE='23514';
+            ELSIF ROW(NEW.id_atencion,NEW.id_servicio,NEW.cantidad,NEW.precio_unitario,NEW.descuento,NEW.id_sesion_suscripcion) IS DISTINCT FROM ROW(OLD.id_atencion,OLD.id_servicio,OLD.cantidad,OLD.precio_unitario,OLD.descuento,OLD.id_sesion_suscripcion) THEN
+                RAISE EXCEPTION 'La cobertura de la sesión no se modifica' USING ERRCODE='23514';
+            END IF;
+        END IF;
+    ELSIF TG_TABLE_NAME='cargos' THEN
+        IF EXISTS(SELECT 1 FROM suscripciones WHERE arquitectura_imp01 AND id_cargo=OLD.id_cargo) AND (ROW(NEW.id_cuenta,NEW.monto,NEW.descuento) IS DISTINCT FROM ROW(OLD.id_cuenta,OLD.monto,OLD.descuento) OR (NEW.estado NOT IN ('PENDIENTE','PAGADO') AND NOT (NEW.estado='ANULADO' AND NOT EXISTS(SELECT 1 FROM suscripciones WHERE id_cargo=OLD.id_cargo AND fecha_pago IS NOT NULL) AND NOT EXISTS(SELECT 1 FROM aplicacion_pagos WHERE id_cargo=OLD.id_cargo)))) THEN
+            RAISE EXCEPTION 'El cargo conserva el importe y titular contratados' USING ERRCODE='23514';
+        END IF;
+    ELSIF NEW.id_propietario IS DISTINCT FROM OLD.id_propietario AND EXISTS(SELECT 1 FROM cargos c JOIN suscripciones s USING(id_cargo) WHERE c.id_cuenta=OLD.id_cuenta AND s.arquitectura_imp01) THEN
+        RAISE EXCEPTION 'La cuenta de la suscripción conserva su propietario' USING ERRCODE='23514';
+    END IF;
+    IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+    RETURN NEW;
+END $$;
+
+CREATE FUNCTION public.proteger_condiciones_imp01() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    IF TG_TABLE_NAME='contratos_suscripcion' THEN
+        IF NEW.condiciones IS DISTINCT FROM OLD.condiciones OR NEW.id_suscripcion IS DISTINCT FROM OLD.id_suscripcion THEN
+            RAISE EXCEPTION 'Las condiciones históricas no se modifican' USING ERRCODE='23514';
+        END IF;
+    ELSIF TG_TABLE_NAME='sesiones_suscripcion' THEN
+        IF ROW(NEW.id_suscripcion,NEW.id_servicio,NEW.numero_sesion,NEW.fecha_programada_original,NEW.fecha_limite) IS DISTINCT FROM ROW(OLD.id_suscripcion,OLD.id_servicio,OLD.numero_sesion,OLD.fecha_programada_original,OLD.fecha_limite) THEN
+            RAISE EXCEPTION 'La identidad y programación original de la sesión son históricas' USING ERRCODE='23514';
+        END IF;
+    ELSIF OLD.arquitectura_imp01 THEN
+        IF ROW(NEW.arquitectura_imp01,NEW.id_paciente,NEW.id_propietario,NEW.id_paquete,NEW.inicio_programado,NEW.fecha_inicio,NEW.fecha_fin,NEW.precio_banio,NEW.descuento_porcentaje,NEW.precio_final,NEW.precio_manual,NEW.id_suscripcion_anterior) IS DISTINCT FROM ROW(OLD.arquitectura_imp01,OLD.id_paciente,OLD.id_propietario,OLD.id_paquete,OLD.inicio_programado,OLD.fecha_inicio,OLD.fecha_fin,OLD.precio_banio,OLD.descuento_porcentaje,OLD.precio_final,OLD.precio_manual,OLD.id_suscripcion_anterior) THEN
+            RAISE EXCEPTION 'El período contratado conserva sus condiciones originales' USING ERRCODE='23514';
+        END IF;
+        IF OLD.id_cargo IS NOT NULL AND NEW.id_cargo IS DISTINCT FROM OLD.id_cargo THEN
+            RAISE EXCEPTION 'El cargo asociado se conserva' USING ERRCODE='23514';
+        END IF;
+        IF OLD.fecha_pago IS NOT NULL AND ROW(NEW.fecha_pago,NEW.fecha_contratacion,NEW.id_pago) IS DISTINCT FROM ROW(OLD.fecha_pago,OLD.fecha_contratacion,OLD.id_pago) AND NOT (OLD.id_pago IS NULL AND NEW.id_pago IS NOT NULL AND NEW.fecha_pago=OLD.fecha_pago AND NEW.fecha_contratacion=OLD.fecha_contratacion) THEN
+            RAISE EXCEPTION 'El pago contractual se conserva' USING ERRCODE='23514';
+        END IF;
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE FUNCTION public.proteger_pago_completo_imp01() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE s record; p record; total numeric;
+BEGIN
+    IF TG_TABLE_NAME='aplicacion_pagos' THEN
+        IF TG_OP='UPDATE' AND EXISTS(SELECT 1 FROM suscripciones WHERE arquitectura_imp01 AND id_cargo=OLD.id_cargo) THEN
+            RAISE EXCEPTION 'No se reasigna ni modifica el pago contractual' USING ERRCODE='23514';
+        END IF;
+        IF TG_OP='DELETE' THEN
+            IF EXISTS(SELECT 1 FROM suscripciones WHERE arquitectura_imp01 AND id_cargo=OLD.id_cargo) THEN
+                RAISE EXCEPTION 'No se elimina el pago contractual' USING ERRCODE='23514';
+            END IF;
+            RETURN OLD;
+        END IF;
+        SELECT * INTO s FROM suscripciones WHERE arquitectura_imp01 AND id_cargo=NEW.id_cargo;
+        IF FOUND THEN
+            SELECT * INTO p FROM pagos WHERE id_pago=NEW.id_pago;
+            SELECT coalesce(sum(monto),0) INTO total FROM detalle_pagos WHERE id_pago=NEW.id_pago;
+            IF TG_OP <> 'INSERT' OR s.estado='DESCARTADA' OR p.es_anticipo OR p.estado IS DISTINCT FROM 'COMPLETADO'
+               OR p.id_cuenta IS DISTINCT FROM (SELECT id_cuenta FROM cargos WHERE id_cargo=NEW.id_cargo)
+               OR p.id_persona_pagador IS NULL OR NEW.monto_aplicado<>s.precio_final OR total<>s.precio_final
+               OR EXISTS(SELECT 1 FROM aplicacion_pagos WHERE id_cargo=NEW.id_cargo OR id_pago=NEW.id_pago)
+               OR EXISTS(SELECT 1 FROM pago_atencions WHERE id_pago=NEW.id_pago)
+               OR EXISTS(SELECT 1 FROM pago_ventas WHERE id_pago=NEW.id_pago) THEN
+                RAISE EXCEPTION 'La suscripción exige un único pago completo, sin anticipos' USING ERRCODE='23514';
+            END IF;
+        END IF;
+    ELSIF TG_TABLE_NAME='pagos' THEN
+        IF EXISTS(SELECT 1 FROM suscripciones WHERE arquitectura_imp01 AND id_pago=OLD.id_pago) AND
+           (TG_OP='DELETE' OR ROW(NEW.estado,NEW.es_anticipo,NEW.id_cuenta,NEW.id_persona_pagador) IS DISTINCT FROM ROW(OLD.estado,OLD.es_anticipo,OLD.id_cuenta,OLD.id_persona_pagador)) THEN
+            RAISE EXCEPTION 'No se altera un recibo contractual pagado' USING ERRCODE='23514';
+        END IF;
+    ELSE
+        IF TG_OP <> 'INSERT' AND EXISTS(SELECT 1 FROM suscripciones WHERE arquitectura_imp01 AND id_pago=OLD.id_pago) THEN
+            RAISE EXCEPTION 'Los medios del pago contractual no se modifican' USING ERRCODE='23514';
+        END IF;
+        IF TG_OP <> 'DELETE' AND EXISTS(SELECT 1 FROM suscripciones WHERE arquitectura_imp01 AND id_pago=NEW.id_pago) THEN
+            RAISE EXCEPTION 'No se agregan medios a un pago contractual' USING ERRCODE='23514';
+        END IF;
+    END IF;
+    IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+    RETURN NEW;
+END $$;
