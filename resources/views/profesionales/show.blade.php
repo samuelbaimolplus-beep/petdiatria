@@ -289,7 +289,11 @@
                     @endif
                     @php
                         $asignadosIds = $profesional->servicios->pluck('id_servicio')->all();
+                          $esEstetico = $profesional->esEstetico();
                     @endphp
+                      @if ($esEstetico)
+                          <p class="text-sm text-slate-600">Puedes ajustar los servicios de estética habilitados para este profesional. En cada cita se eligen los servicios que realizará.</p>
+                      @endif
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto p-2 border border-slate-100 rounded-xl">
                         @foreach ($todosServicios as $srv)
                             <label class="p-3 border border-slate-200/80 rounded-xl hover:bg-slate-50/75 cursor-pointer flex items-start gap-3 transition-colors">

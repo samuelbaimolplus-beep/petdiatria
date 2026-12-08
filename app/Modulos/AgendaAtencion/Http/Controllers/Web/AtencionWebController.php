@@ -280,6 +280,9 @@ class AtencionWebController extends Controller
             throw ValidationException::withMessages(['producto_usado' => 'Inicia la atención antes de registrar productos utilizados.']);
         }
 
+        if ($validated['tipo_atencion'] === 'ESTETICA') {
+            \App\Modulos\ClientesMascotas\Models\Especie::validarEstetica(Paciente::with('raza.especie')->findOrFail($validated['id_paciente'])->raza?->especie);
+        }
         if ($validated['tipo_atencion'] === 'ESTETICA' && empty($validated['servicios']) && empty($validated['id_promocion'])) {
             throw ValidationException::withMessages(['servicios' => 'Seleccione un servicio o una promoción para la atención estética.']);
         }
@@ -317,6 +320,7 @@ class AtencionWebController extends Controller
                     $servicioModel = $servicioCitado ? Servicio::findOrFail($srvInput['id_servicio']) : app(ServicioParaAtencion::class)->obtenerActivo(
                         (int) $srvInput['id_servicio'], "servicios.{$indice}.id_servicio"
                     );
+                    $servicioModel->validarEspecie(Paciente::findOrFail($validated['id_paciente'])->raza?->especie, "servicios.{$indice}.id_servicio");
                     if ($validated['tipo_atencion'] === 'ESTETICA' && $servicioModel->categoria !== 'ESTETICA') {
                         throw ValidationException::withMessages(["servicios.{$indice}.id_servicio" => 'Seleccione un servicio estético para esta atención.']);
                     }
@@ -489,6 +493,7 @@ class AtencionWebController extends Controller
                 ['fecha_apertura' => now()->toDateString()]
             );
             $servicio = Servicio::findOrFail($v['id_servicio']);
+            $servicio->validarEspecie($paciente->raza?->especie, 'id_servicio');
             $precio = $servicio->precioParaEspecie($paciente->raza?->id_especie);
             $atencion = Atencion::create(['id_paciente' => $paciente->id_paciente, 'id_cita' => null, 'fecha_hora_inicio' => now(), 'estado' => 'EN_CURSO', 'es_urgencia' => true, 'motivo_urgencia' => $v['motivo_urgencia'], 'total_final' => $precio, 'observaciones' => $usuario->canWriteClinical() ? ($v['observaciones'] ?? null) : null]);
             ParticipacionAtencion::create(['id_atencion' => $atencion->id_atencion, 'id_profesional' => $v['id_profesional'], 'rol_atencion' => 'PRINCIPAL']);
@@ -742,6 +747,7 @@ class AtencionWebController extends Controller
 
             $cantidad = (int) $validated['cantidad'];
             $servicioModel = app(ServicioParaAtencion::class)->obtenerActivo((int) $validated['id_servicio']);
+            $servicioModel->validarEspecie($atencion->paciente?->raza?->especie, 'id_servicio');
             $linea = [
                 'id_atencion' => $atencion->id_atencion,
                 'id_servicio' => $servicioModel->id_servicio,

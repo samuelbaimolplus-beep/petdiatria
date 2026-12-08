@@ -2,6 +2,7 @@
 
 namespace App\Modulos\ServiciosProfesionales\Models;
 
+use App\Modulos\ClientesMascotas\Models\Especie;
 use App\Modulos\AgendaAtencion\Models\AtencionServicio;
 use App\Modulos\AgendaAtencion\Models\DetalleCita;
 use App\Modulos\AgendaAtencion\Models\Recordatorio;
@@ -19,6 +20,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Servicio extends Model
 {
     use HasFactory;
+
+    public function validarEspecie(?Especie $especie, string $campo = 'id_paciente'): void
+    {
+        if ($this->categoria === 'ESTETICA') {
+            Especie::validarEstetica($especie, $campo);
+        }
+    }
 
     public function scopeEsteticaDomicilio(Builder $query): Builder
     {

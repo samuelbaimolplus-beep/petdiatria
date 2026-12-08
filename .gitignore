@@ -14,6 +14,7 @@
 .env.production
 .env.*
 !.env.example
+!.env.render.example
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml

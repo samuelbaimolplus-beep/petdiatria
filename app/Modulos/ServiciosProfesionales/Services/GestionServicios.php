@@ -4,6 +4,7 @@ namespace App\Modulos\ServiciosProfesionales\Services;
 
 use App\Modulos\AdministracionSeguridad\Services\AuditService;
 use App\Modulos\ClientesMascotas\Models\Raza;
+use App\Modulos\ClientesMascotas\Models\Especie;
 use App\Modulos\InventarioProductos\Services\AccesoInventario;
 use App\Modulos\ServiciosProfesionales\Models\AjusteTiempoRaza;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
@@ -29,6 +30,9 @@ class GestionServicios
             $s = $actual ? Servicio::whereKey($actual->id_servicio)->lockForUpdate()->firstOrFail() : new Servicio;
             $antes = $s->exists ? $s->toArray() : null;
             $s->fill(array_diff_key($v, array_flip(['duracion_minutos_defecto', 'id_especie_defecto'])))->save();
+            if (! $actual && $s->categoria === 'ESTETICA') {
+                app(HabilitarServiciosEstetica::class)->habilitarNuevoServicio($s);
+            }
             if (! $actual) {
                 $this->regla($s, ['id_especie' => $v['id_especie_defecto'], 'duracion_minutos' => $v['duracion_minutos_defecto']]);
             }
@@ -50,6 +54,7 @@ class GestionServicios
 
         return DB::transaction(function () use ($servicio, $v, $actual, $datos) {
             Servicio::whereKey($servicio->id_servicio)->lockForUpdate()->firstOrFail();
+            $servicio->validarEspecie(Especie::find($v['id_especie']), 'id_especie');
             if ($actual && (int) $actual->id_servicio !== (int) $servicio->id_servicio) {
                 abort(404);
             }

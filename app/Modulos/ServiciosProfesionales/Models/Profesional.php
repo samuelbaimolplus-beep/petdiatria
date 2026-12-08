@@ -23,9 +23,20 @@ class Profesional extends Model
 {
     use HasFactory;
 
+    public function esEstetico(): bool
+    {
+        $especialidad = Str::lower(Str::ascii((string) $this->especialidad));
+
+        return (bool) preg_match('/\b(?:estetic[oa]s?|peluquer\w*|groom\w*)\b/', $especialidad)
+            || $this->servicios()->where('categoria', 'ESTETICA')->exists();
+    }
+
     /** Respeta las especies nombradas expresamente en la especialidad. */
     public function atiendeEspecie(string $especie): bool
     {
+        if ($this->esEstetico()) {
+            return (new \App\Modulos\ClientesMascotas\Models\Especie(['nombre' => $especie]))->admiteEstetica();
+        }
         $patrones = [
             'perro' => '/\b(?:canin[oa]s?|perr[oa]s?)\b/',
             'gato' => '/\b(?:felin[oa]s?|gat[oa]s?)\b/',

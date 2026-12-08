@@ -3,6 +3,8 @@
 namespace App\Modulos\ServiciosEspeciales\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Modulos\AgendaAtencion\Models\Atencion;
+use App\Modulos\ClientesMascotas\Models\Especie;
 use App\Modulos\ServiciosEspeciales\Http\Resources\AtencionEsteticaResource;
 use App\Modulos\ServiciosEspeciales\Models\AtencionEstetica;
 use Illuminate\Http\JsonResponse;
@@ -45,6 +47,7 @@ class AtencionEsteticaController extends Controller
             'caracteristicas_observadas' => ['nullable', 'string'],
         ]);
 
+        Especie::validarEstetica(Atencion::findOrFail($validated['id_atencion'])->paciente?->raza?->especie, 'id_atencion');
         $atencionEstetica = AtencionEstetica::create($validated);
 
         return new AtencionEsteticaResource($atencionEstetica);
@@ -62,6 +65,9 @@ class AtencionEsteticaController extends Controller
             'caracteristicas_observadas' => ['nullable', 'string'],
         ]);
 
+        if (isset($validated['id_atencion']) && (int) $validated['id_atencion'] !== (int) $atencionEstetica->id_atencion) {
+            Especie::validarEstetica(Atencion::findOrFail($validated['id_atencion'])->paciente?->raza?->especie, 'id_atencion');
+        }
         $atencionEstetica->update($validated);
 
         return new AtencionEsteticaResource($atencionEstetica);

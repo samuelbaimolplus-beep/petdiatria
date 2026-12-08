@@ -3,6 +3,7 @@
 namespace App\Modulos\AgendaAtencion\Services;
 
 use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ServiciosProfesionales\Models\Servicio;
 use App\Modulos\ServiciosProfesionales\Models\TiempoEstimado;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -12,7 +13,10 @@ class DuracionCita
     /** Devuelve minutos por servicio; ante reglas ambiguas o datos faltantes no adivina. */
     public function calcular(int $pacienteId, array $servicios): array
     {
-        $paciente = Paciente::with('raza')->findOrFail($pacienteId);
+        $paciente = Paciente::with('raza.especie')->findOrFail($pacienteId);
+        foreach (Servicio::whereIn('id_servicio', $servicios)->get() as $servicio) {
+            $servicio->validarEspecie($paciente->raza?->especie);
+        }
         $peso = DB::table('registro_signos_vitales as r')
             ->join('atenciones as a', 'a.id_atencion', '=', 'r.id_atencion')
             ->where('a.id_paciente', $pacienteId)->whereNotNull('r.peso')

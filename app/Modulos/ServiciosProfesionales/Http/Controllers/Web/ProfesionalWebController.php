@@ -14,6 +14,7 @@ use App\Modulos\ServiciosEspeciales\Models\Paquete;
 use App\Modulos\ServiciosProfesionales\Models\HorarioProfesional;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
+use App\Modulos\ServiciosProfesionales\Services\HabilitarServiciosEstetica;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,10 +55,19 @@ class ProfesionalWebController extends Controller
         }
         $domicilio = $contexto === 'servicio_domicilio' || $request->boolean('domicilio');
         $tipo = $domicilio ? 'ESTETICA' : ($datos['tipo'] ?? null);
-        $compatible = function ($query) use ($especie, $tipo, $domicilio) {
+        $admiteEstetica = $paciente->raza?->especie?->admiteEstetica() ?? false;
+        if (! $admiteEstetica && ($tipo === 'ESTETICA' || Servicio::whereIn('id_servicio', $servicios)->where('categoria', 'ESTETICA')->exists())) {
+            return response()->json(['profesionales' => [], 'mensaje' => 'Los servicios de estética solo están disponibles para perros y gatos, de cualquier raza.'])
+                ->header('Cache-Control', 'private, no-store');
+        }
+        $compatible = function ($query) use ($especie, $tipo, $domicilio, $admiteEstetica) {
             $query->where('servicios.estado', 'ACTIVO')
                 ->where(fn ($q) => $q->whereNull('profesional_servicio.estado')->orWhere('profesional_servicio.estado', '!=', 'INACTIVO'))
-                ->whereHas('tiemposEstimados', fn ($q) => $q->where('id_especie', $especie)->where('duracion_minutos', '>', 0));
+                ->where(fn ($q) => $q->where('categoria', 'ESTETICA')
+                    ->orWhereHas('tiemposEstimados', fn ($tiempo) => $tiempo->where('id_especie', $especie)->where('duracion_minutos', '>', 0)));
+            if (! $admiteEstetica) {
+                $query->where('categoria', '!=', 'ESTETICA');
+            }
             if ($tipo) {
                 $query->where('categoria', $tipo);
             }
@@ -297,9 +307,8 @@ class ProfesionalWebController extends Controller
                 'estado' => $validated['estado'],
             ]);
 
-            if (! empty($validated['servicios'])) {
-                $profesional->servicios()->sync($validated['servicios']);
-            }
+            app(HabilitarServiciosEstetica::class)->sincronizar($profesional, $validated['servicios'] ?? []);
+            app(HabilitarServiciosEstetica::class)->sincronizar($profesional);
 
             // Horarios semanales por defecto (Lunes a Viernes de 8:00 a 16:00)
             $dias = [1, 2, 3, 4, 5];
@@ -538,7 +547,7 @@ class ProfesionalWebController extends Controller
         DB::transaction(function () use ($profesional, $validated) {
             Profesional::whereKey($profesional->id_persona)->lockForUpdate()->firstOrFail();
             $antes = $profesional->servicios()->pluck('servicios.id_servicio')->all();
-            $profesional->servicios()->sync($validated['servicios'] ?? []);
+            app(HabilitarServiciosEstetica::class)->sincronizar($profesional, $validated['servicios'] ?? []);
             AuditService::log('ASIGNAR_SERVICIOS', 'PROFESIONALES', ['antes' => $antes, 'despues' => $validated['servicios'] ?? []], $profesional);
         });
 

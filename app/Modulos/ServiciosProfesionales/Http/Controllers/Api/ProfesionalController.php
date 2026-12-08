@@ -5,6 +5,7 @@ namespace App\Modulos\ServiciosProfesionales\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Modulos\ServiciosProfesionales\Http\Resources\ProfesionalResource;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
+use App\Modulos\ServiciosProfesionales\Services\HabilitarServiciosEstetica;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -47,6 +48,7 @@ class ProfesionalController extends Controller
         ]);
 
         $profesional = Profesional::create($validated);
+        app(HabilitarServiciosEstetica::class)->sincronizar($profesional);
 
         return new ProfesionalResource($profesional);
     }

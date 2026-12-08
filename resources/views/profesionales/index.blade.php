@@ -428,6 +428,7 @@
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Servicios Habilitados Iniciales</label>
+                            <p class="text-xs text-slate-500 mb-2">Los estéticos reciben automáticamente todos los servicios de estética para perros y gatos.</p>
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto p-2.5 border border-slate-100 rounded-xl bg-slate-50/50">
                                 @foreach ($serviciosDisponibles as $srv)
                                     <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:text-indigo-600 transition-colors">

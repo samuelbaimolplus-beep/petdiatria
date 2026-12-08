@@ -1,0 +1,109 @@
+# Desplegar La Petdiatria en Render con Neon
+
+El código ya incluye la imagen Docker, el Blueprint de Render, Apache, HTTPS, sesiones y caché en PostgreSQL, almacenamiento persistente y el programador de tareas. La base de origen es **petdiatria_revision11_imp01_correcciones_datos**, la misma utilizada para UML e IMP01. La configuración local `.env` se conserva.
+
+**Para tu servidor existente:** conserva `APP_URL`, `DB_URL` (o `DATABASE_URL`) y la `APP_KEY` que ya tenga configuradas en Render. El archivo privado `.env.render` contiene el correo, PayPal y los demás valores proporcionados; no incluye URL web ni URL de base de datos para evitar sobrescribir las existentes al importarlo. No se sube a Git ni entra en Docker. No hace falta crear otro servicio ni otra base si ya están preparados. Los pasos de creación siguientes también sirven para un entorno nuevo.
+
+## 1. Importar IMP01 en Neon
+
+Crea un proyecto PostgreSQL de Neon y una base vacía. En **Connect**, desactiva **Connection pooling** y copia la cadena directa, con `sslmode=require`. Debe tener esta forma:
+
+```text
+postgresql://USUARIO:CONTRASENA@ep-ENDPOINT.REGION.aws.neon.tech/neondb?sslmode=require
+```
+
+La base en Neon puede llamarse `neondb` o conservar el nombre de IMP01. Lo que debe coincidir es el esquema y los datos, no el nombre del servidor de destino. La herramienta exige un host de Neon y rechaza las conexiones `-pooler` para restaurar.
+
+Desde la raíz de esta carpeta, en PowerShell:
+
+```powershell
+Copy-Item deploy/neon.env.example .env.neon
+```
+
+Completa **NEON_DB_URL** en `.env.neon`. Este archivo queda fuera de Git y de la imagen Docker. No cambies `.env` para exportar.
+
+Ya se dejó un respaldo de la base actual en:
+
+```text
+storage/app/despliegue/imp01-neon.backup
+```
+
+Para importarlo y verificar los recuentos:
+
+```powershell
+php deploy/neon.php restaurar
+php deploy/neon.php verificar
+```
+
+La restauración solo se permite si el destino no contiene tablas; usa una transacción y no borra tablas existentes. El respaldo incluye registros, funciones, triggers, secuencias e historial de migraciones. Omite propietarios y permisos del servidor local, y los datos de sesiones, tokens de recuperación y caché. Se conservan sus tablas vacías. Requiere los clientes `pg_dump`, `pg_restore` y `psql` de PostgreSQL 17 o superior; si no están en PATH, completa `PG_BIN` en `.env.neon`.
+
+Si modificas la base local antes de subirla, genera otro respaldo con nombre nuevo:
+
+```powershell
+php deploy/neon.php exportar storage/app/despliegue/imp01-neon-actualizado.backup
+php deploy/neon.php restaurar storage/app/despliegue/imp01-neon-actualizado.backup
+```
+
+**No uses el respaldo antiguo `petdiatria-demo.backup` para este despliegue ni ejecutes `migrate:fresh` o seeders sobre la copia IMP01.** El respaldo actual ya contiene las migraciones aplicadas y las correcciones de IMP01. La importación se realiza una sola vez sobre un destino vacío.
+
+Referencia: [migrar PostgreSQL a Neon](https://neon.com/docs/import/migrate-from-postgres) y [conectar Laravel con Neon](https://neon.com/docs/guides/laravel).
+
+## 2. Completar las variables de Render
+
+El archivo [.env.render.example](../.env.render.example) sirve como lista para el panel **Environment** de Render. No debe reemplazar tu `.env` local.
+
+| Variable | Valor que debes introducir |
+| --- | --- |
+| `APP_URL` | URL HTTPS real del servicio, por ejemplo `https://petdiatria-xxxx.onrender.com` |
+| `APP_KEY` | Clave Laravel estable; puedes conservar la actual o generar una para el nuevo entorno con `php artisan key:generate --show` |
+| `DB_URL` | Cadena directa de Neon usada en el paso anterior |
+| `MAIL_HOST` | Servidor SMTP del proveedor de correo |
+| `MAIL_USERNAME` | Usuario SMTP |
+| `MAIL_PASSWORD` | Contraseña o contraseña de aplicación SMTP |
+| `MAIL_FROM_ADDRESS` | Remitente autorizado por el proveedor |
+
+El comando `key:generate --show` solo muestra una clave nueva; no modifica `.env`. Guarda la clave elegida y no la regeneres en cada despliegue. Si migras datos cifrados, conserva la clave que los cifró.
+
+El Blueprint define el resto: producción, depuración desactivada, zona horaria Bolivia, español, cookies seguras, TLS, sesiones y caché en Neon, logs en Render y ejecución síncrona de trabajos. El correo está preparado para SMTP con STARTTLS en el puerto 587. Si tu proveedor exige TLS implícito en 465, cambia `MAIL_SCHEME=smtps` y `MAIL_PORT=465`. El correo debe funcionar para enviar los códigos de verificación y recuperación.
+
+Opcionales:
+
+- `OPENAI_API_KEY`: dictado mediante el proveedor en la nube, cuando se utilice.
+- `PAYPAL_ENABLED`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_BOB_PER_USD`: integración **Sandbox** existente. Está desactivada por defecto. Para activarla, configura también el webhook de PayPal hacia `https://TU-DOMINIO/pagos/paypal/webhook`.
+- `DB_SSLROOTCERT`: si eliges `sslmode=verify-full`, el certificado raíz del sistema está en `/etc/ssl/certs/ca-certificates.crt` dentro del contenedor.
+
+No copies `DB_HOST=127.0.0.1`, credenciales locales ni rutas de Windows a Render. En las variables del panel no añadas comillas alrededor de los valores.
+
+## 3. Crear el servicio en Render
+
+Sube el código a un repositorio privado de GitHub/GitLab/Bitbucket, incluyendo `Dockerfile`, `.dockerignore`, `render.yaml`, `deploy/` y `.env.render.example`. Los secretos, respaldos y archivos de `storage/app` quedan excluidos de Git y Docker.
+
+En Render selecciona **New → Blueprint**, conecta el repositorio y usa `render.yaml`. El Blueprint pedirá las siete variables de la tabla. Si Render asigna una URL distinta a la prevista, corrige `APP_URL` en Environment y vuelve a desplegar. Puedes elegir un nombre de servicio propio antes de crear el Blueprint.
+
+Si reutilizas el servicio existente, no crees otro Blueprint: conserva su dominio y las variables de conexión. Configura el servicio para construir `./Dockerfile`, usa `/health` como Health Check Path y verifica que el disco persistente esté montado en `/var/www/html/storage/app`. Importa los demás valores del archivo privado `.env.render` solo después de comprobar que la clave coincide con la del servidor. El archivo no contiene `APP_URL`, `DB_URL` ni `DATABASE_URL`, por lo que esos valores se conservan. Si la base Neon existente ya contiene los datos correctos, omite la restauración; la herramienta rechaza destinos con tablas.
+
+El plan configurado es **Starter, de pago**, con un disco persistente de **1 GB** en `/var/www/html/storage/app`. Esto conserva fotos y documentos entre reinicios y despliegues. No se ha creado ni contratado ningún recurso. Render solo permite discos persistentes en servicios de pago; no cambies a Free manteniendo este Blueprint. Fuente: [discos persistentes de Render](https://render.com/docs/disks).
+
+El primer despliegue construye los recursos con Node 22, instala las dependencias PHP de producción y sirve únicamente `public/` mediante PHP 8.4 y Apache. El puerto se toma de `PORT`. El chequeo de salud usa `/health`. `deploy/start.sh` valida la configuración y el esquema antes de arrancar; si falta algo, deja un mensaje concreto en los logs y termina.
+
+No hace falta escribir Build Command o Start Command en Render: se usan los del Dockerfile. La sincronización automática de nuevos commits está desactivada; para actualizar usa **Manual Deploy → Deploy latest commit**. Referencias: [Docker en Render](https://render.com/docs/docker) y [Blueprint](https://render.com/docs/blueprint-spec).
+
+## 4. Verificar después de desplegar
+
+Abre `/health`: debe responder `OK`. Comprueba después el inicio de sesión, citas, lista de estéticos, carga de una foto y correo de verificación. En **Shell** de Render puedes ejecutar:
+
+```sh
+php artisan deploy:check
+php artisan migrate:status
+php artisan schedule:list
+```
+
+`deploy:check` no modifica registros. El programador `schedule:work` se ejecuta dentro del contenedor con Supervisor; incluye el cierre de sesiones inactivas y la rutina clínica diaria. No necesitas crear otro cron en Render. `QUEUE_CONNECTION=sync` procesa los trabajos en la petición; cambiarla requiere configurar un worker.
+
+El arranque **no restaura datos, ejecuta seeders ni aplica migraciones**. Para una actualización futura que sí incluya migraciones nuevas, respalda Neon y ejecuta de forma controlada `php artisan migrate --force` en el Shell antes de habilitar el código que las requiera.
+
+Las fotos, logos y adjuntos existentes son archivos separados del respaldo PostgreSQL. Si necesitas trasladarlos, copia `storage/app/public` y `storage/app/private` al mismo lugar del disco persistente de Render mediante un canal privado; Neon no almacena estos archivos. Las cargas nuevas se guardarán automáticamente en ese disco.
+
+En esta copia se detectó una referencia a un PDF de laboratorio que no está en los archivos locales: `estudios/1/w1NZnt3du8UksXeLLec1gvveYi1WGW35Y5TsblvA.pdf`. Si necesitas conservar ese documento, recupéralo del servidor o respaldo que lo contiene. La referencia se conserva en la base exportada.
+
+La herramienta `php deploy/neon.php` requiere los clientes de PostgreSQL en la computadora desde la que hagas la importación. La imagen web no incluye `pg_dump`; para respaldar Neon usa una exportación desde esa computadora o las funciones de recuperación disponibles en tu proyecto Neon.

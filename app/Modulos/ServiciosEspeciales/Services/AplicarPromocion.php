@@ -3,6 +3,7 @@
 namespace App\Modulos\ServiciosEspeciales\Services;
 
 use App\Modulos\CajaPagos\Services\Moneda;
+use App\Modulos\ClientesMascotas\Models\Especie;
 use App\Modulos\ServiciosEspeciales\Models\Paquete;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
@@ -26,6 +27,11 @@ class AplicarPromocion
 
         if ($estetica && $detalles->contains(fn ($d) => $d->servicio->categoria !== 'ESTETICA')) {
             throw ValidationException::withMessages(['id_promocion' => 'Para una atención estética, seleccione un combo de servicios estéticos.']);
+        }
+
+        $especieModel = Especie::find($especie);
+        foreach ($detalles as $detalle) {
+            $detalle->servicio->validarEspecie($especieModel, 'id_promocion');
         }
 
         $filas = $detalles->map(fn ($d) => [
