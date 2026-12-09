@@ -1,10 +1,14 @@
 <x-layout title="Clientes y Mascotas — La Petdiatría">
+    @php
+        $cuentasDisponibles = \App\Modulos\AdministracionSeguridad\Models\Usuario::tiposDisponibles();
+        $puedeReutilizar = app(\App\Modulos\ClientesMascotas\Services\RegistrarCuentaCliente::class)->puedeReutilizar(auth()->user());
+    @endphp
     @if(auth()->user()->hasRole(['SUPER_ADMIN', 'ADMIN', 'RECEPCION']))
         <a href="{{ route('mascotas.provisional') }}" class="inline-flex rounded-lg border bg-white px-3 py-2 text-sm font-semibold">Registrar mascota sin propietario <x-cu-marker code="CU06" /></a>
     @endif
     <div
         x-data="{
-            clientModalOpen: {{ $errors->has('documento') || $errors->has('nombre') || $errors->has('apellido1') ? 'true' : 'false' }},
+            clientModalOpen: {{ $errors->has('documento') || $errors->has('nombre') || $errors->has('apellido1') || $errors->has('nombre_usuario') || $errors->has('seleccion') || $errors->has('confirmar_cambios') || $errors->has('email') || $errors->has('telefono') ? 'true' : 'false' }},
             isEditing: {{ old('_is_editing') ? 'true' : 'false' }},
             modalTitle: 'Registrar propietario',
             formAction: @js(old('_form_action', route('clientes.store'))),
@@ -19,8 +23,56 @@
                 email: @js(old('email', '')),
                 direccion: @js(old('direccion', '')),
             },
+            buscarAbierto: false,
+            carnetBusqueda: '',
+            errorBusqueda: '',
+            buscando: false,
+            seleccion: @js(old('seleccion', '')),
+            datosOriginales: @js($datosIdentidad),
+            crearCuenta: @js((bool) old('crear_cuenta')),
+            confirmarCambios: false,
+            get cambiosIdentidad() {
+                const nombres = { documento: 'Carnet', nombre: 'Nombres', apellido1: 'Primer apellido', apellido2: 'Segundo apellido', telefono: 'Teléfono', email: 'Correo', direccion: 'Dirección' };
+                return Object.entries(this.datosOriginales).filter(([campo, antes]) =>
+                    (this.clientFormData[campo] || '').trim() !== (antes || '').trim()
+                ).map(([campo, antes]) => ({ campo, etiqueta: nombres[campo], antes, despues: this.clientFormData[campo] }));
+            },
+            cancelarSeleccion() {
+                this.openCreate();
+                this.$nextTick(() => this.$refs.documentoCliente?.focus());
+            },
+            async buscarPersona() {
+                this.errorBusqueda = '';
+                this.buscando = true;
+                try {
+                    const respuesta = await fetch(@js(route('clientes.buscar-persona')), {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+                        body: JSON.stringify({ documento: this.carnetBusqueda }),
+                    });
+                    const resultado = await respuesta.json();
+                    if (!respuesta.ok) throw new Error(resultado.errors?.documento?.[0] || resultado.message);
+                    this.datosOriginales = resultado.datos;
+                    this.clientFormData = { ...this.clientFormData, ...resultado.datos };
+                    this.seleccion = resultado.seleccion;
+                    this.crearCuenta = true;
+                    this.confirmarCambios = false;
+                    this.buscarAbierto = false;
+                } catch (error) {
+                    this.errorBusqueda = error.message || 'No se pudo completar la búsqueda.';
+                } finally {
+                    this.buscando = false;
+                }
+            },
             openCreate() {
                 this.isEditing = false;
+                this.seleccion = '';
+                this.datosOriginales = {};
+                this.buscarAbierto = false;
+                this.errorBusqueda = '';
+                this.carnetBusqueda = '';
+                this.crearCuenta = false;
+                this.confirmarCambios = false;
                 this.modalTitle = 'Registrar propietario';
                 this.formAction = '{{ route('clientes.store') }}';
                 this.formMethod = 'POST';
@@ -379,11 +431,34 @@
                         </template>
 
                         <div class="p-6 space-y-4">
+                            @if ($puedeReutilizar)
+                                <div x-show="!isEditing" class="space-y-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                                    <button type="button" x-show="!seleccion" @click="buscarAbierto = !buscarAbierto; $nextTick(() => $refs.carnetBusqueda?.focus())"
+                                        :aria-expanded="buscarAbierto" class="min-h-10 text-sm font-semibold text-primary-700 dark:text-primary-300">Utilizar datos existentes</button>
+                                    <div x-show="buscarAbierto && !seleccion" x-cloak class="flex flex-wrap items-end gap-2">
+                                        <label class="min-w-0 flex-1 text-sm font-medium">Carnet del personal
+                                            <x-input x-ref="carnetBusqueda" x-model="carnetBusqueda" maxlength="20" @keydown.enter.prevent="buscarPersona()" />
+                                        </label>
+                                        <x-button type="button" @click="buscarPersona()" x-bind:disabled="buscando">Buscar persona</x-button>
+                                    </div>
+                                    <p x-show="errorBusqueda" role="alert" class="text-sm text-rose-700 dark:text-rose-300" x-text="errorBusqueda"></p>
+                                    <div x-show="seleccion" x-cloak class="space-y-2 text-sm">
+                                        <p>Revisa la identidad encontrada y los datos que se usarán para crear la cuenta CLIENTE.</p>
+                                        <button type="button" @click="cancelarSeleccion()" class="min-h-9 font-semibold text-primary-700 dark:text-primary-300">Cancelar selección</button>
+                                    </div>
+                                    <input type="hidden" name="seleccion" :value="seleccion" :disabled="isEditing">
+                                </div>
+                            @endif
+                            @foreach (['seleccion', 'confirmar_cambios'] as $campo)
+                                @error($campo)<p role="alert" class="text-sm text-rose-700 dark:text-rose-300">{{ $message }}</p>@enderror
+                            @endforeach
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <x-field label="Documento de Identidad (CI)" :error="$errors->first('documento')" required>
                                     <x-input
                                         type="text"
                                         name="documento"
+                                        x-ref="documentoCliente"
                                         x-model="clientFormData.documento"
                                         placeholder="Ej. 12345678"
                                         required
@@ -455,6 +530,37 @@
                                     </x-field>
                                 </div>
                             </div>
+                            @if ($cuentasDisponibles)
+                                <div x-show="!isEditing" class="space-y-3">
+                                    <label x-show="!seleccion" class="flex min-h-10 items-center gap-2 text-sm">
+                                        <input type="checkbox" name="crear_cuenta" value="1" x-model="crearCuenta" :disabled="isEditing"> Crear cuenta web de cliente
+                                    </label>
+                                    <div x-show="crearCuenta || seleccion" x-cloak>
+                                        <x-field label="Nombre de usuario del cliente" :error="$errors->first('nombre_usuario')" required>
+                                            <x-input name="nombre_usuario" value="{{ old('nombre_usuario') }}" autocomplete="off"
+                                                x-bind:disabled="isEditing || !(crearCuenta || seleccion)" x-bind:required="!isEditing && (crearCuenta || !!seleccion)" />
+                                        </x-field>
+                                        <p class="mt-1 text-sm">El cliente recibirá un enlace para elegir su contraseña.</p>
+                                    </div>
+                                </div>
+                            @endif
+                            @if ($puedeReutilizar)
+                                <fieldset x-show="!isEditing && seleccion && cambiosIdentidad.length" x-cloak class="space-y-2 rounded-xl border border-amber-300 p-3 text-sm">
+                                    <legend class="px-1 font-semibold">Cambios en la identidad compartida</legend>
+                                    <p>Los cambios se reflejarán en los perfiles vinculados. El correo de acceso de la cuenta interna conserva su dirección anterior.</p>
+                                    <ul class="space-y-1">
+                                        <template x-for="cambio in cambiosIdentidad" :key="cambio.campo">
+                                            <li class="break-words"><strong x-text="cambio.etiqueta"></strong>
+                                                <span x-text="cambio.antes || 'Sin dato'"></span> → <span x-text="cambio.despues || 'Sin dato'"></span></li>
+                                        </template>
+                                    </ul>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" name="confirmar_cambios" value="1" x-model="confirmarCambios"
+                                            :disabled="isEditing || !seleccion" :required="!isEditing && !!seleccion && cambiosIdentidad.length > 0">
+                                        Confirmo los cambios en los datos compartidos
+                                    </label>
+                                </fieldset>
+                            @endif
                         </div>
 
                         <!-- Pie del Modal -->

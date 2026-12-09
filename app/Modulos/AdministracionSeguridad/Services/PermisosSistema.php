@@ -90,6 +90,9 @@ class PermisosSistema
 
     public static function rolesEfectivos(Usuario $usuario): Collection
     {
+        if ($usuario->esCliente()) {
+            return new Collection;
+        }
         if (self::enSimulacion($usuario)) {
             $rol = self::rolSimulado($usuario);
 

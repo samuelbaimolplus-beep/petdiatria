@@ -67,6 +67,9 @@ class UsuarioWebController extends Controller
             $query->where('estado', $estado);
         }
 
+        if (Usuario::tiposDisponibles() && in_array($request->input('tipo_cuenta'), [Usuario::INTERNO, Usuario::CLIENTE], true)) {
+            $query->where('tipo_cuenta', $request->input('tipo_cuenta'));
+        }
         $usuarios = $query->paginate(10)->withQueryString();
         $roles = Rol::orderBy('nombre')->get();
         $permisos = Permiso::orderBy('nombre')->get();
@@ -82,6 +85,7 @@ class UsuarioWebController extends Controller
                 'search' => $request->input('search'),
                 'rol' => $request->input('rol'),
                 'estado' => $request->input('estado'),
+                'tipo_cuenta' => $request->input('tipo_cuenta'),
             ],
         ]);
     }
@@ -199,6 +203,7 @@ class UsuarioWebController extends Controller
         }
 
         $usuario = Usuario::with('persona')->findOrFail($id);
+        abort_if($usuario->esCliente(), 403, 'La cuenta de cliente administra su propia contraseña y no admite roles internos.');
         $persona = $usuario->persona;
 
         $validated = $request->validate([
@@ -230,6 +235,11 @@ class UsuarioWebController extends Controller
         }
 
         DB::transaction(function () use ($usuario, $persona, $validated) {
+            $persona = Persona::whereKey($persona->getKey())->lockForUpdate()->firstOrFail();
+            $emailCambia = $persona->email !== $validated['email'];
+            if ($emailCambia && $persona->usuarios()->count() > 1) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['email' => 'El correo de contacto es compartido. Revisa la modificación de identidad con administración.']);
+            }
             $persona->update([
                 'documento' => $validated['documento'],
                 'nombre' => $validated['nombre'],
@@ -245,6 +255,9 @@ class UsuarioWebController extends Controller
                 'estado' => $validated['estado'],
             ];
 
+            if ($emailCambia && Usuario::tiposDisponibles()) {
+                $userData['correo_seguridad'] = $validated['email'];
+            }
             if (! empty($validated['password'])) {
                 $userData['password_hash'] = Hash::make($validated['password']);
             }
@@ -368,6 +381,10 @@ class UsuarioWebController extends Controller
         }
 
         $usuario = Usuario::findOrFail($id);
+        if ($usuario->esCliente() && ! $usuario->hasVerifiedEmail()) {
+            return back()->withErrors(['usuario' => 'La cuenta CLIENTE debe completar la activación mediante su enlace.']);
+        }
+
 
         // Prevenir desactivarse a sí mismo
         if ($usuario->id_usuario === $currentUser->id_usuario) {

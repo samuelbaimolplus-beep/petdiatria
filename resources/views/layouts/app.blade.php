@@ -301,6 +301,7 @@
                     <span class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate max-w-[130px] sm:max-w-none">{{ $clinicaNombre }}</span>
                 </div>
 
+                @unless ($currentUser?->esCliente())
                 <!-- Centro: Barra de búsqueda centrada con atajos kbd -->
                 <div class="hidden sm:flex flex-1 justify-center max-w-xl mx-auto px-4">
                     <button
@@ -319,6 +320,7 @@
                     </button>
                 </div>
 
+                @endunless
                 <!-- Derecha: Notificaciones, Avatar y Menú de Usuario -->
                 <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                     
@@ -331,6 +333,7 @@
                         <i data-lucide="search" class="size-5"></i>
                     </button>
 
+                    @unless ($currentUser?->esCliente())
                     <button type="button"
                         @click="searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus())"
                         class="focus-ring flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-300 sm:hidden"
@@ -458,6 +461,7 @@
                         </div>
                     </div>
 
+                    @endunless
                     <!-- Toggle Modo Oscuro (Mejora 6.2) -->
                     <button
                         type="button"

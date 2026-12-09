@@ -1,4 +1,9 @@
 <x-layout title="Ficha de Propietario — {{ $propietario->persona ? $propietario->persona->nombre . ' ' . $propietario->persona->apellido1 : 'Cliente' }} — La Petdiatría">
+    @if (session('success'))
+        <p role="status" class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">{{ session('success') }}</p>
+    @elseif (session('warning'))
+        <p role="status" class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">{{ session('warning') }}</p>
+    @endif
     @php
         $persona = $propietario->persona;
         $nombreCompleto = $persona ? trim("{$persona->nombre} {$persona->apellido1} {$persona->apellido2}") : 'Cliente sin datos';

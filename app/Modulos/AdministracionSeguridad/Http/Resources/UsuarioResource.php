@@ -18,6 +18,7 @@ class UsuarioResource extends JsonResource
             'id' => $this->id_usuario,
             'nombreUsuario' => $this->nombre_usuario,
 
+            'tipoCuenta' => $this->esCliente() ? 'CLIENTE' : 'INTERNO',
             'estado' => $this->estado,
             'ultimoAcceso' => $this->ultimo_acceso,
             'persona' => $this->whenLoaded('persona', fn () => ['id' => $this->persona?->id_persona, 'nombre' => $this->persona?->nombre]),

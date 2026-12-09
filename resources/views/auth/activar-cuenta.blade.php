@@ -140,7 +140,7 @@
                         class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
                     >
                         <i data-lucide="mail-redo" class="size-3.5"></i>
-                        <span x-text="resending ? 'Enviando nuevo código...' : '¿No recibiste el código o expiró? Reenviar OTP'"></span>
+                        <span x-text="resending ? 'Enviando instrucciones...' : '¿No recibiste el correo o expiró? Reenviar instrucciones'"></span>
                     </button>
                 </form>
 

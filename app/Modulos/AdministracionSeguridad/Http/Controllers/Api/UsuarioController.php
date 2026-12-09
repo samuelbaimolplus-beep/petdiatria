@@ -41,8 +41,12 @@ class UsuarioController extends Controller
      */
     public function store(Request $request): UsuarioResource
     {
+        $unico = Rule::unique('usuarios', 'id_persona');
+        if (Usuario::tiposDisponibles()) {
+            $unico->where('tipo_cuenta', Usuario::INTERNO);
+        }
         $validated = $request->validate([
-            'id_persona' => ['required', 'integer', 'exists:personas,id_persona', 'unique:usuarios,id_persona'],
+            'id_persona' => ['required', 'integer', 'exists:personas,id_persona', $unico],
             'nombre_usuario' => ['required', 'string', 'max:50', 'unique:usuarios,nombre_usuario'],
             'password' => ['required', 'string', Password::defaults()],
             'estado' => ['nullable', 'string', 'max:20'],
@@ -62,8 +66,13 @@ class UsuarioController extends Controller
      */
     public function update(Request $request, Usuario $usuario): UsuarioResource
     {
+        abort_if($usuario->esCliente(), 403);
+        $unico = Rule::unique('usuarios', 'id_persona')->ignore($usuario->id_usuario, 'id_usuario');
+        if (Usuario::tiposDisponibles()) {
+            $unico->where('tipo_cuenta', Usuario::INTERNO);
+        }
         $validated = $request->validate([
-            'id_persona' => ['sometimes', 'integer', 'exists:personas,id_persona', Rule::unique('usuarios', 'id_persona')->ignore($usuario->id_usuario, 'id_usuario')],
+            'id_persona' => ['sometimes', 'integer', 'exists:personas,id_persona', $unico],
             'nombre_usuario' => ['sometimes', 'string', 'max:50', Rule::unique('usuarios', 'nombre_usuario')->ignore($usuario->id_usuario, 'id_usuario')],
             'password' => ['nullable', 'string', Password::defaults()],
             'estado' => ['nullable', 'string', 'max:20'],
@@ -75,6 +84,9 @@ class UsuarioController extends Controller
         }
         unset($validated['password']);
 
+        if (isset($validated['id_persona']) && (int) $validated['id_persona'] !== (int) $usuario->id_persona) {
+            abort_if(Usuario::tiposDisponibles(), 422, 'La identidad de una cuenta existente debe revisarse por separado.');
+        }
         $usuario->update($validated);
 
         return new UsuarioResource($usuario);
@@ -85,6 +97,7 @@ class UsuarioController extends Controller
      */
     public function destroy(Usuario $usuario): JsonResponse
     {
+        abort_if($usuario->esCliente() && ! $usuario->hasVerifiedEmail(), 409, 'La cuenta está pendiente de activación.');
         $usuario->update(['estado' => 'INACTIVO']);
 
         return response()->json(['message' => 'Usuario desactivado correctamente']);

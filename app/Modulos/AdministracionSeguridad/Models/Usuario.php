@@ -14,6 +14,8 @@ use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -26,6 +28,10 @@ class Usuario extends Model implements AuthenticatableContract
     use Authenticatable;
     use HasFactory;
 
+    public const INTERNO = 'INTERNO';
+    public const CLIENTE = 'CLIENTE';
+    public const PENDIENTE_ACTIVACION = 'PENDIENTE_ACTIVACION';
+
     protected $table = 'usuarios';
 
     protected $primaryKey = 'id_usuario';
@@ -34,13 +40,14 @@ class Usuario extends Model implements AuthenticatableContract
 
     protected $fillable = [
         'id_usuario', 'id_persona', 'nombre_usuario', 'password_hash',
-        'estado', 'ultimo_acceso',
+        'estado', 'ultimo_acceso', 'tipo_cuenta', 'correo_seguridad',
         'email_verified_at', 'email_verification_token', 'email_verification_expires_at',
         'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_recovery_codes',
     ];
 
     protected $hidden = [
         'password_hash',
+        'correo_seguridad',
         'two_factor_secret',
         'two_factor_recovery_codes',
         'email_verification_token',
@@ -60,6 +67,43 @@ class Usuario extends Model implements AuthenticatableContract
             'ultimo_acceso' => 'datetime',
             'two_factor_recovery_codes' => 'array',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $usuario): void {
+            if (self::tiposDisponibles() && ! array_key_exists('correo_seguridad', $usuario->getAttributes())) {
+                $usuario->correo_seguridad = $usuario->persona?->email;
+            }
+        });
+    }
+
+    public static function tiposDisponibles(): bool
+    {
+        $request = app()->bound('request') ? request() : null;
+        if ($request?->attributes->has('usuarios_tipos_disponibles')) {
+            return $request->attributes->get('usuarios_tipos_disponibles');
+        }
+        $disponible = Schema::hasColumn('usuarios', 'tipo_cuenta');
+        $request?->attributes->set('usuarios_tipos_disponibles', $disponible);
+
+        return $disponible;
+    }
+
+    public function esCliente(): bool
+    {
+        return ($this->getAttributes()['tipo_cuenta'] ?? self::INTERNO) === self::CLIENTE;
+    }
+
+    public function scopeInternas(Builder $query): Builder
+    {
+        return self::tiposDisponibles() ? $query->where('usuarios.tipo_cuenta', self::INTERNO) : $query;
+    }
+
+    public function correoDeSeguridad(): ?string
+    {
+        return array_key_exists('correo_seguridad', $this->getAttributes())
+            ? $this->correo_seguridad : $this->persona?->email;
     }
 
     public function hasVerifiedEmail(): bool
@@ -160,6 +204,10 @@ class Usuario extends Model implements AuthenticatableContract
 
     public function getRolPrincipalAttribute(): string
     {
+        if ($this->esCliente()) {
+            return self::CLIENTE;
+        }
+
         $roles = PermisosSistema::rolesEfectivos($this)->pluck('nombre');
         $nombres = $roles->map(PermisosSistema::nombre(...));
 
@@ -168,7 +216,7 @@ class Usuario extends Model implements AuthenticatableContract
 
     public function esSuperAdministrador(): bool
     {
-        return PermisosSistema::rolesVigentes($this)->contains(fn ($rol) => PermisosSistema::nombre($rol->nombre) === 'SUPER_ADMIN');
+        return ! $this->esCliente() && PermisosSistema::rolesVigentes($this)->contains(fn ($rol) => PermisosSistema::nombre($rol->nombre) === 'SUPER_ADMIN');
     }
 
     public function hasRole(string|array $roles): bool

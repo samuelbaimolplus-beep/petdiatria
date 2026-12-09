@@ -7,6 +7,7 @@ use App\Mail\VerifyEmailMailable;
 use App\Modulos\AdministracionSeguridad\Models\RegistroAcceso;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AdministracionSeguridad\Services\AuditService;
+use App\Modulos\AdministracionSeguridad\Services\ActivarCuentaCliente;
 use App\Modulos\AdministracionSeguridad\Services\PermisosSistema;
 use App\Modulos\AdministracionSeguridad\Services\TotpService;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +30,7 @@ class AuthController extends Controller
     public function showLogin(Request $request): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return redirect()->route(Auth::user()->esCliente() ? 'portal.index' : 'dashboard');
         }
 
         // Generar desafío anti-fuerza bruta si hay intentos previos
@@ -101,7 +102,7 @@ class AuthController extends Controller
         $user = Usuario::with(['persona', 'roles'])->where('nombre_usuario', $username)->first();
 
         // Si la cuenta existe pero está pendiente de activación por OTP
-        if ($user && ! $user->hasVerifiedEmail()) {
+        if ($user && ! $user->esCliente() && ! $user->hasVerifiedEmail()) {
             return redirect()->route('activacion.form', ['nombre_usuario' => $user->nombre_usuario])
                 ->with('status', "Tu cuenta para '{$user->nombre_usuario}' requiere activación. Ingresa el código OTP de 6 dígitos enviado a tu correo para definir tu contraseña personal.");
         }
@@ -224,7 +225,7 @@ class AuthController extends Controller
 
         $request->session()->forget('url.intended');
 
-        return redirect()->route('dashboard');
+        return redirect()->route(Auth::user()->esCliente() ? 'portal.index' : 'dashboard');
     }
 
     /**
@@ -340,7 +341,7 @@ class AuthController extends Controller
 
         $request->session()->forget('url.intended');
 
-        return redirect()->route('dashboard');
+        return redirect()->route(Auth::user()->esCliente() ? 'portal.index' : 'dashboard');
     }
 
     /**
@@ -370,7 +371,7 @@ class AuthController extends Controller
 
         $user = Usuario::where('nombre_usuario', $username)->first();
 
-        if (! $user) {
+        if (! $user || $user->esCliente()) {
             return back()
                 ->withInput($request->only('nombre_usuario'))
                 ->withErrors(['codigo_otp' => 'Usuario o código de activación incorrecto.']);
@@ -438,7 +439,9 @@ class AuthController extends Controller
 
         $user = Usuario::with('persona')->where('nombre_usuario', $username)->first();
 
-        if ($user && ! $user->hasVerifiedEmail() && $user->persona?->email) {
+        if ($user?->esCliente()) {
+            app(ActivarCuentaCliente::class)->enviar($user);
+        } elseif ($user && ! $user->hasVerifiedEmail() && $user->correoDeSeguridad()) {
             $otp = sprintf('%06d', random_int(100000, 999999));
             $user->update([
                 'email_verification_token' => $otp,
@@ -446,7 +449,7 @@ class AuthController extends Controller
             ]);
 
             try {
-                Mail::to($user->persona->email)->send(new VerifyEmailMailable(
+                Mail::to($user->correoDeSeguridad())->send(new VerifyEmailMailable(
                     $otp,
                     $user->nombre_usuario,
                     $user->nombre_completo,
@@ -459,7 +462,7 @@ class AuthController extends Controller
 
         return redirect()->route('activacion.form')
             ->with('nombre_usuario', $username)
-            ->with('status', 'Si la cuenta existe y está pendiente de activación, se ha enviado un nuevo código OTP a tu correo.');
+            ->with('status', 'Si la cuenta existe y está pendiente de activación, recibirás las instrucciones de activación por correo.');
     }
 
     /**
@@ -494,6 +497,7 @@ class AuthController extends Controller
         ]);
 
         $user = Usuario::findOrFail($userId);
+        abort_if($user->esCliente(), 403);
         $user->update([
             'password_hash' => Hash::make($request->input('password')),
         ]);

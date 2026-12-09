@@ -128,7 +128,7 @@
                     {{ $pageTitle }}
                 </h1>
                 <p class="mt-1 text-sm text-slate-500 max-w-2xl">
-                    {{ $showRoles ? 'Configura qué módulos puede usar cada rol.' : 'Administra las cuentas del personal y los roles que tienen asignados.' }}
+                    {{ $showRoles ? 'Configura qué módulos puede usar cada rol.' : 'Consulta las cuentas internas y de clientes y administra los roles del personal.' }}
                 </p>
             </div>
 
@@ -229,6 +229,15 @@
                         </div>
 
                         <!-- Filtro por Estado -->
+                        @if (\App\Modulos\AdministracionSeguridad\Models\Usuario::tiposDisponibles())
+                            <label class="text-sm font-semibold">Tipo de cuenta
+                                    <select name="tipo_cuenta" class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2">
+                                        <option value="">Todos</option>
+                                        <option value="INTERNO" @selected($filters['tipo_cuenta'] === 'INTERNO')>INTERNO</option>
+                                        <option value="CLIENTE" @selected($filters['tipo_cuenta'] === 'CLIENTE')>CLIENTE</option>
+                                    </select>
+                            </label>
+                        @endif
                         <div class="sm:w-40">
                             <select
                                 name="estado"
@@ -237,7 +246,8 @@
                             >
                                 <option value="">Todos los estados</option>
                                 <option value="ACTIVO" {{ ($filters['estado'] ?? '') === 'ACTIVO' ? 'selected' : '' }}>Solo Activos</option>
-                                <option value="INACTIVO" {{ ($filters['estado'] ?? '') === 'INACTIVO' ? 'selected' : '' }}>Solo Inactivos</option>
+                                <option value="INACTIVO" @selected(($filters['estado'] ?? '') === 'INACTIVO')>Solo inactivos</option>
+                                <option value="PENDIENTE_ACTIVACION" @selected(($filters['estado'] ?? '') === 'PENDIENTE_ACTIVACION')>Pendientes de activación</option>
                             </select>
                         </div>
                     </div>
@@ -277,7 +287,7 @@
                             <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
                                 @forelse ($usuarios as $usuario)
                                     @php
-                                        $primaryRole = $usuario->roles->first()?->nombre ?? 'SIN_ROL';
+                                        $primaryRole = $usuario->esCliente() ? '—' : ($usuario->roles->first()?->nombre ?? 'SIN_ROL');
                                         $isSelf = $usuario->id_usuario === $currentUser->id_usuario;
                                         $badgeTone = match($primaryRole) {
                                             'SUPER_ADMIN' => 'primary',
@@ -338,6 +348,7 @@
 
                                         <!-- Rol Asignado -->
                                         <td class="px-5 py-4 whitespace-nowrap">
+                                            <p class="mb-1 text-xs font-bold text-slate-700 dark:text-slate-200">{{ $usuario->esCliente() ? 'CLIENTE' : 'INTERNO' }}</p>
                                             <x-badge :tone="$badgeTone">
                                                 {{ $primaryRole }}
                                             </x-badge>
@@ -354,7 +365,7 @@
                                                             <span>Verificado</span>
                                                         </span>
                                                     @else
-                                                        <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20" title="Enlace de 24h enviado a {{ $usuario->persona?->email }}">
+                                                        <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20" title="La cuenta requiere activación por correo">
                                                             <i data-lucide="clock" class="size-3 text-amber-600"></i>
                                                             <span>Pendiente Activación</span>
                                                         </span>
@@ -368,6 +379,7 @@
                                             <div class="flex items-center justify-end gap-1.5">
 
 
+                                                @unless ($usuario->esCliente())
                                                 <!-- Botón Editar -->
                                                 <button
                                                     type="button"
@@ -378,8 +390,9 @@
                                                     <i data-lucide="pencil" class="size-4"></i>
                                                 </button>
 
+                                                @endunless
                                                 <!-- Botón Baja Lógica (Toggle Estado) -->
-                                                @if (! $isSelf)
+                                                @if (! $isSelf && (! $usuario->esCliente() || $usuario->hasVerifiedEmail()))
                                                     @if ($usuario->estado === 'ACTIVO')
                                                         <button
                                                             type="button"

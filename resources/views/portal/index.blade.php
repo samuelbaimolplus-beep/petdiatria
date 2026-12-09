@@ -20,6 +20,7 @@
                         Bienvenido a tu espacio personal. Consulta la salud de tus consentidos, descarga sus carnets de vacunación y recetas médicas, o agenda tu próxima visita veterinaria en un instante.
                     </p>
                 </div>
+                <a href="{{ route('portal.mascotas.nueva') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-primary-700">Registrar mascota</a>
                 @if (Route::has('portal.solicitar-cita'))
                 <div class="flex flex-wrap items-center gap-3">
                     <button
@@ -146,7 +147,7 @@
                                     <span>Ficha de Salud</span>
                                 </a>
                                 <a
-                                    href="{{ route('mascotas.carnet.pdf', $paciente->id_paciente) }}"
+                                    href="{{ route('portal.carnet', $paciente->id_paciente) }}"
                                     target="_blank"
                                     title="Descargar Carnet de Vacunación Oficial PDF"
                                     class="inline-flex items-center justify-center size-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all"
@@ -274,7 +275,7 @@
                                     </div>
                                 </div>
                                 <a
-                                    href="{{ route('historial.receta.pdf', $receta->id_receta) }}"
+                                    href="{{ route('portal.receta', $receta->id_receta) }}"
                                     target="_blank"
                                     class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold transition-all"
                                 >

@@ -108,3 +108,21 @@ Las fotos, logos y adjuntos existentes son archivos separados del respaldo Postg
 En esta copia se detectó una referencia a un PDF de laboratorio que no está en los archivos locales: `estudios/1/w1NZnt3du8UksXeLLec1gvveYi1WGW35Y5TsblvA.pdf`. Si necesitas conservar ese documento, recupéralo del servidor o respaldo que lo contiene. La referencia se conserva en la base exportada.
 
 La herramienta `php deploy/neon.php` requiere los clientes de PostgreSQL en la computadora desde la que hagas la importación. La imagen web no incluye `pg_dump`; para respaldar Neon usa una exportación desde esa computadora o las funciones de recuperación disponibles en tu proyecto Neon.
+
+## Separación de cuentas internas y de clientes
+
+La migración `2026_12_09_150000_separar_cuentas_internas_y_clientes` conserva `usuarios.id_usuario` y su vínculo a `personas`. Agrega `tipo_cuenta`, restringe su valor a `INTERNO` o `CLIENTE` y sustituye `UNIQUE (id_persona)` por `UNIQUE (id_persona, tipo_cuenta)`. Mantiene `nombre_usuario` único. El correo de seguridad se inicializa a partir del correo existente para preservar la recuperación de cada cuenta cuando se corrijan posteriormente los datos de contacto compartidos.
+
+El personal conserva su cuenta y sus roles. Una cuenta con rol de cliente debe tener ficha de propietario. Un propietario sin roles y sin perfil profesional se clasifica como cliente. Una cuenta sin rol ni ficha de propietario conserva el tipo interno y sus permisos actuales. Si existen roles de cliente e internos en la misma cuenta, un rol de cliente sin propietario o una identidad con ambos perfiles y sin rol, la migración se detiene para que se revise el caso. No crea segundas cuentas.
+
+### Orden de aplicación
+
+1. Con autorización para la base concreta, verificar el proyecto, la base, el rol y las restricciones efectivas de `usuarios`. Confirmar la clasificación de cuentas antes de modificar registros.
+2. Durante una ventana de mantenimiento, crear un respaldo completo en un directorio privado fuera de Git usando un cliente `pg_dump` compatible con la versión del servidor. Usar un servicio PostgreSQL local cuya contraseña se almacene en un archivo privado, con TLS en Neon.
+3. Validar el respaldo con `pg_restore --list` y registrar su SHA-256. Verificar la recuperación en una base separada y autorizada, con una restauración transaccional. Mantener el respaldo y su verificación en el mismo directorio privado.
+4. Ejecutar solo la migración indicada mediante `php artisan migrate --path=database/migrations/2026_12_09_150000_separar_cuentas_internas_y_clientes.php --force`, con la conexión efectiva ya verificada. PostgreSQL aplica esta migración en una transacción.
+5. Verificar tipos, claves, cantidades de usuarios, personas y propietarios, y estado del historial de migraciones. Desplegar entonces el commit de Laravel en `petdiatria-1` y revisar `/health`. Los servicios web y n8n conservan sus conexiones independientes.
+
+Si falla la migración, comprobar que se revirtió la transacción. Si surge un problema después de confirmarla, pausar el alta de cuentas mientras se aplica una corrección hacia adelante. Si se necesita recuperar una copia, restaurar en una base separada y comparar los cambios posteriores al respaldo antes de autorizar cualquier cambio de conexión. No intentar reponer la restricción anterior eliminando cuentas nuevas ni revertir el código a una versión que desconozca los tipos después de habilitar el portal.
+
+En Render, el remitente de pruebas de Resend `onboarding@resend.dev` requiere que el destinatario coincida con `N8N_OTP_ALLOWED_EMAIL`. La activación por enlace usa el correo de la cuenta. Una entrega no disponible deja la cuenta pendiente. Conserva la configuración existente de Telegram y n8n.

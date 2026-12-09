@@ -9,6 +9,8 @@ use App\Modulos\AgendaAtencion\Models\Cita;
 use App\Modulos\AgendaAtencion\Models\DetalleCita;
 use App\Modulos\ClientesMascotas\Models\Paciente;
 use App\Modulos\ClientesMascotas\Models\Propietario;
+use App\Modulos\ClientesMascotas\Models\Especie;
+use App\Modulos\ClientesMascotas\Services\RegistrarMascota;
 use App\Modulos\GestionClinica\Models\Receta;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
@@ -29,20 +31,13 @@ class PortalWebController extends Controller
         /** @var Usuario $currentUser */
         $currentUser = Auth::user();
 
-        // Obtener o asociar perfil de propietario
-        $idPersona = $currentUser->id_persona;
+        $idPersona = $this->propietario($currentUser)->getKey();
 
         $pacientes = Paciente::with(['raza.especie'])
             ->where('id_propietario', $idPersona)
             ->where('estado', 'ACTIVO')
             ->orderBy('nombre')
             ->get();
-
-        // Si es staff administrativo/veterinario probando el portal y no tiene mascotas asignadas,
-        // cargar mascotas demo para previsualizar la experiencia
-        if ($pacientes->isEmpty() && $currentUser->hasRole(['SUPER_ADMIN', 'ADMIN', 'VETERINARIO'])) {
-            $pacientes = Paciente::with(['raza.especie'])->where('estado', 'ACTIVO')->take(3)->get();
-        }
 
         $pacienteIds = $pacientes->pluck('id_paciente')->toArray();
 
@@ -97,13 +92,7 @@ class PortalWebController extends Controller
             },
         ])->findOrFail($id);
 
-        // Control de privacidad: El tutor solo puede consultar sus propias mascotas
-        $isOwner = $paciente->id_propietario === $currentUser->id_persona;
-        $isStaff = $currentUser->hasRole(['SUPER_ADMIN', 'ADMIN', 'VETERINARIO']);
-
-        if (! $isOwner && ! $isStaff) {
-            abort(403, 'Acceso denegado: solo puedes consultar las mascotas registradas a tu nombre.');
-        }
+        abort_unless((int) $paciente->id_propietario === (int) $this->propietario($currentUser)->getKey(), 403);
 
         // Extraer historial preventivo
         $vacunas = collect();
@@ -176,12 +165,7 @@ class PortalWebController extends Controller
 
         $paciente = Paciente::findOrFail($validated['id_paciente']);
 
-        // Validar propiedad de la mascota
-        $isOwner = $paciente->id_propietario === $currentUser->id_persona;
-        $isStaff = $currentUser->hasRole(['SUPER_ADMIN', 'ADMIN', 'VETERINARIO']);
-        if (! $isOwner && ! $isStaff) {
-            abort(403, 'Solo puedes solicitar citas para tus propias mascotas.');
-        }
+        abort_unless((int) $paciente->id_propietario === (int) $this->propietario($currentUser)->getKey(), 403);
 
         $inicio = Carbon::parse($validated['fecha_hora_inicio']);
         $servicio = Servicio::findOrFail($validated['id_servicio']);
@@ -219,4 +203,36 @@ class PortalWebController extends Controller
         return redirect()->route('portal.index')
             ->with('success', "¡Solicitud de cita para {$paciente->nombre} enviada exitosamente! Duración: {$duracion} minutos. El equipo de recepción revisará tu reserva.");
     }
+    public function nuevaMascota(Request $request): View
+    {
+        $this->propietario($request->user());
+        $especies = Especie::with('razas')->orderBy('nombre')->get();
+
+        return view('portal.nueva-mascota', compact('especies'));
+    }
+
+    public function registrarMascota(Request $request, RegistrarMascota $registro): RedirectResponse
+    {
+        $propietario = $this->propietario($request->user());
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:50'],
+            'id_raza' => ['required', 'integer', 'exists:razas,id_raza'],
+            'sexo' => ['required', 'in:MACHO,HEMBRA'],
+            'fecha_nacimiento' => ['nullable', 'date', 'before_or_equal:today'],
+        ]);
+        $paciente = $registro->ejecutar($datos + ['id_propietario' => $propietario->getKey(), 'estado' => 'ACTIVO']);
+        AuditService::log('REGISTRAR_MASCOTA_PORTAL', 'CLIENTES', [], $paciente);
+
+        return redirect()->route('portal.mascota', $paciente)->with('success', 'Mascota registrada a tu nombre.');
+    }
+
+    private function propietario(Usuario $usuario): Propietario
+    {
+        abort_unless($usuario->esCliente(), 403, 'Usa una cuenta de cliente para acceder al portal.');
+        $propietario = Propietario::find($usuario->id_persona);
+        abort_unless($propietario, 403);
+
+        return $propietario;
+    }
+
 }

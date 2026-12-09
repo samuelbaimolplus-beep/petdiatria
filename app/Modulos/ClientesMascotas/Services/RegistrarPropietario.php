@@ -11,19 +11,20 @@ class RegistrarPropietario
 {
     public function ejecutar(array $datos): Propietario
     {
-        return DocumentoPersona::guardar(fn () => DB::transaction(function () use ($datos): Propietario {
-            $persona = Persona::create($datos);
-            $propietario = Propietario::create(['id_persona' => $persona->getKey()]);
+        return DocumentoPersona::guardar(fn () => DB::transaction(
+            fn () => $this->ficha(Persona::create($datos)),
+        ));
+    }
 
-            Cuenta::firstOrCreate([
-                'id_propietario' => $propietario->getKey(),
-            ], [
-                'saldo_pendiente' => 0.00,
-                'limite_credito' => 0.00,
-                'estado' => 'ACTIVA',
-            ]);
+    public function ficha(Persona $persona): Propietario
+    {
+        $propietario = Propietario::firstOrCreate(['id_persona' => $persona->getKey()]);
+        Cuenta::firstOrCreate(['id_propietario' => $propietario->getKey()], [
+            'saldo_pendiente' => 0.00,
+            'limite_credito' => 0.00,
+            'estado' => 'ACTIVA',
+        ]);
 
-            return $propietario;
-        }));
+        return $propietario;
     }
 }

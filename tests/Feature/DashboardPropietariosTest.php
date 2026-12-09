@@ -14,7 +14,8 @@ class DashboardPropietariosTest extends TestCase
 
     public function test_portal_abre_las_consultas_sin_exigir_ruta_para_solicitar_citas(): void
     {
-        $usuario = Usuario::factory()->create();
+        $propietario = Propietario::factory()->create();
+        $usuario = Usuario::factory()->create(['tipo_cuenta' => Usuario::CLIENTE, 'id_persona' => $propietario->getKey()]);
 
         $this->actingAs($usuario)->get(route('portal.index'))
             ->assertOk()

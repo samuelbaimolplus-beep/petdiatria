@@ -77,7 +77,7 @@ class Profesional extends Model
 
     public function usuario(): HasOne
     {
-        return $this->hasOne(Usuario::class, 'id_persona', 'id_persona');
+        return $this->hasOne(Usuario::class, 'id_persona', 'id_persona')->internas();
     }
 
     public function servicios(): BelongsToMany

@@ -36,9 +36,9 @@ class DocumentoPdfController extends Controller
         $detalles = $receta->detalleRecetas ?? collect();
 
         $isStaff = $currentUser->hasRole(['SUPER_ADMIN', 'ADMIN', 'VETERINARIO']);
-        $isOwner = $paciente && $paciente->id_propietario === $currentUser->id_persona;
+        $isOwner = $currentUser->esCliente() && $paciente && (int) $paciente->id_propietario === (int) $currentUser->id_persona;
 
-        if (! $isStaff && ! $isOwner) {
+        if (! $isOwner && (! $isStaff || request()->routeIs('portal.*'))) {
             abort(403, 'Acceso denegado: solo personal médico o el propietario de la mascota pueden consultar esta receta.');
         }
 
@@ -91,6 +91,11 @@ class DocumentoPdfController extends Controller
             'atenciones.atencionVeterinaria.procedimientos.desparasitacion',
             'atenciones.participaciones.profesional.persona',
         ])->findOrFail($id);
+
+        if (request()->routeIs('portal.*')) {
+            $usuario = Auth::user();
+            abort_unless($usuario->esCliente() && (int) $paciente->id_propietario === (int) $usuario->id_persona, 403);
+        }
 
         // Extraer vacunaciones
         $vacunas = collect();

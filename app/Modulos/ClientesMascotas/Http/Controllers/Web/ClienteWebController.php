@@ -4,14 +4,16 @@ namespace App\Modulos\ClientesMascotas\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Services\ActivarCuentaCliente;
 use App\Modulos\ClientesMascotas\Models\Especie;
 use App\Modulos\ClientesMascotas\Models\Paciente;
 use App\Modulos\ClientesMascotas\Models\Persona;
 use App\Modulos\ClientesMascotas\Models\Propietario;
 use App\Modulos\ClientesMascotas\Models\Raza;
 use App\Modulos\ClientesMascotas\Services\DocumentoPersona;
+use App\Modulos\ClientesMascotas\Services\RegistrarCuentaCliente;
 use App\Modulos\ClientesMascotas\Services\RegistrarPropietario;
-use App\Modulos\GestionClinica\Models\FichaMedica;
+use App\Modulos\ClientesMascotas\Services\RegistrarMascota;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,6 +74,7 @@ class ClienteWebController extends Controller
         $canWrite = $currentUser->hasRole(['SUPER_ADMIN', 'ADMIN', 'RECEPCION']);
 
         return view('clientes.index', [
+            'datosIdentidad' => $this->datosSeleccionAnterior($request),
             'propietarios' => $propietarios,
             'totalPropietarios' => $totalPropietarios,
             'totalMascotas' => $totalMascotas,
@@ -89,33 +92,87 @@ class ClienteWebController extends Controller
     /**
      * Registra un nuevo propietario.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, RegistrarCuentaCliente $registro, ActivarCuentaCliente $activacion): RedirectResponse
     {
-        /** @var Usuario $currentUser */
-        $currentUser = Auth::user();
-        if (! $currentUser->hasRole(['SUPER_ADMIN', 'ADMIN', 'RECEPCION'])) {
-            abort(403, 'No tienes permisos de escritura en este módulo.');
+        $actor = $request->user();
+        abort_unless($actor->hasRole(['SUPER_ADMIN', 'ADMIN', 'RECEPCION']) && $actor->canAccessModule('clientes', 'write'), 403);
+
+        $origen = $request->validate([
+            'seleccion' => ['nullable', 'string', 'max:2000'],
+            'documento' => ['required', 'string', 'max:20'],
+        ]);
+        $seleccion = isset($origen['seleccion']) ? $registro->seleccion($actor, $origen['seleccion']) : null;
+        $crearCuenta = $seleccion !== null || $request->boolean('crear_cuenta');
+        abort_if($crearCuenta && ! Usuario::tiposDisponibles(), 403);
+
+        if (! $seleccion) {
+            $existente = Persona::where('documento', $origen['documento'])->first();
+            if ($existente) {
+                $mensaje = DocumentoPersona::DUPLICADO;
+                if ($existente->usuarios()->internas()->exists()) {
+                    $mensaje = RegistrarCuentaCliente::REQUIERE_ADMIN;
+                }
+                if ($actor->isAdministrator() && Usuario::tiposDisponibles()
+                    && $existente->usuarios()->where('tipo_cuenta', Usuario::CLIENTE)->exists()) {
+                    $mensaje = RegistrarCuentaCliente::DUPLICADA;
+                }
+                throw ValidationException::withMessages(['documento' => $mensaje]);
+            }
         }
 
-        $validated = $request->validate([
-            'documento' => ['required', 'string', 'max:20', Rule::unique('personas', 'documento')],
+        $documentoUnico = Rule::unique('personas', 'documento');
+        if ($seleccion) {
+            $documentoUnico->ignore($seleccion['persona'], 'id_persona');
+        }
+        $validado = $request->validate([
+            'documento' => ['required', 'string', 'max:20', $documentoUnico],
             'nombre' => ['required', 'string', 'max:50'],
             'apellido1' => ['required', 'string', 'max:50'],
             'apellido2' => ['nullable', 'string', 'max:50'],
-            'telefono' => ['nullable', 'string', 'max:20'],
-            'email' => ['nullable', 'email', 'max:100'],
+            'telefono' => $seleccion ? ['nullable', 'string', 'max:20', 'regex:/\A[+0-9(). -]+\z/'] : ['nullable', 'string', 'max:20'],
+            'email' => [$crearCuenta ? 'required' : 'nullable', 'email', 'max:100'],
             'direccion' => ['nullable', 'string', 'max:200'],
-        ], [
-            'documento.unique' => DocumentoPersona::DUPLICADO,
-            'documento.required' => 'El documento de identidad (CI) es obligatorio.',
-            'nombre.required' => 'El nombre es obligatorio.',
-            'apellido1.required' => 'El primer apellido es obligatorio.',
-        ]);
+            'nombre_usuario' => $crearCuenta ? ['required', 'string', 'max:50', 'alpha_dash:ascii', 'unique:usuarios,nombre_usuario'] : ['exclude'],
+            'confirmar_cambios' => ['nullable', 'boolean'],
+        ], ['documento.unique' => DocumentoPersona::DUPLICADO]);
 
-        $propietario = app(RegistrarPropietario::class)->ejecutar($validated);
+        if (! $crearCuenta) {
+            $propietario = app(RegistrarPropietario::class)->ejecutar(array_intersect_key($validado, array_flip(RegistrarCuentaCliente::CAMPOS)));
 
-        return redirect()->route('clientes.show', $propietario->id_persona)
-            ->with('success', 'Cliente registrado exitosamente. Ahora puedes asociar sus mascotas.');
+            return redirect()->route('clientes.show', $propietario)->with('success', 'Cliente registrado. Ahora puedes asociar sus mascotas.');
+        }
+
+        $cliente = $registro->ejecutar($actor, $validado, $seleccion);
+        $enviado = $activacion->enviar($cliente);
+
+        return redirect()->route('clientes.show', $cliente->id_persona)->with(
+            $enviado ? 'success' : 'warning',
+            $enviado ? 'Cuenta CLIENTE pendiente de activación. Se envió el enlace al correo del cliente.'
+                : 'Cuenta CLIENTE pendiente de activación. El envío del enlace no está disponible para este destinatario.',
+        );
+    }
+
+    public function buscarPersona(Request $request, RegistrarCuentaCliente $registro): JsonResponse
+    {
+        abort_unless($registro->puedeReutilizar($request->user()), 403);
+        $datos = $request->validate(['documento' => ['required', 'string', 'max:20']]);
+
+        return response()->json($registro->buscar($request->user(), $datos['documento']))->header('Cache-Control', 'private, no-store');
+    }
+
+    private function datosSeleccionAnterior(Request $request): array
+    {
+        $registro = app(RegistrarCuentaCliente::class);
+        if (! $request->old('seleccion') || ! $registro->puedeReutilizar($request->user())) {
+            return [];
+        }
+        try {
+            $seleccion = $registro->seleccion($request->user(), $request->old('seleccion'));
+
+            return Persona::find($seleccion['persona'])?->only(RegistrarCuentaCliente::CAMPOS) ?? [];
+        } catch (ValidationException) {
+            return [];
+        }
     }
 
     /**
@@ -229,30 +286,10 @@ class ClienteWebController extends Controller
         $validated['id_propietario'] = $propietario?->id_persona;
         $validated['autorizacion_redes'] = $request->boolean('autorizacion_redes');
 
-        $paciente = DB::transaction(function () use ($validated, $request) {
-            // Subir foto si fue proporcionada
-            if ($request->hasFile('foto')) {
-                $validated['foto'] = $request->file('foto')->store('mascotas', 'public');
-            }
-
-            $paciente = Paciente::create($validated);
-
-            // Crear ficha médica base inicial
-            FichaMedica::firstOrCreate(
-                ['id_paciente' => $paciente->id_paciente],
-                [
-                    'fecha_apertura' => now()->toDateString(),
-                    'antecedentes' => null,
-                    'alergias' => null,
-                    'enfermedades_previas' => null,
-                    'cirugias_previas' => null,
-                    'medicamentos_habituales' => null,
-                    'observaciones' => 'Ficha clínica abierta al registrar el paciente.',
-                ]
-            );
-
-            return $paciente;
-        });
+        if ($request->hasFile('foto')) {
+            $validated['foto'] = $request->file('foto')->store('mascotas', 'public');
+        }
+        $paciente = app(RegistrarMascota::class)->ejecutar($validated);
 
         if ($id === null) {
             return redirect()->route('mascotas.show', $paciente)->with('success', 'Mascota registrada con propietario pendiente.');

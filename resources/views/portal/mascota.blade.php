@@ -38,7 +38,7 @@
 
                 <div class="flex flex-wrap items-center gap-3">
                     <a
-                        href="{{ route('mascotas.carnet.pdf', $paciente->id_paciente) }}"
+                        href="{{ route('portal.carnet', $paciente->id_paciente) }}"
                         target="_blank"
                         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-xs transition-all hover:scale-105 active:scale-95"
                     >
@@ -253,7 +253,7 @@
                                         </span>
                                     </div>
                                     <a
-                                        href="{{ route('historial.receta.pdf', $receta->id_receta) }}"
+                                        href="{{ route('portal.receta', $receta->id_receta) }}"
                                         target="_blank"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition-all"
                                     >

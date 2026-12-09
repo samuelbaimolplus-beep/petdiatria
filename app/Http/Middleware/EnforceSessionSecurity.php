@@ -32,6 +32,10 @@ class EnforceSessionSecurity
                 ]);
             }
 
+            if ($user->esCliente() && ! $request->routeIs('portal.*', 'perfil.*', 'dashboard', 'login', 'logout')) {
+                abort(403, 'Acceso reservado al personal.');
+            }
+
             // SEC-09: Revocación central e inmediata de sesiones previas al cambiar la contraseña
             $sessionPasswordHash = $request->session()->get('auth_password_hash');
             if ($sessionPasswordHash && $sessionPasswordHash !== $user->password_hash) {

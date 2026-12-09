@@ -142,7 +142,7 @@ class ProfesionalWebController extends Controller
 
         // Usuarios del sistema que aún no son profesionales (para vincular sin reescribir datos)
         $profesionalesPersonaIds = Profesional::pluck('id_persona')->toArray();
-        $usuariosDisponibles = Usuario::with(['persona', 'roles'])
+        $usuariosDisponibles = Usuario::internas()->with(['persona', 'roles'])
             ->whereNotIn('id_persona', $profesionalesPersonaIds)
             ->where('estado', 'ACTIVO')
             ->orderBy('nombre_usuario')
@@ -231,7 +231,7 @@ class ProfesionalWebController extends Controller
             $usuarioVinculado = null;
 
             if (! empty($validated['id_usuario_existente'])) {
-                $usuarioVinculado = Usuario::with('persona')->findOrFail($validated['id_usuario_existente']);
+                $usuarioVinculado = Usuario::internas()->with('persona')->findOrFail($validated['id_usuario_existente']);
 
                 if (Profesional::where('id_persona', $usuarioVinculado->id_persona)->exists()) {
                     abort(422, 'El usuario seleccionado ya está registrado como profesional.');
@@ -414,7 +414,7 @@ class ProfesionalWebController extends Controller
             ]);
         }
 
-        if (Usuario::where('id_persona', $profesional->id_persona)->exists()) {
+        if (Usuario::internas()->where('id_persona', $profesional->id_persona)->exists()) {
             return back()->withErrors(['usuario' => 'Este profesional ya cuenta con una cuenta de usuario en el sistema.']);
         }
 

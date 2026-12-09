@@ -31,7 +31,7 @@
                 </div>
                 <h2 class="text-lg font-semibold tracking-tight text-slate-900">Restablecer contraseña</h2>
                 <p class="text-xs text-slate-500 mt-1">
-                    Ingresa el código OTP de 6 dígitos enviado a <span class="font-semibold text-slate-800">{{ $maskedEmail }}</span> y tu nueva contraseña.
+                    Ingresa el código de 6 dígitos que recibiste y establece tu nueva contraseña.
                 </p>
             </div>
 
@@ -158,7 +158,6 @@
                 <span class="text-slate-500">¿No recibiste el código?</span>
                 <form action="{{ route('password.otp.resend') }}" method="POST">
                     @csrf
-                    <input type="hidden" name="email" value="{{ $email }}">
                     <button type="submit" class="font-semibold text-primary-600 hover:text-primary-700 hover:underline">
                         Reenviar código OTP
                     </button>

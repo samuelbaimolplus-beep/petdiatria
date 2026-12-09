@@ -48,7 +48,7 @@ class PerfilWebController extends Controller
         return view('perfil.index', [
             'usuario' => $currentUser,
             'persona' => $currentUser->persona,
-            'profesional' => $currentUser->persona?->profesional,
+            'profesional' => $currentUser->esCliente() ? null : $currentUser->persona?->profesional,
             'pending2FaSecret' => $pending2FaSecret,
             'otpAuthUri' => $otpAuthUri,
         ]);
@@ -86,10 +86,20 @@ class PerfilWebController extends Controller
         ]);
 
         $oldEmail = $persona->email;
-        $persona->update([
-            'email' => $validated['email'],
-            'telefono' => $validated['telefono'] ?? null,
-        ]);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($persona, $currentUser, $validated): void {
+            $identidad = $persona->newQuery()->whereKey($persona->getKey())->lockForUpdate()->firstOrFail();
+            if ($identidad->usuarios()->count() > 1 && $identidad->email !== $validated['email']) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'email' => 'El correo de contacto es compartido. Solicita una revisión administrativa para cambiarlo.',
+                ]);
+            }
+
+            $emailCambio = $identidad->email !== $validated['email'];
+            $identidad->update(['email' => $validated['email'], 'telefono' => $validated['telefono'] ?? null]);
+            if ($emailCambio && Usuario::tiposDisponibles()) {
+                $currentUser->update(['correo_seguridad' => $validated['email']]);
+            }
+        });
 
         if ($oldEmail !== $validated['email']) {
             AuditService::log('CAMBIO_CORREO_PERFIL', 'PERFIL', [

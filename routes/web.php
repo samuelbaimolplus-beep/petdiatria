@@ -8,6 +8,7 @@ use App\Modulos\Integraciones\Http\Controllers\Web\ConversacionRecepcionWebContr
 use App\Modulos\Integraciones\Http\Controllers\Web\SolicitudN8nWebController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\AuditoriaWebController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\AuthController;
+use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\ActivacionClienteController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\ConfiguracionWebController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\PasswordResetController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\PerfilWebController;
@@ -48,6 +49,11 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout'); // SEC: solo POST â€” evita logout CSRF via img/link
 
+Route::get('/activar-cliente/{usuario}', [ActivacionClienteController::class, 'show'])
+    ->middleware(['signed', 'throttle:12,1'])->name('activacion.cliente');
+Route::post('/activar-cliente/{usuario}', [ActivacionClienteController::class, 'store'])
+    ->middleware(['signed', 'throttle:6,1'])->name('activacion.cliente.completar');
+
 // VerificaciÃ³n y ActivaciÃ³n de Cuenta mediante CÃ³digo OTP (24h expirable)
 Route::get('/activar-cuenta', [AuthController::class, 'showActivationForm'])->name('activacion.form');
 Route::post('/activar-cuenta', [AuthController::class, 'verifyActivationOtp'])
@@ -71,14 +77,14 @@ Route::post('/login/2fa', [AuthController::class, 'verifyTwoFactor'])
 // RecuperaciÃ³n de ContraseÃ±a con CÃ³digo OTP por Correo (15 min expirable)
 Route::get('/recuperar-contrasena', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
 Route::post('/recuperar-contrasena', [PasswordResetController::class, 'sendOtp'])
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:5,1,recuperacion-solicitar:')
     ->name('password.email');
 Route::get('/restablecer-contrasena', [PasswordResetController::class, 'showOtpForm'])->name('password.otp');
 Route::post('/restablecer-contrasena', [PasswordResetController::class, 'resetPasswordWithOtp'])
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:5,1,recuperacion-confirmar:')
     ->name('password.update');
 Route::post('/reenviar-otp', [PasswordResetController::class, 'resendOtp'])
-    ->middleware('throttle:3,1')
+    ->middleware('throttle:3,1,recuperacion-reenviar:')
     ->name('password.otp.resend');
 
 // La autorización del cambio de rol se verifica en el controlador.
@@ -129,6 +135,8 @@ Route::middleware('auth')->group(function () {
     // CU5â€“CU6: GestiÃ³n de clientes, mascotas y sus catÃ¡logos de apoyo.
     Route::middleware('module:clientes')->group(function () {
         Route::get('/clientes', [ClienteWebController::class, 'index'])->name('clientes.index');
+        Route::post('/clientes/buscar-persona', [ClienteWebController::class, 'buscarPersona'])
+            ->middleware('throttle:20,1')->name('clientes.buscar-persona');
         Route::post('/clientes', [ClienteWebController::class, 'store'])->name('clientes.store');
         Route::get('/clientes/{id}', [ClienteWebController::class, 'show'])->name('clientes.show');
         Route::put('/clientes/{id}', [ClienteWebController::class, 'update'])->name('clientes.update');
@@ -447,6 +455,10 @@ Route::middleware('auth')->group(function () {
     // =========================================================================
     Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('/', [PortalWebController::class, 'index'])->name('index');
+        Route::get('/mascotas/nueva', [PortalWebController::class, 'nuevaMascota'])->name('mascotas.nueva');
+        Route::post('/mascotas', [PortalWebController::class, 'registrarMascota'])->name('mascotas.registrar');
         Route::get('/mascota/{id}', [PortalWebController::class, 'mascota'])->name('mascota');
+        Route::get('/mascota/{id}/carnet', [DocumentoPdfController::class, 'carnetVacunacionPdf'])->name('carnet');
+        Route::get('/receta/{id}', [DocumentoPdfController::class, 'recetaPdf'])->name('receta');
     });
 });

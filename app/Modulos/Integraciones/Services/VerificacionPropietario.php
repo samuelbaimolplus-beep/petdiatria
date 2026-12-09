@@ -111,7 +111,7 @@ class VerificacionPropietario
 
     private function buscarPropietario(string $documento): ?Persona
     {
-        $personas = Persona::query()->where('documento', $documento)->has('propietario')->limit(2)->get();
+        $personas = Persona::query()->where('documento', $documento)->has('propietario')->limit(2)->lockForUpdate()->get();
 
         return $personas->count() === 1 ? $personas->first() : null;
     }

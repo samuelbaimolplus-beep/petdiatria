@@ -15,13 +15,17 @@ use App\Modulos\InventarioProductos\Models\Lote;
 use App\Modulos\InventarioProductos\Models\Producto;
 use App\Support\ClinicNavigation;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class DashboardWebController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
+        if ($user->esCliente()) {
+            return redirect()->route('portal.index');
+        }
         $hoy = today()->toDateString();
         $propias = $user->hasRole(['VETERINARIO', 'SPA', 'ESTETICO']);
         $indicadores = [];
