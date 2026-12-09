@@ -1,12 +1,12 @@
 # Desplegar La Petdiatria en Render con Neon
 
-El código ya incluye la imagen Docker, el Blueprint de Render, Apache, HTTPS, sesiones y caché en PostgreSQL, almacenamiento persistente y el programador de tareas. La base de origen es **petdiatria_revision11_imp01_correcciones_datos**, la misma utilizada para UML e IMP01. La configuración local `.env` se conserva.
+El código ya incluye la imagen Docker, el Blueprint de Render, Apache, HTTPS, sesiones y caché en PostgreSQL, almacenamiento persistente y el programador de tareas. La rama oficial de despliegue es **main**. Para el despliegue actual, la base de trabajo verificada es **petdiatria_recuperacion_20261208_143444** y el proyecto Neon de destino es **pet_vet**. La configuración local `.env` se conserva.
 
 **Para tu servidor existente:** conserva `APP_URL`, `DB_URL` (o `DATABASE_URL`) y la `APP_KEY` que ya tenga configuradas en Render. El archivo privado `.env.render` contiene el correo, PayPal y los demás valores proporcionados; no incluye URL web ni URL de base de datos para evitar sobrescribir las existentes al importarlo. No se sube a Git ni entra en Docker. No hace falta crear otro servicio ni otra base si ya están preparados. Los pasos de creación siguientes también sirven para un entorno nuevo.
 
-## 1. Importar IMP01 en Neon
+## 1. Importar la base de trabajo en Neon
 
-Crea un proyecto PostgreSQL de Neon y una base vacía. En **Connect**, desactiva **Connection pooling** y copia la cadena directa, con `sslmode=require`. Debe tener esta forma:
+En **pet_vet → Connect**, selecciona la base vacía de destino, desactiva **Connection pooling** y copia la cadena directa, con `sslmode=require`. Debe tener esta forma:
 
 ```text
 postgresql://USUARIO:CONTRASENA@ep-ENDPOINT.REGION.aws.neon.tech/neondb?sslmode=require
@@ -22,27 +22,20 @@ Copy-Item deploy/neon.env.example .env.neon
 
 Completa **NEON_DB_URL** en `.env.neon`. Este archivo queda fuera de Git y de la imagen Docker. No cambies `.env` para exportar.
 
-Ya se dejó un respaldo de la base actual en:
+Usa el respaldo completo de la base de trabajo generado y verificado para este despliegue:
 
 ```text
-storage/app/despliegue/imp01-neon.backup
+storage/app/despliegue/actual-20261208/petdiatria_recuperacion_20261208_143444.backup
 ```
 
 Para importarlo y verificar los recuentos:
 
 ```powershell
-php deploy/neon.php restaurar
+php deploy/neon.php restaurar storage/app/despliegue/actual-20261208/petdiatria_recuperacion_20261208_143444.backup
 php deploy/neon.php verificar
 ```
 
-La restauración solo se permite si el destino no contiene tablas; usa una transacción y no borra tablas existentes. El respaldo incluye registros, funciones, triggers, secuencias e historial de migraciones. Omite propietarios y permisos del servidor local, y los datos de sesiones, tokens de recuperación y caché. Se conservan sus tablas vacías. Requiere los clientes `pg_dump`, `pg_restore` y `psql` de PostgreSQL 17 o superior; si no están en PATH, completa `PG_BIN` en `.env.neon`.
-
-Si modificas la base local antes de subirla, genera otro respaldo con nombre nuevo:
-
-```powershell
-php deploy/neon.php exportar storage/app/despliegue/imp01-neon-actualizado.backup
-php deploy/neon.php restaurar storage/app/despliegue/imp01-neon-actualizado.backup
-```
+La restauración exige una base vacía y usa una sola transacción. El respaldo incluye registros, funciones, disparadores, secuencias e historial de migraciones. Los propietarios y privilegios locales se omiten al restaurar. Este respaldo completo incluye sesiones, tokens y caché. Revisa su traslado y acuerda cualquier exclusión antes de importar. Usa clientes PostgreSQL compatibles con la versión que creó el respaldo. Si no están en PATH, completa `PG_BIN` en `.env.neon`. El subcomando histórico `exportar` de `deploy/neon.php` está limitado a la base de una revisión anterior.
 
 **No uses el respaldo antiguo `petdiatria-demo.backup` para este despliegue ni ejecutes `migrate:fresh` o seeders sobre la copia IMP01.** El respaldo actual ya contiene las migraciones aplicadas y las correcciones de IMP01. La importación se realiza una sola vez sobre un destino vacío.
 
@@ -78,7 +71,7 @@ No copies `DB_HOST=127.0.0.1`, credenciales locales ni rutas de Windows a Render
 
 Sube el código a un repositorio privado de GitHub/GitLab/Bitbucket, incluyendo `Dockerfile`, `.dockerignore`, `render.yaml`, `deploy/` y `.env.render.example`. Los secretos, respaldos y archivos de `storage/app` quedan excluidos de Git y Docker.
 
-En Render selecciona **New → Blueprint**, conecta el repositorio y usa `render.yaml`. El Blueprint pedirá las siete variables de la tabla. Si Render asigna una URL distinta a la prevista, corrige `APP_URL` en Environment y vuelve a desplegar. Puedes elegir un nombre de servicio propio antes de crear el Blueprint.
+En Render selecciona **New → Blueprint**, conecta el repositorio y usa `render.yaml` desde **main**. Confirma la región del servicio de Vida Salud antes de crear el servicio nuevo. El Blueprint pedirá las siete variables de la tabla. Si Render asigna una URL distinta a la prevista, corrige `APP_URL` en Environment y vuelve a desplegar.
 
 Si reutilizas el servicio existente, no crees otro Blueprint: conserva su dominio y las variables de conexión. Configura el servicio para construir `./Dockerfile`, usa `/health` como Health Check Path y verifica que el disco persistente esté montado en `/var/www/html/storage/app`. Importa los demás valores del archivo privado `.env.render` solo después de comprobar que la clave coincide con la del servidor. El archivo no contiene `APP_URL`, `DB_URL` ni `DATABASE_URL`, por lo que esos valores se conservan. Si la base Neon existente ya contiene los datos correctos, omite la restauración; la herramienta rechaza destinos con tablas.
 
@@ -98,7 +91,9 @@ php artisan migrate:status
 php artisan schedule:list
 ```
 
-`deploy:check` no modifica registros. El programador `schedule:work` se ejecuta dentro del contenedor con Supervisor; incluye el cierre de sesiones inactivas y la rutina clínica diaria. No necesitas crear otro cron en Render. `QUEUE_CONNECTION=sync` procesa los trabajos en la petición; cambiarla requiere configurar un worker.
+`deploy:check` no modifica registros. Supervisor ejecuta `schedule:work` dentro del contenedor para cerrar sesiones inactivas y preparar renovaciones. El Blueprint deja desactivada la rutina clínica de correo mediante `AGENDA_RUTINA_CLINICA_ACTIVA=false` y también desactiva los recordatorios, eventos, chat y OTP por correo de n8n. Para pruebas sin salida de correo puedes configurar `MAIL_MAILER=array`. `QUEUE_CONNECTION=sync` procesa los trabajos en la petición.
+
+Telegram requiere un despliegue independiente de n8n. Para conectarlo después, configura un workflow separado, un bot de pruebas y el prefijo `https://TU-DOMINIO/api/integraciones/n8n`. Configura `N8N_API_TOKEN` en Laravel y el mismo valor como credencial Bearer en n8n. Mantén la configuración local y las automatizaciones de producción sin cambios durante esta prueba.
 
 El arranque **no restaura datos, ejecuta seeders ni aplica migraciones**. Para una actualización futura que sí incluya migraciones nuevas, respalda Neon y ejecuta de forma controlada `php artisan migrate --force` en el Shell antes de habilitar el código que las requiera.
 

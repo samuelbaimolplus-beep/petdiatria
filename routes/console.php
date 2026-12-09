@@ -10,7 +10,9 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('veterinaria:rutina-diaria')->dailyAt('06:00');
+if (config('agenda.rutina_clinica_activa')) {
+    Schedule::command('veterinaria:rutina-diaria')->dailyAt('06:00');
+}
 Schedule::command('suscripciones:preparar-renovaciones')->dailyAt('06:15')->timezone('America/La_Paz')->onOneServer()->withoutOverlapping();
 Schedule::command('sessions:close-idle')->everyMinute()->onOneServer()->withoutOverlapping();
 if (config('queue.default') !== 'sync') {

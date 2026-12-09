@@ -2,6 +2,7 @@ services:
   - type: web
     name: petdiatria
     runtime: docker
+    branch: main
     plan: starter
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
@@ -66,4 +67,14 @@ services:
       - key: MAIL_FROM_NAME
         value: La Petdiatria
       - key: PAYPAL_ENABLED
+        value: "false"
+      - key: AGENDA_RUTINA_CLINICA_ACTIVA
+        value: "false"
+      - key: N8N_RECORDATORIOS_ACTIVOS
+        value: "false"
+      - key: N8N_EVENTOS_CITA_ACTIVOS
+        value: "false"
+      - key: N8N_RECEPCION_CHAT_ACTIVO
+        value: "false"
+      - key: N8N_OTP_EMAIL_ENABLED
         value: "false"

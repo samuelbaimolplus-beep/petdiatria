@@ -6,7 +6,9 @@ use App\Modulos\AdministracionSeguridad\Models\Rol;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AgendaAtencion\Models\Atencion;
 use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\ClientesMascotas\Models\Especie;
 use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ClientesMascotas\Models\Raza;
 use App\Modulos\InventarioProductos\Models\Producto;
 use App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
@@ -30,7 +32,9 @@ class RegistroAtencionEnEsperaTest extends TestCase
 
     private function datos(string $tipo = 'ESTETICA'): array
     {
-        $paciente = Paciente::factory()->create(['estado' => 'ACTIVO']);
+        $especie = Especie::firstOrCreate(['nombre' => 'Perro']);
+        $raza = Raza::factory()->create(['id_especie' => $especie->getKey()]);
+        $paciente = Paciente::factory()->create(['estado' => 'ACTIVO', 'id_raza' => $raza->getKey()]);
         $profesional = Profesional::factory()->create(['estado' => 'ACTIVO']);
         $servicio = Servicio::factory()->create(['estado' => 'ACTIVO', 'categoria' => $tipo, 'precio_base' => 50]);
 

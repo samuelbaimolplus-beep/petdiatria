@@ -17,14 +17,16 @@ use App\Modulos\ServiciosProfesionales\Models\HorarioProfesional;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
 use App\Modulos\ServiciosProfesionales\Models\TiempoEstimado;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class VerificacionN8nTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const API = '/api/integraciones/n8n';
 
     private const CANAL = 'telegram:1568110530';
@@ -33,15 +35,7 @@ class VerificacionN8nTest extends TestCase
     {
         parent::setUp();
 
-        config([
-            'services.n8n.token' => 'token-de-prueba',
-            'database.default' => 'sqlite',
-            'database.connections.sqlite.url' => null,
-            'database.connections.sqlite.database' => ':memory:',
-        ]);
-        DB::purge('sqlite');
-
-        $this->artisan('migrate')->assertSuccessful();
+        config(['services.n8n.token' => 'token-de-prueba']);
     }
 
     public function test_exige_el_bearer_anterior_a_cualquier_operacion(): void
