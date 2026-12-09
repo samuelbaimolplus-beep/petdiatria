@@ -5,10 +5,11 @@ namespace App\Modulos\ServiciosEspeciales\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Modulos\ServiciosEspeciales\Http\Resources\SuscripcionResource;
 use App\Modulos\ServiciosEspeciales\Models\Suscripcion;
+use App\Modulos\ServiciosEspeciales\Services\AccesoSuscripciones;
+use App\Modulos\ServiciosEspeciales\Services\ProponerSuscripcion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Validation\Rule;
 
 class SuscripcionController extends Controller
 {
@@ -39,17 +40,9 @@ class SuscripcionController extends Controller
      */
     public function store(Request $request): SuscripcionResource
     {
-        $validated = $request->validate([
-            'id_paciente' => ['required', 'integer', 'exists:pacientes,id_paciente'],
-            'id_paquete' => ['required', 'integer', Rule::exists('paquetes', 'id_paquete')->where('es_promocion', false)],
-            'fecha_inicio' => ['nullable', 'date'],
-            'fecha_fin' => ['nullable', 'date'],
-            'estado' => ['nullable', 'string', 'max:20'],
-        ]);
+        abort_unless(AccesoSuscripciones::recepcion($request->user()), 403);
 
-        $suscripcion = Suscripcion::create($validated);
-
-        return new SuscripcionResource($suscripcion);
+        return new SuscripcionResource(app(ProponerSuscripcion::class)->guardar($request->all()));
     }
 
     /**
@@ -57,17 +50,7 @@ class SuscripcionController extends Controller
      */
     public function update(Request $request, Suscripcion $suscripcion): SuscripcionResource
     {
-        $validated = $request->validate([
-            'id_paciente' => ['sometimes', 'integer', 'exists:pacientes,id_paciente'],
-            'id_paquete' => ['sometimes', 'integer', Rule::exists('paquetes', 'id_paquete')->where('es_promocion', false)],
-            'fecha_inicio' => ['nullable', 'date'],
-            'fecha_fin' => ['nullable', 'date'],
-            'estado' => ['nullable', 'string', 'max:20'],
-        ]);
-
-        $suscripcion->update($validated);
-
-        return new SuscripcionResource($suscripcion);
+        abort(403, 'Use el flujo de contratación de suscripciones.');
     }
 
     /**
@@ -75,8 +58,6 @@ class SuscripcionController extends Controller
      */
     public function destroy(Suscripcion $suscripcion): JsonResponse
     {
-        $suscripcion->delete();
-
-        return response()->json(['message' => 'Suscripcion eliminado']);
+        abort(403, 'Se conserva el historial de suscripciones.');
     }
 }

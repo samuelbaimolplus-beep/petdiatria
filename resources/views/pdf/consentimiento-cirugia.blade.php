@@ -169,7 +169,7 @@
         </tr>
         <tr>
             <td class="label">Especie / Raza:</td>
-            <td class="val">{{ $paciente->raza?->especie?->nombre ?? 'Canino' }} · {{ $paciente->raza?->nombre ?? 'Mestizo' }}</td>
+            <td class="val">{{ $paciente->especie?->nombre ?? 'Especie sin determinar' }} · {{ $paciente->raza?->nombre ?? 'Raza sin determinar' }}</td>
             <td class="label owner-label">Documento / CI:</td>
             <td class="val">{{ $propietario?->documento ?: 'S/D' }}</td>
         </tr>

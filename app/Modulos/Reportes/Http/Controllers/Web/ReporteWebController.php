@@ -298,7 +298,7 @@ class ReporteWebController extends Controller
                         $v->id_procedimiento,
                         $proc?->fecha_hora ?? '',
                         $this->csvSafe($pac?->nombre ?? 'N/A'),
-                        $this->csvSafe(($pac?->raza?->especie?->nombre ?? '').' - '.($pac?->raza?->nombre ?? '')),
+                        $this->csvSafe(($pac?->especie?->nombre ?? '').' - '.($pac?->raza?->nombre ?? '')),
                         $this->csvSafe(trim(($prop?->nombre ?? '').' '.($prop?->apellido1 ?? ''))),
                         $this->csvSafe($prop?->telefono ?? ''),
                         $this->csvSafe($vacunaNombre),
@@ -324,7 +324,7 @@ class ReporteWebController extends Controller
                         $at->id_atencion,
                         $at->fecha_hora_inicio,
                         $this->csvSafe($pac?->nombre ?? 'N/A'),
-                        $this->csvSafe($pac?->raza?->especie?->nombre ?? ''),
+                        $this->csvSafe($pac?->especie?->nombre ?? ''),
                         $this->csvSafe($pac?->raza?->nombre ?? ''),
                         $this->csvSafe(trim(($prop?->nombre ?? '').' '.($prop?->apellido1 ?? ''))),
                         $this->csvSafe($prop?->telefono ?? ''),
@@ -367,7 +367,7 @@ class ReporteWebController extends Controller
     {
         $query = Vacunacion::with([
             'procedimiento.atencionVeterinaria.atencion.paciente.propietario.persona',
-            'procedimiento.atencionVeterinaria.atencion.paciente.raza.especie',
+            'procedimiento.atencionVeterinaria.atencion.paciente.raza.especie', 'procedimiento.atencionVeterinaria.atencion.paciente.especieSinRaza',
             'procedimiento.atencionVeterinaria.atencion.participaciones.profesional.persona',
             'administracionMedicamento.usoProductoAtencion.producto',
         ])->whereHas('procedimiento', function ($q) use ($desde, $hasta) {
@@ -459,7 +459,7 @@ class ReporteWebController extends Controller
     {
         $query = Atencion::with([
             'paciente.propietario.persona',
-            'paciente.raza.especie',
+            'paciente.raza.especie', 'paciente.especieSinRaza',
             'atencionVeterinaria',
             'atencionEstetica',
             'participaciones.profesional.persona',

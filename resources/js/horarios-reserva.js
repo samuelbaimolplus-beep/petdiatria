@@ -10,6 +10,7 @@ export default function horariosReserva(requiereUnidad = false) {
         cargandoHorarios: false,
         mensajeHorarios: '',
         consultaHorarios: null,
+        horaInicial: '',
         criteriosProfesionales: { paciente: '', servicios: [], contexto: requiereUnidad ? 'servicio_domicilio' : 'citas', domicilio: requiereUnidad },
 
         actualizarCriteriosProfesionales() {
@@ -24,15 +25,18 @@ export default function horariosReserva(requiereUnidad = false) {
 
         init() {
             this.$nextTick(() => {
+                this.horaInicial = this.$el.dataset.horaInicial || '';
                 this.actualizarCriteriosProfesionales();
-                this.cargarHorarios(this.$el.dataset.horaInicial);
+                this.cargarHorarios();
             });
         },
 
         alCambiarDatos(evento) {
             if (camposDeDisponibilidad.includes(evento.target.name)) {
+                if (evento.isTrusted) this.horaInicial = '';
+                const horaAnterior = this.hora;
                 this.actualizarCriteriosProfesionales();
-                this.cargarHorarios(this.hora);
+                this.$nextTick(() => this.cargarHorarios(horaAnterior));
             }
         },
 
@@ -60,6 +64,8 @@ export default function horariosReserva(requiereUnidad = false) {
                 return;
             }
 
+            horaAnterior ||= this.horaInicial;
+            this.horaInicial = '';
             const consulta = new AbortController();
             this.consultaHorarios = consulta;
             this.cargandoHorarios = true;

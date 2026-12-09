@@ -11,7 +11,10 @@
             <p class="text-sm text-slate-500 mt-1">Control de pacientes en consulta médica, procedimientos y estética canina/felina.</p>
         </div>
         @if (! $isReadOnly)
-            <div class="flex flex-wrap items-center gap-3"><a href="{{ route('atenciones.create-urgente') }}" class="rounded-lg bg-rose-600 px-4 py-2 text-white">Registrar urgencia <x-cu-marker code="CU15" /></a>
+            <div class="flex flex-wrap items-center gap-3">
+                @if(auth()->user()->puedeRegistrarUrgencia())
+                    <a href="{{ route('atenciones.create-urgente') }}" class="rounded-lg bg-rose-600 px-4 py-2 text-white">Registrar urgencia <x-cu-marker code="CU15" /></a>
+                @endif
                 <a href="{{ route('atenciones.create') }}" data-modal class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />

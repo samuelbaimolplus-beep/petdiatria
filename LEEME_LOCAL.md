@@ -36,7 +36,7 @@ SHA-256 del respaldo: `8c019d8a5976320b59300de2feacaedc7915d699f99c1a5fe71beea37
 
 La aplicación usa **`veterinaria_backup_c4`**, restaurada desde `C:/Users/Samuel/Downloads/VeterinariaC4.backup` (respaldo del 22/11/2026). Tu usuario **Samuel** está activo y conserva su contraseña del respaldo.
 Datos comprobados: 15 usuarios, 32 personas, 15 mascotas, 30 citas, 20 atenciones, 6 ventas y 3 suscripciones.
-La base de demostración `petdiatria_local` permanece separada. Las pruebas usan `petdiatria_local_test`.
+La base de demostración `petdiatria_local` permanece separada de las pruebas.
 PostgreSQL 18 escucha solo en `127.0.0.1:5443`; su directorio es `storage/pgsql-local`.
 El acceso sin contraseña está limitado a esta instancia de desarrollo en esta computadora.
 
@@ -65,7 +65,6 @@ Para conservar los datos del respaldo, usa la configuración `.env` de esta copi
 & 'C:/Program Files/PostgreSQL/18/bin/pg_ctl.exe' -D storage/pgsql-local -l storage/pgsql-local.log -o '-h 127.0.0.1 -p 5443' -w start
 & 'C:/Program Files/PostgreSQL/18/bin/createdb.exe' -h 127.0.0.1 -p 5443 -U postgres veterinaria_backup_c4
 & 'C:/Program Files/PostgreSQL/18/bin/pg_restore.exe' -h 127.0.0.1 -p 5443 -U postgres --no-owner --no-privileges --single-transaction --exit-on-error -d veterinaria_backup_c4 'C:/Users/Samuel/Downloads/VeterinariaC4.backup'
-& 'C:/Program Files/PostgreSQL/18/bin/createdb.exe' -h 127.0.0.1 -p 5443 -U postgres petdiatria_local_test
 php artisan migrate
 ```
 
@@ -84,7 +83,9 @@ php vendor/bin/phpunit -c phpunit.local.xml
 npm.cmd run build
 ```
 
-Las pruebas usan exclusivamente `petdiatria_local_test`, que es descartable.
+El perfil habitual `phpunit.xml` usa SQLite en memoria y requiere `pdo_sqlite`. Los perfiles `phpunit.local.xml` y `phpunit.pgsql.xml` usan exclusivamente PostgreSQL en `127.0.0.1:5443`, base descartable `petdiatria_test`, con el rol `petdiatria_test_runner`. Guarda las credenciales exclusivas de ese rol en `.env.testing`, que Git ignora. El rol debe carecer de permisos administrativos, membresías y acceso a las bases de trabajo.
+
+El arranque de PHPUnit alinea las variables de entorno antes de cargar Laravel. Las pruebas y los comandos destructivos verifican el destino de la conexión SQL. Las bases operativas requieren migraciones incrementales.
 El correo local se escribe en `storage/logs/laravel.log`.
 Los comandos básicos de voz funcionan sin clave externa; la interpretación avanzada y la transcripción de servidor requieren configurar `OPENAI_API_KEY`.
 El reconocimiento de audio necesita permiso del micrófono. PayPal requiere sus credenciales sandbox y acceso a Internet.

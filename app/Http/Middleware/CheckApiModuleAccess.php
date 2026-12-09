@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Modulos\InventarioProductos\Services\AccesoInventario;
+use App\Modulos\ServiciosEspeciales\Services\AccesoSuscripciones;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -89,8 +90,18 @@ class CheckApiModuleAccess
         }
 
         $user = $request->user();
+        if (in_array($resource, ['paquetes', 'detalle_paquetes'], true)) {
+            $operacion = $request->isMethodSafe() ? 'view' : 'write';
+            abort_unless(AccesoSuscripciones::configuraPaquetes($user, $operacion), 403);
+        }
+        if ($resource === 'suscripciones' && AccesoSuscripciones::recepcion($user)) {
+            return $next($request);
+        }
         if (in_array($resource, ['productos', 'lotes', 'movimiento_inventarios'], true)) {
             $module = AccesoInventario::solicitud($request);
+        }
+        if ($resource === 'atencion_esteticas' && ! $request->isMethodSafe()) {
+            abort_unless(AccesoSuscripciones::registraEstetica($user), 403);
         }
         if ($resource === 'uso_producto_atencions' && in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
             abort_unless($user?->canWriteClinical() && $user?->canAccessModule('inventario'), 403);

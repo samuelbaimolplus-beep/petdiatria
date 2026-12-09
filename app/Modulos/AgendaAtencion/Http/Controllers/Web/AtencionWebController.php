@@ -29,6 +29,8 @@ use App\Modulos\InventarioProductos\Models\Producto;
 use App\Modulos\InventarioProductos\Services\MovimientosInventario;
 use App\Modulos\ServiciosEspeciales\Models\AtencionEstetica;
 use App\Modulos\ServiciosEspeciales\Models\Paquete;
+use App\Modulos\ServiciosEspeciales\Services\AccesoSuscripciones;
+use App\Modulos\ServiciosEspeciales\Services\RealizarSesionSuscripcion;
 use App\Modulos\ServiciosEspeciales\Services\AplicarPromocion;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
@@ -121,9 +123,7 @@ class AtencionWebController extends Controller
         $esteticasCount = Atencion::has('atencionEstetica')->whereDate('fecha_hora_inicio', $hoy)->count();
 
         // Control de permisos de solo lectura
-        $normalize = fn ($str) => strtoupper(str_replace(['á', 'é', 'í', 'ó', 'ú', 'Á', 'É', 'Í', 'Ó', 'Ú', '-', ' '], ['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U', '_', '_'], $str));
-        $userRoles = $currentUser->roles->pluck('nombre')->map($normalize)->all();
-        $isReadOnly = in_array('ADMIN', $userRoles, true) && ! in_array('SUPER_ADMIN', $userRoles, true) && ! in_array('VETERINARIO', $userRoles, true) && ! in_array('SPA', $userRoles, true);
+        $isReadOnly = ! $currentUser->canAccessModule('atenciones', 'write') || $currentUser->hasRole('ADMIN');
 
         return view('atenciones.index', [
             'atenciones' => $atenciones,
@@ -160,7 +160,7 @@ class AtencionWebController extends Controller
             $cita = Cita::with(['paciente.propietario.persona', 'profesional.persona', 'servicios'])->find($citaId);
         }
 
-        $pacientes = Paciente::with(['propietario.persona', 'raza.especie'])
+        $pacientes = Paciente::with(['propietario.persona', 'raza.especie', 'especieSinRaza'])
             ->where('estado', 'ACTIVO')
             ->orderBy('nombre')
             ->get();
@@ -192,11 +192,9 @@ class AtencionWebController extends Controller
     {
         /** @var Usuario $currentUser */
         $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('atenciones')) {
-            abort(403);
-        }
+        abort_unless($currentUser->puedeRegistrarUrgencia(), 403);
 
-        $pacientes = Paciente::with(['propietario.persona', 'raza.especie'])
+        $pacientes = Paciente::with(['propietario.persona', 'raza.especie', 'especieSinRaza'])
             ->where('estado', 'ACTIVO')
             ->orderBy('nombre')
             ->get();
@@ -281,7 +279,10 @@ class AtencionWebController extends Controller
         }
 
         if ($validated['tipo_atencion'] === 'ESTETICA') {
-            \App\Modulos\ClientesMascotas\Models\Especie::validarEstetica(Paciente::with('raza.especie')->findOrFail($validated['id_paciente'])->raza?->especie);
+            if ($validated['estado'] !== 'PENDIENTE') {
+                abort_unless(AccesoSuscripciones::registraEstetica($currentUser), 403);
+            }
+            \App\Modulos\ClientesMascotas\Models\Especie::validarEstetica(Paciente::with(['raza.especie', 'especieSinRaza'])->findOrFail($validated['id_paciente'])->especie);
         }
         if ($validated['tipo_atencion'] === 'ESTETICA' && empty($validated['servicios']) && empty($validated['id_promocion'])) {
             throw ValidationException::withMessages(['servicios' => 'Seleccione un servicio o una promoción para la atención estética.']);
@@ -309,7 +310,7 @@ class AtencionWebController extends Controller
                 }
             }
 
-            $especie = Paciente::with('raza')->findOrFail($validated['id_paciente'])->raza?->id_especie;
+            $especie = Paciente::with('raza')->findOrFail($validated['id_paciente'])->id_especie;
             $totalCentavos = 0;
 
             // Calcular total de servicios si existen
@@ -320,7 +321,7 @@ class AtencionWebController extends Controller
                     $servicioModel = $servicioCitado ? Servicio::findOrFail($srvInput['id_servicio']) : app(ServicioParaAtencion::class)->obtenerActivo(
                         (int) $srvInput['id_servicio'], "servicios.{$indice}.id_servicio"
                     );
-                    $servicioModel->validarEspecie(Paciente::findOrFail($validated['id_paciente'])->raza?->especie, "servicios.{$indice}.id_servicio");
+                    $servicioModel->validarEspecie(Paciente::findOrFail($validated['id_paciente'])->especie, "servicios.{$indice}.id_servicio");
                     if ($validated['tipo_atencion'] === 'ESTETICA' && $servicioModel->categoria !== 'ESTETICA') {
                         throw ValidationException::withMessages(["servicios.{$indice}.id_servicio" => 'Seleccione un servicio estético para esta atención.']);
                     }
@@ -414,6 +415,10 @@ class AtencionWebController extends Controller
                 }
             }
 
+            if ($validated['estado'] === 'FINALIZADA') {
+                app(RealizarSesionSuscripcion::class)->finalizar($cita, $atencion, $currentUser);
+            }
+
             // Registrar el ingreso en espera no inicia ni completa la cita.
             if ($cita && $validated['estado'] !== 'PENDIENTE') {
                 $cita->update(['estado' => $validated['estado'] === 'FINALIZADA' ? ($domicilio ? 'COMPLETADA' : 'ATENDIDA') : 'EN_ATENCION']);
@@ -463,7 +468,7 @@ class AtencionWebController extends Controller
     {
         /** @var Usuario $usuario */
         $usuario = Auth::user();
-        abort_unless($usuario->canAccessModule('atenciones', 'write'), 403);
+        abort_unless($usuario->puedeRegistrarUrgencia(), 403);
         $v = $request->validate([
             'id_paciente' => ['required_without:provisional_nombre', 'nullable', 'integer', Rule::exists('pacientes', 'id_paciente')->where('estado', 'ACTIVO')],
             'provisional_id_propietario' => ['nullable', 'prohibits:id_paciente', 'integer', 'exists:propietarios,id_persona'],
@@ -493,8 +498,8 @@ class AtencionWebController extends Controller
                 ['fecha_apertura' => now()->toDateString()]
             );
             $servicio = Servicio::findOrFail($v['id_servicio']);
-            $servicio->validarEspecie($paciente->raza?->especie, 'id_servicio');
-            $precio = $servicio->precioParaEspecie($paciente->raza?->id_especie);
+            $servicio->validarEspecie($paciente->especie, 'id_servicio');
+            $precio = $servicio->precioParaEspecie($paciente->id_especie);
             $atencion = Atencion::create(['id_paciente' => $paciente->id_paciente, 'id_cita' => null, 'fecha_hora_inicio' => now(), 'estado' => 'EN_CURSO', 'es_urgencia' => true, 'motivo_urgencia' => $v['motivo_urgencia'], 'total_final' => $precio, 'observaciones' => $usuario->canWriteClinical() ? ($v['observaciones'] ?? null) : null]);
             ParticipacionAtencion::create(['id_atencion' => $atencion->id_atencion, 'id_profesional' => $v['id_profesional'], 'rol_atencion' => 'PRINCIPAL']);
             AtencionServicio::create(['id_atencion' => $atencion->id_atencion, 'id_servicio' => $servicio->id_servicio, 'cantidad' => 1, 'precio_unitario' => $precio, 'descuento' => 0]);
@@ -564,7 +569,7 @@ class AtencionWebController extends Controller
 
         $atencion = Atencion::with([
             'paciente.propietario.persona',
-            'paciente.raza.especie',
+            'paciente.raza.especie', 'paciente.especieSinRaza',
             'cita',
             'atencionVeterinaria.diagnosticos',
             'atencionVeterinaria.tratamientos',
@@ -580,9 +585,7 @@ class AtencionWebController extends Controller
         $profesionales = Profesional::with('persona')->where('estado', 'ACTIVO')->get();
         $servicios = Servicio::where('estado', 'ACTIVO')->orderBy('nombre')->get();
 
-        $normalize = fn ($str) => strtoupper(str_replace(['á', 'é', 'í', 'ó', 'ú', 'Á', 'É', 'Í', 'Ó', 'Ú', '-', ' '], ['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U', '_', '_'], $str));
-        $userRoles = $currentUser->roles->pluck('nombre')->map($normalize)->all();
-        $isReadOnly = in_array('ADMIN', $userRoles, true) && ! in_array('SUPER_ADMIN', $userRoles, true) && ! in_array('VETERINARIO', $userRoles, true) && ! in_array('SPA', $userRoles, true);
+        $isReadOnly = ! $currentUser->canAccessModule('atenciones', 'write') || $currentUser->hasRole('ADMIN');
         $canClinical = $currentUser->canAccessModule('historial_clinico');
 
         return view('atenciones.show', [
@@ -747,12 +750,12 @@ class AtencionWebController extends Controller
 
             $cantidad = (int) $validated['cantidad'];
             $servicioModel = app(ServicioParaAtencion::class)->obtenerActivo((int) $validated['id_servicio']);
-            $servicioModel->validarEspecie($atencion->paciente?->raza?->especie, 'id_servicio');
+            $servicioModel->validarEspecie($atencion->paciente?->especie, 'id_servicio');
             $linea = [
                 'id_atencion' => $atencion->id_atencion,
                 'id_servicio' => $servicioModel->id_servicio,
                 'cantidad' => $cantidad,
-                'precio_unitario' => $servicioModel->precioParaEspecie($atencion->paciente?->raza?->id_especie),
+                'precio_unitario' => $servicioModel->precioParaEspecie($atencion->paciente?->id_especie),
                 'descuento' => $validated['descuento'] ?? 0,
             ];
             ImporteServicioAtencion::validar($linea, $currentUser);
@@ -972,6 +975,10 @@ class AtencionWebController extends Controller
             if ($domicilio?->estado === 'CANCELADO') {
                 throw ValidationException::withMessages(['conformidad' => 'La visita a domicilio está cancelada.']);
             }
+            if ($atencion->atencionEstetica()->exists()) {
+                abort_unless(AccesoSuscripciones::registraEstetica($currentUser), 403);
+            }
+            app(RealizarSesionSuscripcion::class)->finalizar($cita, $atencion, $currentUser);
             $nuevoTotal = ImporteServicioAtencion::total($atencion);
 
             $atencion->update([

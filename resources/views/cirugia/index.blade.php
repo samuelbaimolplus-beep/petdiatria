@@ -170,7 +170,7 @@
                                                 {{ $paciente?->nombre ?? 'Sin paciente' }}
                                             </a>
                                             <div class="text-[11px] text-slate-400">
-                                                {{ $paciente?->raza?->especie?->nombre ?? 'Canino' }} · {{ $paciente?->raza?->nombre ?? 'Mestizo' }}
+                                                {{ $paciente?->especie?->nombre ?? 'Especie sin determinar' }} · {{ $paciente?->raza?->nombre ?? 'Raza sin determinar' }}
                                             </div>
                                             @if ($propietario)
                                                 <div class="flex items-center gap-1.5 mt-0.5">
@@ -365,7 +365,7 @@
                                     <option value="">Selecciona un paciente...</option>
                                     @foreach ($pacientes as $pac)
                                         <option value="{{ $pac->id_paciente }}">
-                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Mestizo' }}) — Tutor: {{ $pac->propietario?->persona?->nombre ?? 'S/D' }}
+                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Raza sin determinar' }}) — Tutor: {{ $pac->propietario?->persona?->nombre ?? 'S/D' }}
                                         </option>
                                     @endforeach
                                 </select>

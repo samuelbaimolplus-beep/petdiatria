@@ -160,82 +160,40 @@ class Usuario extends Model implements AuthenticatableContract
 
     public function getRolPrincipalAttribute(): string
     {
-        $roles = PermisosSistema::rolesVigentes($this)->pluck('nombre');
-        $realRoles = $roles->map(fn ($nombre) => PermisosSistema::nombre($nombre))->all();
+        $roles = PermisosSistema::rolesEfectivos($this)->pluck('nombre');
+        $nombres = $roles->map(PermisosSistema::nombre(...));
 
-        $isRealSuperAdmin = in_array('SUPER_ADMIN', $realRoles, true);
-        $isRealAdmin = in_array('ADMIN', $realRoles, true) || in_array('ADMINISTRADOR', $realRoles, true);
-
-        // SEC: Solo en entorno local o tests — si hay un rol activo en sesión para demos
-        if ((app()->isLocal() || app()->runningUnitTests()) && session()->has('demo_role')) {
-            $demoRole = (string) session('demo_role');
-
-            // Seguridad jerárquica:
-            // 1. Roles operativos no pueden usar simulación
-            if (! $isRealSuperAdmin && ! $isRealAdmin) {
-                session()->forget('demo_role');
-            } elseif (! $isRealSuperAdmin && $demoRole === 'SUPER_ADMIN') {
-                // 2. Un Admin NO puede simular a Super-Admin
-                session()->forget('demo_role');
-            } else {
-                return $demoRole;
-            }
-        }
-
-        return $isRealSuperAdmin ? 'SUPER_ADMIN' : ($roles->first() ?? 'SIN_ROL');
-    }
-
-    private function rolesVigentes(): BelongsToMany
-    {
-        return $this->roles()->where(fn ($q) => $q->whereNull('roles.estado')->orWhere('roles.estado', '!=', 'INACTIVO'));
+        return $nombres->contains('SUPER_ADMIN') ? 'SUPER_ADMIN' : ($roles->first() ?? 'SIN_ROL');
     }
 
     public function esSuperAdministrador(): bool
     {
-        return PermisosSistema::rolesVigentes($this)->pluck('nombre')
-            ->contains(fn ($nombre) => PermisosSistema::nombre($nombre) === 'SUPER_ADMIN');
+        return PermisosSistema::rolesVigentes($this)->contains(fn ($rol) => PermisosSistema::nombre($rol->nombre) === 'SUPER_ADMIN');
     }
 
     public function hasRole(string|array $roles): bool
     {
-        $roles = is_array($roles) ? $roles : [$roles];
-        $normalizedTargets = array_map(PermisosSistema::nombre(...), $roles);
-        if (in_array('SUPER_ADMIN', $normalizedTargets, true) && $this->esSuperAdministrador()) {
-            return true;
-        }
-
-        $currentRole = PermisosSistema::nombre($this->rol_principal);
-        if ($currentRole === 'SIN_ROL' || empty($currentRole)) {
+        if ($this->estado !== 'ACTIVO') {
             return false;
         }
 
-        if ($currentRole === 'ESTETICO' && in_array('SPA', $normalizedTargets, true)) {
-            return true;
-        }
-        if ($currentRole === 'SPA' && in_array('ESTETICO', $normalizedTargets, true)) {
-            return true;
-        }
+        $normalizar = static fn ($nombre) => match (PermisosSistema::nombre($nombre)) {
+            'ESTETICO' => 'SPA',
+            'ADMINISTRADOR' => 'ADMIN',
+            default => PermisosSistema::nombre($nombre),
+        };
 
-        return in_array($currentRole, $normalizedTargets, true);
+        return in_array($normalizar($this->rol_principal), array_map($normalizar, (array) $roles), true);
+    }
+
+    public function puedeRegistrarUrgencia(): bool
+    {
+        return $this->hasRole(['SUPER_ADMIN', 'RECEPCION', 'VETERINARIO'])
+            && $this->canAccessModule('atenciones', 'write');
     }
 
     public function canWriteClinical(): bool
     {
-        if ($this->estado !== 'ACTIVO') {
-            return false;
-        }
-        $roles = PermisosSistema::rolesVigentes($this);
-        if ($roles->contains(fn ($r) => PermisosSistema::nombre($r->nombre) === 'SUPER_ADMIN')) {
-            return true;
-        }
-        $veterinarios = $roles->filter(fn ($r) => PermisosSistema::nombre($r->nombre) === 'VETERINARIO');
-        if ($veterinarios->isEmpty()) {
-            return false;
-        }
-        if ($veterinarios->contains(fn ($r) => ! $r->permisos_configurados)) {
-            return true;
-        }
-
         return $this->canAccessModule('historial_clinico', 'write');
     }
 
@@ -249,14 +207,11 @@ class Usuario extends Model implements AuthenticatableContract
         if ($this->estado !== 'ACTIVO') {
             return false;
         }
-        if ($this->esSuperAdministrador()) {
+        if ($this->hasRole('SUPER_ADMIN')) {
             return true;
         }
 
-        return $this->rolesVigentes()
-            ->whereHas('permisos', function ($q) use ($permiso) {
-                $q->where('nombre', $permiso)->orWhere('codigo', $permiso);
-            })
-            ->exists();
+        return PermisosSistema::rolesEfectivos($this)->contains(fn ($rol) => $rol->permisos
+            ->contains(fn ($p) => $p->nombre === $permiso || $p->codigo === $permiso));
     }
 }

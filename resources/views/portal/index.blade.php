@@ -94,7 +94,7 @@
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="flex items-center gap-3">
                                         <div class="size-14 rounded-2xl bg-linear-to-tr from-primary-50 to-teal-50 border border-primary-200/60 flex items-center justify-center text-primary-700 shadow-inner group-hover:scale-105 transition-transform">
-                                            @if(strtolower($paciente->raza?->especie?->nombre ?? '') === 'felino' || strtolower($paciente->raza?->especie?->nombre ?? '') === 'gato')
+                                            @if(strtolower($paciente->especie?->nombre ?? '') === 'felino' || strtolower($paciente->especie?->nombre ?? '') === 'gato')
                                                 <i data-lucide="cat" class="size-7"></i>
                                             @else
                                                 <i data-lucide="dog" class="size-7"></i>
@@ -107,7 +107,7 @@
                                             <p class="text-xs font-medium text-slate-500">
                                                 {{ $paciente->raza?->nombre ?? 'Raza no especificada' }}
                                                 <span class="text-slate-300">·</span>
-                                                <span class="text-slate-400">{{ $paciente->raza?->especie?->nombre ?? 'Especie' }}</span>
+                                                <span class="text-slate-400">{{ $paciente->especie?->nombre ?? 'Especie' }}</span>
                                             </p>
                                         </div>
                                     </div>

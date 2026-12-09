@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AdministracionSeguridad\Services\PermisosSistema;
+use App\Modulos\ServiciosEspeciales\Services\AccesoSuscripciones;
 
 class ClinicNavigation
 {
@@ -33,6 +34,7 @@ class ClinicNavigation
             ],
             'Catálogos e informes' => [
                 'servicios.index' => ['servicios', 'Servicios', 'list', 'servicios.*'],
+                'paquetes.suscripciones' => ['suscripciones', 'Suscripciones', 'boxes', 'paquetes.suscripciones.*'],
                 'paquetes.index' => ['paquetes', 'Paquetes', 'boxes', 'paquetes.*'],
                 'catalogo.especies-razas' => ['clientes', 'Especies y razas', 'dna', 'catalogo.*'],
                 'reportes.index' => ['reportes', 'Reportes', 'bar-chart-2', 'reportes.*'],
@@ -46,7 +48,11 @@ class ClinicNavigation
         foreach ($groups as $group => $links) {
             foreach ($links as $route => $link) {
                 [$module, $label, $icon] = $link;
-                $allowed[$module] ??= $user?->canAccessModule($module) ?? false;
+                $allowed[$module] ??= match ($module) {
+                    'suscripciones' => AccesoSuscripciones::consultaSesiones($user),
+                    'paquetes' => AccesoSuscripciones::configuraPaquetes($user),
+                    default => $user?->canAccessModule($module) ?? false,
+                };
                 if (! $allowed[$module]) {
                     continue;
                 }
@@ -69,9 +75,9 @@ class ClinicNavigation
         $links = array_merge([], ...array_values($groups));
         $role = PermisosSistema::nombre((string) $user?->rol_principal);
         $priority = match ($role) {
-            'RECEPCION' => ['citas.index', 'clientes.index', 'caja.index', 'atenciones.index'],
+            'RECEPCION' => ['citas.index', 'paquetes.suscripciones', 'clientes.index', 'caja.index'],
             'VETERINARIO' => ['atenciones.index', 'historial.index', 'citas.index', 'cirugias.index'],
-            'SPA', 'ESTETICO' => ['atenciones.index', 'citas.index', 'clientes.index'],
+            'SPA', 'ESTETICO' => ['atenciones.index', 'paquetes.suscripciones', 'citas.index', 'clientes.index'],
             'TRANSPORTE' => ['domicilios.index', 'clientes.index'],
             'CAJERO' => ['caja.index', 'petshop.index', 'reportes.index'],
             default => ['citas.index', 'atenciones.index', 'clientes.index', 'caja.index'],

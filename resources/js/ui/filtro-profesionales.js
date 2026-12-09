@@ -24,11 +24,13 @@ export default function registrarFiltroProfesionales(Alpine) {
             claveAnterior = clave;
             const actual = ++version;
             consulta?.abort();
+            const servicios = [...new Set(datos.servicios ?? [])].filter(Boolean);
+            const requiereServicios = select.hasAttribute('data-profesionales-requiere-servicios');
             seleccion = select.value || seleccion;
-            if (!datos.paciente) {
-                mostrarOpciones([], 'Selecciona primero la mascota');
+            if (!datos.paciente || (requiereServicios && !servicios.length)) {
+                mostrarOpciones([], !datos.paciente ? 'Selecciona primero la mascota' : 'Selecciona primero los servicios');
                 select.disabled = true;
-                estado.textContent = 'La lista se filtra por especie y servicios.';
+                estado.textContent = '';
                 return;
             }
             consulta = new AbortController();
@@ -38,7 +40,7 @@ export default function registrarFiltroProfesionales(Alpine) {
             if (datos.tipo) parametros.set('tipo', datos.tipo);
             if (datos.domicilio) parametros.set('domicilio', '1');
             if (datos.promocion) parametros.set('id_promocion', datos.promocion);
-            for (const id of [...new Set(datos.servicios ?? [])].filter(Boolean)) parametros.append('servicios[]', id);
+            for (const id of servicios) parametros.append('servicios[]', id);
             fetch(`${select.dataset.profesionalesUrl}?${parametros}`, {
                 headers: { Accept: 'application/json' }, signal: consulta.signal,
             }).then(async respuesta => {

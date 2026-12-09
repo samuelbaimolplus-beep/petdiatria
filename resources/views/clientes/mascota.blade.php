@@ -1,6 +1,6 @@
 <x-layout title="Ficha de Mascota — {{ $paciente->nombre }} — La Petdiatría">
     @php
-        $especieNombre = strtolower($paciente->raza?->especie?->nombre ?? 'otro');
+        $especieNombre = strtolower($paciente->especie?->nombre ?? 'otro');
         $iconName = str_contains($especieNombre, 'gat') ? 'cat' : (str_contains($especieNombre, 'perr') ? 'dog' : 'paw-print');
         $edad = $paciente->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->age . ' años' : 'No registrada';
         $persona = $paciente->propietario?->persona;
@@ -9,9 +9,9 @@
 
     <div
         x-data="{
-            editPetModalOpen: false,
+            editPetModalOpen: @js($errors->any()),
             fotoPreview: null,
-            selectedEspecie: @js($paciente->raza?->id_especie ?? $especies->first()?->id_especie),
+            selectedEspecie: @js(old('id_especie', $paciente->id_especie)),
             allRazas: @js($especies->mapWithKeys(fn($e) => [$e->id_especie => $e->razas])),
             get filteredRazas() {
                 return this.allRazas[this.selectedEspecie] || [];
@@ -19,15 +19,15 @@
             petFormData: {
                 id_propietario: @js($paciente->id_propietario),
                 nombre: @js($paciente->nombre),
-                id_raza: @js($paciente->id_raza),
+                id_raza: @js(old('id_raza', $paciente->id_raza)),
                 sexo: @js($paciente->sexo),
                 fecha_nacimiento: @js($paciente->fecha_nacimiento),
-                tamanio: @js($paciente->tamanio ?? 'MEDIANO'),
-                condicion_reproductiva: @js($paciente->condicion_reproductiva ?? 'INTACTO'),
+                tamanio: @js($paciente->tamanio),
+                condicion_reproductiva: @js($paciente->condicion_reproductiva),
                 color: @js($paciente->color),
                 microchip: @js($paciente->microchip),
                 fecha_implantacion: @js($paciente->fecha_implantacion),
-                tipo_pelaje: @js($paciente->tipo_pelaje ?? 'CORTO'),
+                tipo_pelaje: @js($paciente->tipo_pelaje),
                 caract_particulares: @js($paciente->caract_particulares),
                 comportamiento_normal: @js($paciente->comportamiento_normal),
                 recomendaciones: @js($paciente->recomendaciones),
@@ -35,11 +35,7 @@
                 estado: @js($paciente->estado),
             },
             onEspecieChange() {
-                if (this.filteredRazas.length > 0) {
-                    this.petFormData.id_raza = this.filteredRazas[0].id_raza;
-                } else {
-                    this.petFormData.id_raza = '';
-                }
+                this.petFormData.id_raza = '';
             },
             previewFoto(event) {
                 const file = event.target.files[0];
@@ -59,6 +55,15 @@
             ['label' => 'Mascotas', 'url' => $paciente->id_propietario ? route('clientes.show', $paciente->id_propietario) : null],
             ['label' => $paciente->nombre, 'url' => null],
         ]" />
+
+        @if ($paciente->datosReserva?->peso_kg !== null || $paciente->datosReserva?->raza)
+            <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                Datos declarados para reservas:
+                @if ($paciente->datosReserva->raza) raza {{ $paciente->datosReserva->raza->nombre }}. @endif
+                @if ($paciente->datosReserva->peso_kg !== null) peso aproximado {{ $paciente->datosReserva->peso_kg }} kg. @endif
+                El peso medido se registra durante la atención clínica.
+            </p>
+        @endif
 
         <!-- Navegación superior y Migas -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -95,7 +100,7 @@
                             {{ $paciente->nombre }}
                         </h1>
                         <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $paciente->sexo === 'MACHO' ? 'bg-blue-50 text-blue-700' : 'bg-pink-50 text-pink-700' }}">
-                            {{ $paciente->sexo }}
+                            {{ $paciente->sexo ?? 'Sexo sin determinar' }}
                         </span>
                         <x-state-badge :value="$paciente->estado" />
                     </div>
@@ -113,10 +118,13 @@
                 </a>
 <x-formatos-descarga ruta="mascotas.carnet.pdf" :parametros="$paciente->id_paciente" />
 
+                @if ($paciente->pendiente_validacion)
+                    <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Pendiente de validación</span>
+                @endif
                 @if ($canWrite)
                     <x-button variant="secondary" @click="editPetModalOpen = true">
                         <i data-lucide="pencil" class="size-4 mr-1.5"></i>
-                        <span>Editar Mascota</span>
+                        <span>{{ $paciente->pendiente_validacion ? 'Completar ficha' : 'Editar Mascota' }}</span>
                     </x-button>
                 @endif
             </div>
@@ -195,12 +203,12 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-5">
                         <div class="rounded-xl border border-slate-100 bg-slate-50/50 p-3">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Especie</span>
-                            <p class="mt-1 font-bold text-slate-900 text-sm">{{ $paciente->raza?->especie?->nombre ?: 'S/D' }}</p>
+                            <p class="mt-1 font-bold text-slate-900 text-sm">{{ $paciente->especie?->nombre ?: 'S/D' }}</p>
                         </div>
 
                         <div class="rounded-xl border border-slate-100 bg-slate-50/50 p-3">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Raza</span>
-                            <p class="mt-1 font-bold text-slate-900 text-sm">{{ $paciente->raza?->nombre ?: 'Mestizo' }}</p>
+                            <p class="mt-1 font-bold text-slate-900 text-sm">{{ $paciente->raza?->nombre ?: 'Sin determinar' }}</p>
                         </div>
 
                         <div class="rounded-xl border border-slate-100 bg-slate-50/50 p-3">
@@ -534,8 +542,9 @@
                                     <x-input type="text" name="nombre" x-model="petFormData.nombre" required />
                                 </x-field>
 
-                                <x-field label="Sexo" required>
-                                    <x-select name="sexo" x-model="petFormData.sexo" required>
+                                <x-field label="Sexo" :required="! $paciente->pendiente_validacion && $paciente->sexo !== null">
+                                    <x-select name="sexo" x-model="petFormData.sexo" :required="! $paciente->pendiente_validacion && $paciente->sexo !== null">
+                                        <option value="">Sin determinar</option>
                                         <option value="MACHO">MACHO</option>
                                         <option value="HEMBRA">HEMBRA</option>
                                     </x-select>
@@ -543,29 +552,45 @@
 
                                 <x-field label="Especie" required>
                                     <select
+                                        name="id_especie"
                                         x-model="selectedEspecie"
                                         @change="onEspecieChange()"
                                         class="block w-full rounded-xl border-0 bg-white py-2 pl-3.5 pr-8 text-sm text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring"
                                         required
                                     >
+                                        <option value="">Selecciona una especie</option>
                                         @foreach ($especies as $esp)
                                             <option value="{{ $esp->id_especie }}">{{ $esp->nombre }}</option>
                                         @endforeach
                                     </select>
                                 </x-field>
 
-                                <x-field label="Raza" required>
+                                <x-field label="Raza" :required="! $paciente->pendiente_validacion && $paciente->id_raza !== null" :error="$errors->first('id_raza')">
                                     <select
                                         name="id_raza"
                                         x-model="petFormData.id_raza"
                                         class="block w-full rounded-xl border-0 bg-white py-2 pl-3.5 pr-8 text-sm text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring"
-                                        required
+                                        @required(! $paciente->pendiente_validacion && $paciente->id_raza !== null)
                                     >
+                                        <option value="">Sin determinar</option>
                                         <template x-for="raza in filteredRazas" :key="raza.id_raza">
                                             <option :value="raza.id_raza" x-text="raza.nombre"></option>
                                         </template>
                                     </select>
                                 </x-field>
+
+                                @if ($paciente->pendiente_validacion)
+                                    <div class="sm:col-span-2 text-sm">
+                                        <label><input type="checkbox" name="validar_ficha" value="1" @checked(old('validar_ficha'))> Marcar identificación como validada</label>
+                                        <p class="text-slate-600">Confirma los datos que conozcas. El peso y los signos vitales se registran durante la atención clínica.</p>
+                                    </div>
+                                @endif
+
+                                @if ($paciente->datosReserva?->peso_kg !== null)
+                                    <x-field label="Peso aproximado para reservas (kg)" :error="$errors->first('peso_declarado_kg')" hint="Corrige el dato declarado. Los signos vitales se registran por separado.">
+                                        <x-input type="number" min="0.001" step="0.001" name="peso_declarado_kg" :value="old('peso_declarado_kg', $paciente->datosReserva->peso_kg)" />
+                                    </x-field>
+                                @endif
 
                                 <x-field label="Fecha Nacimiento">
                                     <x-input type="date" name="fecha_nacimiento" x-model="petFormData.fecha_nacimiento" />
@@ -573,6 +598,7 @@
 
                                 <x-field label="Tamaño">
                                     <x-select name="tamanio" x-model="petFormData.tamanio">
+                                        <option value="">Sin determinar</option>
                                         <option value="PEQUEÑO">PEQUEÑO</option>
                                         <option value="MEDIANO">MEDIANO</option>
                                         <option value="GRANDE">GRANDE</option>
@@ -582,6 +608,7 @@
 
                                 <x-field label="Condición Reproductiva">
                                     <x-select name="condicion_reproductiva" x-model="petFormData.condicion_reproductiva">
+                                        <option value="">Sin determinar</option>
                                         <option value="INTACTO">INTACTO</option>
                                         <option value="CASTRADO">CASTRADO</option>
                                     </x-select>

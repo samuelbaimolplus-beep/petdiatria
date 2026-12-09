@@ -49,7 +49,7 @@ class RecordatorioMailable extends Mailable
     {
         $this->recordatorio->loadMissing([
             'paciente.propietario.persona',
-            'paciente.raza.especie',
+            'paciente.raza.especie', 'paciente.especieSinRaza',
             'servicio',
             'profesional.persona',
             'cita.profesional.persona',
@@ -64,8 +64,8 @@ class RecordatorioMailable extends Mailable
         $this->clinicaDireccion = Configuracion::get('clinica_direccion', 'Avda. Principal 123, Asunción');
 
         $this->nombreMascota = $paciente?->nombre ?? 'Mascota';
-        $especie = $paciente?->raza?->especie?->nombre ?? 'Mascota';
-        $raza = $paciente?->raza?->nombre ?? 'Mestizo';
+        $especie = $paciente?->especie?->nombre ?? 'Mascota';
+        $raza = $paciente?->raza?->nombre ?? 'Raza sin determinar';
         $this->especieRaza = "{$especie} - {$raza}";
 
         $this->nombrePropietario = $personaPropietario

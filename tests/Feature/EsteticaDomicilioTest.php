@@ -9,7 +9,9 @@ use App\Modulos\AgendaAtencion\Models\Atencion;
 use App\Modulos\AgendaAtencion\Models\Cita;
 use App\Modulos\AgendaAtencion\Services\AgendaCitas;
 use App\Modulos\AgendaAtencion\Services\CancelarCita;
+use App\Modulos\ClientesMascotas\Models\Especie;
 use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ClientesMascotas\Models\Raza;
 use App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio;
 use App\Modulos\ServiciosEspeciales\Models\Vehiculo;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
@@ -44,11 +46,13 @@ class EsteticaDomicilioTest extends TestCase
 
     private function datos(): array
     {
-        $paciente = Paciente::factory()->create(['estado' => 'ACTIVO']);
+        $especie = Especie::firstOrCreate(['nombre' => 'Perro']);
+        $raza = Raza::factory()->create(['id_especie' => $especie->getKey()]);
+        $paciente = Paciente::factory()->create(['estado' => 'ACTIVO', 'id_raza' => $raza->getKey()]);
         $profesional = Profesional::factory()->create(['estado' => 'ACTIVO']);
         $servicio = Servicio::factory()->create(['estado' => 'ACTIVO', 'categoria' => 'ESTETICA', 'disponible_domicilio' => true]);
         $profesional->servicios()->attach($servicio);
-        $inicio = Carbon::parse('2026-12-07 10:00');
+        $inicio = Carbon::tomorrow()->setTime(10, 0);
         $profesional->horarios()->create(['dia_semana' => $inicio->dayOfWeekIso, 'hora_inicio' => '08:00', 'hora_fin' => '18:00', 'estado' => 'ACTIVO']);
         TiempoEstimado::factory()->create(['id_servicio' => $servicio->getKey(), 'id_especie' => $paciente->raza->id_especie, 'peso_min' => null, 'peso_max' => null, 'duracion_minutos' => 75]);
         $unidad = Vehiculo::create(['placa' => 'DOM-123', 'modelo' => 'Estética móvil', 'estado' => 'DISPONIBLE']);

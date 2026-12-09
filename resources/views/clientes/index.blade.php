@@ -261,7 +261,7 @@
                                             <div class="flex flex-wrap items-center gap-1.5">
                                                 @foreach ($prop->pacientes as $paciente)
                                                     @php
-                                                        $especieNombre = strtolower($paciente->raza?->especie?->nombre ?? 'otro');
+                                                        $especieNombre = strtolower($paciente->especie?->nombre ?? 'otro');
                                                         $iconName = str_contains($especieNombre, 'gat') ? 'cat' : (str_contains($especieNombre, 'perr') ? 'dog' : 'paw-print');
                                                     @endphp
                                                     <a
@@ -271,7 +271,7 @@
                                                     >
                                                         <i data-lucide="{{ $iconName }}" class="size-3 text-primary-600"></i>
                                                         <span>{{ $paciente->nombre }}</span>
-                                                        <span class="pet-chip-breed text-[10px] text-slate-400 font-normal">({{ $paciente->raza?->nombre ?? 'Mestizo' }})</span>
+                                                        <span class="pet-chip-breed text-[10px] text-slate-400 font-normal">({{ $paciente->raza?->nombre ?? 'Raza sin determinar' }})</span>
                                                     </a>
                                                 @endforeach
                                             </div>

@@ -14,6 +14,8 @@ use App\Modulos\AgendaAtencion\Services\ConsultarDisponibilidad;
 use App\Modulos\AgendaAtencion\Services\DuracionCita;
 use App\Modulos\AgendaAtencion\Services\GestionAgenda;
 use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\Integraciones\Models\SolicitudCitaN8n;
+use App\Modulos\Integraciones\Services\EventosCitaN8n;
 use App\Modulos\ServiciosEspeciales\Models\Vehiculo;
 use App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
@@ -52,7 +54,7 @@ class CitaWebController extends Controller
         // Consulta base con relaciones necesarias
         $query = Cita::with([
             'paciente.propietario.persona',
-            'paciente.raza.especie',
+            'paciente.raza.especie', 'paciente.especieSinRaza',
             'profesional.persona',
             'detalleCitas.servicio',
             'servicioDomicilio',
@@ -68,6 +70,11 @@ class CitaWebController extends Controller
                         ->orWhere('documento', 'ilike', "%{$search}%");
                 });
             });
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('sesiones_suscripcion')) {
+            $query->addSelect(['id_sesion_contratada' => DB::table('sesiones_suscripcion')
+                ->select('id_sesion')->whereColumn('id_cita', 'citas.id_cita')->limit(1)]);
         }
 
         if ($profesionalId) {
@@ -107,7 +114,7 @@ class CitaWebController extends Controller
 
         $servicios = Servicio::where('estado', 'ACTIVO')->orderBy('nombre')->get();
 
-        $pacientes = Paciente::with(['propietario.persona', 'raza.especie'])
+        $pacientes = Paciente::with(['propietario.persona', 'raza.especie', 'especieSinRaza'])
             ->where('estado', 'ACTIVO')
             ->orderBy('nombre')
             ->get();
@@ -120,11 +127,7 @@ class CitaWebController extends Controller
         $bloqueos = $bloqueosQuery->orderBy('fecha_hora_inicio')->get();
 
         // Permisos de escritura
-        $userRoles = $currentUser->roles->pluck('nombre')->map(fn ($r) => strtoupper(str_replace(['-', ' '], '_', $r)))->all();
-        $isReadOnly = in_array('VETERINARIO', $userRoles, true) || in_array('SPA', $userRoles, true);
-        if (in_array('SUPER_ADMIN', $userRoles, true) || in_array('ADMIN', $userRoles, true) || in_array('RECEPCION', $userRoles, true)) {
-            $isReadOnly = false;
-        }
+        $isReadOnly = ! $currentUser->canAccessModule('citas', 'write');
 
         return view('citas.index', [
             'unidadesDomicilio' => \App\Modulos\ServiciosEspeciales\Models\Vehiculo::where('estado', 'DISPONIBLE')->orderBy('placa')->get(),
@@ -184,7 +187,7 @@ class CitaWebController extends Controller
         $request->merge(['id_servicio' => $idServicio]);
 
         if ($fechaHora = $request->input('fecha_hora')) {
-            $parsed = Carbon::parse($fechaHora);
+            $parsed = Carbon::parse($fechaHora, AgendaCitas::ZONA)->setTimezone(AgendaCitas::ZONA);
             $request->merge([
                 'fecha' => $request->input('fecha') ?: $parsed->toDateString(),
                 'hora' => $request->input('hora') ?: $parsed->format('H:i'),
@@ -210,7 +213,8 @@ class CitaWebController extends Controller
             'id_servicio.required' => 'Debe seleccionar al menos un servicio a realizar.',
         ]);
 
-        $inicio = Carbon::parse($validated['fecha'].' '.$validated['hora']);
+        $inicio = Carbon::parse($validated['fecha'].' '.$validated['hora'], AgendaCitas::ZONA);
+        app(AgendaCitas::class)->validarAnticipacion($inicio);
         $duraciones = app(DuracionCita::class)->calcular((int) $validated['id_paciente'], $validated['id_servicio']);
         $duracion = array_sum($duraciones);
         $fin = $inicio->copy()->addMinutes($duracion);
@@ -231,7 +235,7 @@ class CitaWebController extends Controller
                 'origen' => ! empty($validated['es_domicilio']) ? 'DOMICILIO' : ($validated['origen'] ?? 'PRESENCIAL'),
             ]);
 
-            $especie = \App\Modulos\ClientesMascotas\Models\Paciente::with('raza')->findOrFail($validated['id_paciente'])->raza?->id_especie;
+            $especie = \App\Modulos\ClientesMascotas\Models\Paciente::with('raza')->findOrFail($validated['id_paciente'])->id_especie;
             foreach (array_unique($validated['id_servicio']) as $servicioId) {
                 $servicio = Servicio::find($servicioId);
                 DetalleCita::create([
@@ -259,8 +263,10 @@ class CitaWebController extends Controller
                 ]);
             }
 
+            app(EventosCitaN8n::class)->cita($cita, 'CONFIRMADA');
+
             return $cita;
-        }, isset($validated['id_vehiculo']) ? (int) $validated['id_vehiculo'] : null);
+        }, isset($validated['id_vehiculo']) ? (int) $validated['id_vehiculo'] : null, (int) $validated['id_paciente']);
 
         AuditService::log('REGISTRAR_CITA', 'CITAS', [
             'id_cita' => $cita->id_cita,
@@ -271,7 +277,7 @@ class CitaWebController extends Controller
 
         $agenda = route('citas.index', ['fecha' => $inicio->toDateString()]);
         $destino = $agenda.'#cita-'.$cita->id_cita;
-        $mensaje = "Cita #{$cita->id_cita} agendada para el ".$inicio->format('d/m/Y').' a las '.$inicio->format('H:i').". DuraciÃ³n: {$duracion} minutos.";
+        $mensaje = "Cita #{$cita->id_cita} agendada para el ".$inicio->format('d/m/Y').' a las '.$inicio->format('g:i A').' – '.$fin->format($inicio->isSameDay($fin) ? 'g:i A' : 'd/m g:i A').". Duración: {$duracion} minutos.";
         if ($request->expectsJson()) {
             return response()->json(['message' => $mensaje, 'id' => $cita->id_cita, 'refresh' => $destino], 201);
         }
@@ -306,32 +312,51 @@ class CitaWebController extends Controller
         $cita = Cita::findOrFail($id);
 
         if ($request->filled('fecha_hora') && (! $request->filled('fecha') || ! $request->filled('hora'))) {
-            $dt = Carbon::parse($request->input('fecha_hora'));
+            $dt = Carbon::parse($request->input('fecha_hora'), AgendaCitas::ZONA)->setTimezone(AgendaCitas::ZONA);
             $request->merge([
                 'fecha' => $dt->toDateString(),
                 'hora' => $dt->format('H:i'),
             ]);
         }
-        if (! $request->filled('id_profesional') && $cita->id_profesional) {
+        $sesion = $cita->sesionContratada();
+        if (! $sesion && ! $request->filled('id_profesional') && $cita->id_profesional) {
             $request->merge(['id_profesional' => $cita->id_profesional]);
         }
 
         $validated = $request->validate([
-            'id_profesional' => ['required', 'integer', 'exists:profesionales,id_persona'],
+            'id_profesional' => [$sesion ? 'nullable' : 'required', 'integer', 'exists:profesionales,id_persona'],
             'fecha' => ['required', 'date'],
             'hora' => ['required', 'string'],
             'duracion_minutos' => ['nullable', 'integer', 'min:10', 'max:240'],
         ]);
 
-        $inicio = Carbon::parse($validated['fecha'].' '.$validated['hora']);
+        $inicio = Carbon::parse($validated['fecha'].' '.$validated['hora'], AgendaCitas::ZONA);
+        app(AgendaCitas::class)->validarAnticipacion($inicio);
         $duracion = (int) $cita->fecha_hora_inicio->diffInMinutes($cita->fecha_hora_fin);
         if ($duracion <= 0) {
             throw ValidationException::withMessages(['fecha_hora' => 'La cita no tiene una duración válida para reprogramar.']);
         }
-        $fin = $inicio->copy()->addMinutes($duracion);
+        $duraciones = SolicitudCitaN8n::where('id_cita', $id)->where('estado', 'CONFIRMADA')->exists()
+            ? app(DuracionCita::class)->calcular($cita->id_paciente, $cita->detalleCitas()->pluck('id_servicio')->all(), usarDeclarados: true)
+            : [];
+        $fin = $inicio->copy()->addMinutes($duraciones === [] ? $duracion : array_sum($duraciones));
 
-        app(AgendaCitas::class)->reservar((int) $validated['id_profesional'], $inicio, $fin, $id, function () use ($cita, $validated, $inicio, $fin) {
+        if ($sesion) {
+            $this->validarReprogramacionSesion($cita, $sesion, $inicio);
+            $validated['id_profesional'] = app(\App\Modulos\ServiciosEspeciales\Services\AgendaSesionesSuscripcion::class)
+                ->seleccionar($cita->id_paciente, $sesion->id_servicio, $inicio, $fin, $sesion->numero_sesion,
+                    $validated['id_profesional'] ?? null, $id, $sesion->responsabilidad === 'VETERINARIA' ? null : $sesion->fecha_limite)->getKey();
+        }
+
+        app(AgendaCitas::class)->reservar((int) $validated['id_profesional'], $inicio, $fin, $id, function () use ($cita, $validated, $inicio, $fin, $duraciones) {
             $cita = Cita::whereKey($cita->getKey())->lockForUpdate()->firstOrFail();
+            $sesion = $cita->sesionContratada();
+            if ($sesion) {
+                $this->validarReprogramacionSesion($cita, $sesion, $inicio);
+                \App\Modulos\ServiciosEspeciales\Services\ProponerSuscripcion::validarProfesional(
+                    Profesional::findOrFail($validated['id_profesional']), $sesion->id_servicio
+                );
+            }
             $domicilio = $cita->servicioDomicilio()->lockForUpdate()->first();
             if ($domicilio) {
                 abort_unless(ServicioDomicilio::administra(Auth::user()) && Auth::user()->canAccessModule('servicio_domicilio', 'write'), 403);
@@ -343,13 +368,25 @@ class CitaWebController extends Controller
                     throw ValidationException::withMessages(['id_profesional' => 'Asigne un profesional habilitado para los servicios estéticos a domicilio.']);
                 }
             }
+            if ($duraciones !== []) {
+                $recalculadas = app(DuracionCita::class)->calcular($cita->id_paciente, $cita->detalleCitas()->pluck('id_servicio')->all(), usarDeclarados: true);
+                if ($recalculadas !== $duraciones) {
+                    throw ValidationException::withMessages(['fecha_hora' => 'Los datos de duración cambiaron. Comprueba nuevamente la disponibilidad.']);
+                }
+                foreach ($duraciones as $servicio => $minutos) {
+                    $cita->detalleCitas()->where('id_servicio', $servicio)->update(['tiempo_estimado_minutos' => $minutos]);
+                }
+            }
             $cita->update([
                 'id_profesional' => $validated['id_profesional'],
                 'fecha_hora_inicio' => $inicio,
                 'fecha_hora_fin' => $fin,
                 'estado' => 'CONFIRMADA',
             ]);
-        });
+            if ($cita->wasChanged(['fecha_hora_inicio', 'fecha_hora_fin', 'id_profesional'])) {
+                app(EventosCitaN8n::class)->cita($cita, 'REPROGRAMADA');
+            }
+        }, pacienteId: (int) $cita->id_paciente);
 
         AuditService::log('REPROGRAMAR_CITA', 'CITAS', [
             'id_cita' => $cita->id_cita,
@@ -359,6 +396,15 @@ class CitaWebController extends Controller
 
         return redirect()->route('citas.index', ['fecha' => $inicio->format('Y-m-d')])
             ->with('success', 'Cita reprogramada correctamente.');
+    }
+
+    private function validarReprogramacionSesion(Cita $cita, object $sesion, Carbon $inicio): void
+    {
+        $hoy = now(AgendaCitas::ZONA)->toDateString();
+        if ($sesion->estado !== 'PROGRAMADA' || $cita->fecha_hora_inicio->toDateString() <= $hoy
+            || ($inicio->toDateString() > $sesion->fecha_limite && $sesion->responsabilidad !== 'VETERINARIA')) {
+            throw ValidationException::withMessages(['fecha_hora' => 'Reprograme con al menos un día de anticipación y dentro de la vigencia de la sesión. Para una inasistencia, use recuperación.']);
+        }
     }
 
     /**
@@ -377,11 +423,13 @@ class CitaWebController extends Controller
 
         $validated = $request->validate([
             'estado' => ['required', 'string', 'in:CONFIRMADA,EN_ATENCION,COMPLETADA,INASISTENCIA'],
+            'responsabilidad' => ['nullable', 'in:PROPIETARIO,VETERINARIA'],
+            'motivo' => ['nullable', 'string', 'max:1500'],
         ]);
 
         if ($validated['estado'] === 'INASISTENCIA') {
             abort_unless($this->puedeRegistrarInasistencia($currentUser), 403);
-            $cita = DB::transaction(function () use ($id) {
+            $cita = DB::transaction(function () use ($id, $validated) {
                 $cita = Cita::query()->lockForUpdate()->findOrFail($id);
                 if (! $cita->admiteInasistencia()) {
                     throw ValidationException::withMessages([
@@ -389,13 +437,29 @@ class CitaWebController extends Controller
                     ]);
                 }
                 $cita->update(['estado' => 'INASISTENCIA']);
+                if (\Illuminate\Support\Facades\Schema::hasTable('sesiones_suscripcion')) {
+                    DB::table('sesiones_suscripcion')->where('id_cita', $id)->where('estado', 'PROGRAMADA')->update([
+                        'estado' => 'PENDIENTE_REPROGRAMACION', 'responsabilidad' => $validated['responsabilidad'] ?? null,
+                        'motivo' => $validated['motivo'] ?? null,
+                    ]);
+                }
 
                 return $cita;
             });
         } else {
             $cita = Cita::findOrFail($id);
-            if (in_array($cita->estado, ['CANCELADA', 'INASISTENCIA', 'NO_ASISTIO'], true) && $cita->id_profesional) {
-                app(AgendaCitas::class)->reservar((int) $cita->id_profesional, $cita->fecha_hora_inicio, $cita->fecha_hora_fin, (int) $cita->id_cita, fn () => $cita->update(['estado' => $validated['estado']]));
+            if ($cita->sesionContratada() && $cita->estado !== $validated['estado']) {
+                throw ValidationException::withMessages(['estado' => 'Actualice la sesión desde la atención o el flujo de recuperación correspondiente.']);
+            }
+            if (($validated['estado'] === 'CONFIRMADA' && $cita->estado !== 'CONFIRMADA')
+                || (in_array($cita->estado, ['CANCELADA', 'INASISTENCIA', 'NO_ASISTIO'], true) && $cita->id_profesional)) {
+                app(AgendaCitas::class)->reservar($cita->id_profesional, $cita->fecha_hora_inicio, $cita->fecha_hora_fin, (int) $cita->id_cita, function () use ($cita, $validated): void {
+                    $actual = Cita::whereKey($cita->getKey())->lockForUpdate()->firstOrFail();
+                    $actual->update(['estado' => $validated['estado']]);
+                    if ($actual->wasChanged('estado') && $actual->estado === 'CONFIRMADA') {
+                        app(EventosCitaN8n::class)->cita($actual, 'CONFIRMADA');
+                    }
+                });
             } else {
                 $cita->update(['estado' => $validated['estado']]);
             }
@@ -518,7 +582,7 @@ class CitaWebController extends Controller
                 throw ValidationException::withMessages(['id_vehiculo' => 'Seleccione una unidad mÃ³vil disponible.']);
             }
             $duracion = $legacy ? (int) ($data['duracion_minutos'] ?? 30) : array_sum(app(DuracionCita::class)->calcular($data['id_paciente'], $data['servicios']));
-            $grupos = app(ConsultarDisponibilidad::class)->consultar(Carbon::parse($data['fecha']), $duracion, $data['id_profesional'] ?? null, $data['servicios'] ?? [], $unidad);
+            $grupos = app(ConsultarDisponibilidad::class)->consultar(Carbon::parse($data['fecha'], AgendaCitas::ZONA), $duracion, $data['id_profesional'] ?? null, $data['servicios'] ?? [], $unidad);
             $mensaje = empty($grupos) ? 'No hay profesionales activos habilitados para los servicios seleccionados.' : (collect($grupos)->sum(fn ($g) => count($g['slots'])) ? null : 'No hay horarios disponibles para ese dÃ­a.');
         }
         if ($request->expectsJson() || $legacy || $domicilio) {

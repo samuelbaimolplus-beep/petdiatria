@@ -4,20 +4,58 @@ namespace App\Modulos\AgendaAtencion\Services;
 
 use App\Modulos\AgendaAtencion\Models\BloqueoAgenda;
 use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\ClientesMascotas\Models\Paciente;
 use App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio;
 use App\Modulos\ServiciosEspeciales\Models\Vehiculo;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class AgendaCitas
 {
-    public function reservar(?int $profesionalId, Carbon $inicio, Carbon $fin, ?int $excluir, callable $guardar, ?int $vehiculoId = null): mixed
+    public const ZONA = 'America/La_Paz';
+
+    public const HORARIO_VENCIDO = 'No se puede confirmar esta cita porque el horario solicitado ya transcurrió. Selecciona un nuevo horario.';
+
+    public function motivoHorarioNoReservable(CarbonInterface $inicio, ?CarbonInterface $ahora = null): ?string
     {
-        return DB::transaction(function () use ($profesionalId, $inicio, $fin, $excluir, $guardar, $vehiculoId) {
+        $ahora ??= Carbon::now(self::ZONA);
+        if ($inicio->lessThanOrEqualTo($ahora)) {
+            return self::HORARIO_VENCIDO;
+        }
+
+        $minutos = (int) config('agenda.anticipacion_minutos');
+        if ($minutos > 0 && $inicio->lessThan($ahora->copy()->addMinutes($minutos))) {
+            return "El horario requiere al menos {$minutos} minutos de anticipación. Selecciona un nuevo horario.";
+        }
+
+        return null;
+    }
+
+    public function validarAnticipacion(CarbonInterface $inicio): void
+    {
+        if ($mensaje = $this->motivoHorarioNoReservable($inicio)) {
+            throw ValidationException::withMessages(['fecha_hora' => $mensaje]);
+        }
+    }
+
+    public function reservar(?int $profesionalId, Carbon $inicio, Carbon $fin, ?int $excluir, callable $guardar, ?int $vehiculoId = null, ?int $pacienteId = null): mixed
+    {
+        $inicio = $inicio->copy()->setTimezone(self::ZONA);
+        $fin = $fin->copy()->setTimezone(self::ZONA);
+
+        return DB::transaction(function () use ($profesionalId, $inicio, $fin, $excluir, $guardar, $vehiculoId, $pacienteId) {
+            if ($pacienteId !== null) {
+                Paciente::whereKey($pacienteId)->lockForUpdate()->firstOrFail();
+                if (! $this->pacienteDisponible($pacienteId, $inicio, $fin, $excluir)) {
+                    throw ValidationException::withMessages(['fecha_hora' => 'La mascota ya tiene otra cita durante este intervalo.']);
+                }
+            }
             $profesional = $profesionalId === null ? null : Profesional::whereKey($profesionalId)->lockForUpdate()->firstOrFail();
+            $this->validarAnticipacion($inicio);
             if ($profesional && ! $this->disponible($profesional, $inicio, $fin, $excluir)) {
                 throw ValidationException::withMessages(['fecha_hora' => 'El intervalo no está disponible: revise el turno, las citas y los bloqueos del profesional.']);
             }
@@ -30,8 +68,23 @@ class AgendaCitas
                 }
             }
 
+            $this->validarAnticipacion($inicio);
+
             return $guardar();
         });
+    }
+
+    public function pacienteDisponible(int $paciente, Carbon $inicio, Carbon $fin, ?int $excluir = null): bool
+    {
+        return ! $this->ocupacionesPaciente($paciente, $inicio, $fin, $excluir)->exists();
+    }
+
+    public function ocupacionesPaciente(int $paciente, Carbon $inicio, Carbon $fin, ?int $excluir = null): Builder
+    {
+        return Cita::where('id_paciente', $paciente)
+            ->when($excluir !== null, fn ($q) => $q->whereKeyNot($excluir))
+            ->where(fn ($q) => $q->whereNull('estado')->orWhereNotIn('estado', ['CANCELADA', 'INASISTENCIA', 'NO_ASISTIO']))
+            ->where('fecha_hora_inicio', '<', $fin)->where('fecha_hora_fin', '>', $inicio);
     }
 
     public function ocupacionesUnidad(int $unidadId, Carbon $inicio, Carbon $fin, ?int $excluir = null): Builder
@@ -57,8 +110,8 @@ class AgendaCitas
                 if (! in_array(strtoupper((string) ($turno->estado ?? 'ACTIVO')), ['ACTIVO', '1', 'TRUE'], true)) {
                     continue;
                 }
-                $desde = Carbon::parse($dia->toDateString().' '.$turno->hora_inicio);
-                $hasta = Carbon::parse($dia->toDateString().' '.$turno->hora_fin);
+                $desde = Carbon::parse($dia->toDateString().' '.$turno->hora_inicio, self::ZONA);
+                $hasta = Carbon::parse($dia->toDateString().' '.$turno->hora_fin, self::ZONA);
                 if ($hasta->lessThanOrEqualTo($desde)) {
                     $hasta->addDay();
                 }

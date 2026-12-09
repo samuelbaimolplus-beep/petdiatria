@@ -3,18 +3,20 @@
 namespace App\Modulos\ServiciosEspeciales\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Modulos\AdministracionSeguridad\Models\Usuario;
-use App\Modulos\AgendaAtencion\Models\Atencion;
 use App\Modulos\ClientesMascotas\Models\Paciente;
-use App\Modulos\InventarioProductos\Services\AccesoInventario;
 use App\Modulos\ServiciosEspeciales\Models\Paquete;
 use App\Modulos\ServiciosEspeciales\Models\Suscripcion;
+use App\Modulos\ServiciosEspeciales\Services\AccesoSuscripciones;
+use App\Modulos\ServiciosEspeciales\Services\ConsumoSuscripcion;
 use App\Modulos\ServiciosEspeciales\Services\GestionPaquetes;
+use App\Modulos\ServiciosEspeciales\Services\PrecioPaqueteBanios;
+use App\Modulos\ServiciosEspeciales\Services\ProponerSuscripcion;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class PaqueteWebController extends Controller
@@ -24,11 +26,7 @@ class PaqueteWebController extends Controller
      */
     public function index(Request $request): View
     {
-        /** @var Usuario $currentUser */
-        $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('paquetes')) {
-            abort(403, 'No tienes permisos para acceder a paquetes.');
-        }
+        abort_unless(AccesoSuscripciones::configuraPaquetes($request->user()), 403);
 
         $query = Paquete::with(['detallePaquetes.servicio', 'suscripciones'])->orderByDesc('id_paquete');
 
@@ -48,8 +46,8 @@ class PaqueteWebController extends Controller
         // KPIs
         $totalPaquetes = Paquete::count();
         $paquetesActivos = Paquete::where('estado', 'ACTIVO')->count();
-        $suscripcionesActivas = Suscripcion::where('estado', 'ACTIVO')->count();
-        $totalPacientesSuscritos = Suscripcion::where('estado', 'ACTIVO')->distinct('id_paciente')->count('id_paciente');
+        $suscripcionesActivas = Suscripcion::whereIn('estado', ['ACTIVO', 'ACTIVA'])->count();
+        $totalPacientesSuscritos = Suscripcion::whereIn('estado', ['ACTIVO', 'ACTIVA'])->distinct('id_paciente')->count('id_paciente');
 
         return view('paquetes.index', compact(
             'paquetes',
@@ -65,16 +63,10 @@ class PaqueteWebController extends Controller
      */
     public function create(): View
     {
-        AccesoInventario::admin('paquetes');
-        /** @var Usuario $currentUser */
-        $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('paquetes')) {
-            abort(403, 'No tienes permisos para crear paquetes.');
-        }
+        abort_unless(AccesoSuscripciones::configuraPaquetes(Auth::user(), 'write'), 403);
+        $servicios = Servicio::with('tarifasEspecie')->where('estado', 'ACTIVO')->orderBy('nombre')->get();
 
-        $servicios = Servicio::where('estado', 'ACTIVO')->orderBy('nombre')->get();
-
-        return view('paquetes.create', compact('servicios'));
+        return view('paquetes.create', ['servicios' => $servicios, 'configuraBanios' => Schema::hasColumn('paquetes', 'tipo_paquete')]);
     }
 
     /**
@@ -92,16 +84,12 @@ class PaqueteWebController extends Controller
      */
     public function edit(Paquete $paquete): View
     {
-        /** @var Usuario $currentUser */
-        $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('paquetes')) {
-            abort(403, 'No tienes permisos para editar paquetes.');
-        }
+        abort_unless(AccesoSuscripciones::configuraPaquetes(Auth::user(), 'write'), 403);
 
         $paquete->load('detallePaquetes.servicio');
-        $servicios = Servicio::where(fn ($q) => $q->where('estado', 'ACTIVO')->orWhereIn('id_servicio', $paquete->detallePaquetes->pluck('id_servicio')))->orderBy('nombre')->get();
+        $servicios = Servicio::with('tarifasEspecie')->where(fn ($q) => $q->where('estado', 'ACTIVO')->orWhereIn('id_servicio', $paquete->detallePaquetes->pluck('id_servicio')))->orderBy('nombre')->get();
 
-        return view('paquetes.edit', compact('paquete', 'servicios'));
+        return view('paquetes.edit', compact('paquete', 'servicios') + ['configuraBanios' => Schema::hasColumn('paquetes', 'tipo_paquete')]);
     }
 
     /**
@@ -129,11 +117,26 @@ class PaqueteWebController extends Controller
      */
     public function suscripciones(Request $request): View
     {
-        /** @var Usuario $currentUser */
-        $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('paquetes')) {
-            abort(403, 'No tienes permisos para ver suscripciones.');
+        $recepcion = AccesoSuscripciones::recepcion($request->user());
+        $admin = AccesoSuscripciones::configuraPaquetes($request->user());
+        abort_unless(AccesoSuscripciones::consultaSesiones($request->user()) || $admin, 403);
+        $imp01 = ProponerSuscripcion::disponible();
+        if (! $recepcion && ! $admin) {
+            $sesiones = $imp01 ? DB::table('sesiones_suscripcion as sesion')
+                ->join('suscripciones', 'suscripciones.id_suscripcion', '=', 'sesion.id_suscripcion')
+                ->join('servicios', 'servicios.id_servicio', '=', 'sesion.id_servicio')
+                ->join('pacientes', 'pacientes.id_paciente', '=', 'suscripciones.id_paciente')
+                ->leftJoin('citas', 'citas.id_cita', '=', 'sesion.id_cita')
+                ->whereNotNull('suscripciones.fecha_pago')
+                ->whereRaw('coalesce(citas.id_profesional, sesion.id_profesional_propuesto) = ?', [$request->user()->id_persona])
+                ->orderByDesc('sesion.fecha_programada_original')->orderByDesc('sesion.id_sesion')
+                ->paginate(20, ['sesion.id_sesion', 'sesion.estado', 'sesion.fecha_programada_original',
+                    'citas.fecha_hora_inicio', 'pacientes.nombre as mascota', 'servicios.nombre as servicio', 'sesion.id_atencion', 'sesion.id_cita'])
+                : null;
+
+            return view('paquetes.sesiones', compact('sesiones'));
         }
+        $puedeProponer = $recepcion && $imp01;
 
         $query = Suscripcion::with([
             'paciente.propietario.persona',
@@ -160,77 +163,81 @@ class PaqueteWebController extends Controller
         }
 
         if ($estado = $request->input('estado')) {
-            $query->where('estado', $estado);
+            $estado === 'ACTIVO' ? $query->whereIn('estado', ['ACTIVO', 'ACTIVA']) : $query->where('estado', $estado);
         }
 
         $suscripciones = $query->paginate(15)->withQueryString();
 
-        // Calcular asistencias consumidas vs total del paquete por suscripción
-        $suscripciones->getCollection()->transform(function ($suscripcion) {
-            $totalAsistencias = (int) $suscripcion->paquete->detallePaquetes->sum('cantidad_incluida');
-
-            // Calcular atenciones realizadas al paciente durante la vigencia de la suscripción
-            $serviciosIds = $suscripcion->paquete->detallePaquetes->pluck('id_servicio')->all();
-
-            $atencionesConsumidas = Atencion::where('id_paciente', $suscripcion->id_paciente)
-                ->terminadas()
-                ->whereDate('fecha_hora_inicio', '>=', $suscripcion->fecha_inicio)
-                ->where(function ($q) use ($suscripcion) {
-                    if ($suscripcion->fecha_fin) {
-                        $q->whereDate('fecha_hora_inicio', '<=', $suscripcion->fecha_fin);
-                    }
-                })
-                ->whereHas('atencionServicios', function ($q) use ($serviciosIds) {
-                    $q->whereIn('atencion_servicios.id_servicio', $serviciosIds);
-                })
-                ->count();
-
-            $suscripcion->total_asistencias = max($totalAsistencias, 1);
-            $suscripcion->asistencias_consumidas = min($atencionesConsumidas, $suscripcion->total_asistencias);
-            $suscripcion->porcentaje_consumido = (int) min(100, round(($suscripcion->asistencias_consumidas / $suscripcion->total_asistencias) * 100));
+        $consumo = app(ConsumoSuscripcion::class);
+        $suscripciones->getCollection()->transform(function ($suscripcion) use ($consumo) {
+            $datos = $suscripcion->arquitectura_imp01 ? $consumo->detalle($suscripcion) : $consumo->consultar($suscripcion);
+            $suscripcion->total_asistencias = $datos['contratadas'];
+            $suscripcion->asistencias_consumidas = $datos['utilizadas'];
+            $suscripcion->porcentaje_consumido = (int) round(100 * $datos['utilizadas'] / max(1, $datos['contratadas']));
 
             return $suscripcion;
         });
 
-        $paquetesDisponibles = Paquete::where('estado', 'ACTIVO')->where('es_promocion', false)->orderBy('nombre')->get();
-        $pacientesDisponibles = Paciente::with(['propietario.persona', 'raza.especie'])
-            ->where('estado', 'VIVO')
-            ->orderBy('nombre')
-            ->get();
+        $paquetesDisponibles = collect();
+        if ($imp01) {
+            $paquetesDisponibles = Paquete::with('detallePaquetes.servicio.tarifasEspecie')
+                ->where('estado', 'ACTIVO')->where('es_promocion', false)->whereNotNull('tipo_paquete')
+                ->orderBy('nombre')->get()->filter(function (Paquete $paquete) {
+                    $detalle = $paquete->detallePaquetes->first();
+
+                    return $paquete->detallePaquetes->count() === 1 && $detalle?->servicio?->es_banio
+                        && $detalle->servicio->estado === 'ACTIVO'
+                        && (int) $detalle->cantidad_incluida === (PrecioPaqueteBanios::MODALIDADES[$paquete->tipo_paquete]['sesiones'] ?? 0);
+                });
+        }
+        $pacientes = $puedeProponer
+            ? Paciente::with(['propietario.persona', 'raza.especie', 'especieSinRaza'])->whereHas('propietario.persona')->orderBy('nombre')->get()
+            : collect();
+        $propietarios = $pacientes->groupBy('id_propietario')->map(function ($mascotas) {
+            $persona = $mascotas->first()->propietario->persona;
+
+            return [
+                'nombre' => trim($persona->nombre.' '.$persona->apellido1.' '.$persona->apellido2),
+                'mascotas' => $mascotas->map(fn ($mascota) => [
+                    'id' => (string) $mascota->getKey(), 'nombre' => $mascota->nombre,
+                    'especie' => $mascota->id_especie, 'impedimento' => ProponerSuscripcion::impedimento($mascota),
+                    'ficha' => route('mascotas.show', $mascota),
+                ])->values(),
+            ];
+        })->sortBy('nombre');
+        $planes = $paquetesDisponibles->mapWithKeys(function (Paquete $paquete) {
+            $detalle = $paquete->detallePaquetes->first();
+
+            return [$paquete->getKey() => [
+                'sesiones' => (int) $detalle->cantidad_incluida,
+                'descuento' => $paquete->descuento_porcentaje,
+                'tarifas' => PrecioPaqueteBanios::tarifas($detalle->servicio),
+                'servicio' => $detalle->id_servicio,
+            ]];
+        });
+        $renovacion = $puedeProponer && $request->filled('renovar')
+            ? Suscripcion::whereNotNull('fecha_pago')->findOrFail($request->integer('renovar')) : null;
+
+        $propuestaAnterior = $puedeProponer && $request->filled('replanificar')
+            ? Suscripcion::where('arquitectura_imp01', true)->where('estado', 'PENDIENTE_PAGO')
+                ->whereNull('fecha_pago')->findOrFail($request->integer('replanificar')) : null;
 
         return view('paquetes.suscripciones', compact(
-            'suscripciones',
-            'paquetesDisponibles',
-            'pacientesDisponibles'
+            'suscripciones', 'paquetesDisponibles', 'propietarios', 'planes', 'puedeProponer', 'admin', 'renovacion', 'propuestaAnterior'
         ));
     }
 
-    /**
-     * Registra una nueva suscripción de un paciente a un paquete.
-     */
-    public function storeSuscripcion(Request $request): RedirectResponse
+    public function consultarAgenda(Request $request, ProponerSuscripcion $propuestas): \Illuminate\Http\JsonResponse
     {
-        /** @var Usuario $currentUser */
-        $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('paquetes')) {
-            abort(403, 'No tienes permisos para registrar suscripciones.');
-        }
+        return response()->json($propuestas->consultarAgenda($request->all()));
+    }
 
-        $validated = $request->validate([
-            'id_paciente' => ['required', 'integer', 'exists:pacientes,id_paciente'],
-            'id_paquete' => ['required', 'integer', 'exists:paquetes,id_paquete'],
-            'fecha_inicio' => ['required', 'date'],
-            'fecha_fin' => ['nullable', 'date', 'after_or_equal:fecha_inicio'],
-        ]);
+    public function storeSuscripcion(Request $request, ProponerSuscripcion $propuestas): RedirectResponse
+    {
+        abort_unless(AccesoSuscripciones::recepcion($request->user()), 403);
+        $propuestas->guardar($request->all());
 
-        $validated['estado'] = 'ACTIVO';
-        DB::transaction(function () use ($validated) {
-            $p = Paquete::whereKey($validated['id_paquete'])->lockForUpdate()->firstOrFail();
-            abort_unless($p->estado === 'ACTIVO' && ! $p->es_promocion, 422, 'Seleccione un paquete activo que admita suscripciones.');
-            Suscripcion::create($validated);
-        });
-
-        return redirect()->route('paquetes.suscripciones')->with('success', 'Suscripción asignada al paciente exitosamente.');
+        return redirect()->route('paquetes.suscripciones')->with('success', 'Propuesta registrada, pendiente de pago.');
     }
 
     /**
@@ -238,11 +245,8 @@ class PaqueteWebController extends Controller
      */
     public function cancelarSuscripcion(Suscripcion $suscripcion): RedirectResponse
     {
-        /** @var Usuario $currentUser */
-        $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('paquetes')) {
-            abort(403, 'No tienes permisos para modificar suscripciones.');
-        }
+        abort_unless(AccesoSuscripciones::configuraPaquetes(Auth::user(), 'write'), 403);
+        abort_if($suscripcion->arquitectura_imp01, 403);
 
         $suscripcion->update(['estado' => 'CANCELADO']);
 

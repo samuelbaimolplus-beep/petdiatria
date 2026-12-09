@@ -24,7 +24,7 @@ class PacienteResource extends JsonResource
             'condicion_reproductiva' => $this->condicion_reproductiva,
             'estado' => $this->estado,
             'raza' => $this->whenLoaded('raza', fn () => $this->raza?->nombre),
-            'especie' => $this->whenLoaded('raza', fn () => $this->raza?->especie?->nombre),
+            'especie' => $this->whenLoaded('raza', fn () => $this->especie?->nombre),
             'propietario' => $this->whenLoaded('propietario', fn () => [
                 'id' => $this->propietario?->id_persona,
                 'nombre' => $this->propietario?->persona?->nombre,

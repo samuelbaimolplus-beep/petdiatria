@@ -11,56 +11,63 @@ use App\Modulos\CajaPagos\Models\DetallePago;
 use App\Modulos\InventarioProductos\Models\Lote;
 use App\Modulos\InventarioProductos\Models\Producto;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
+        $usuario = $request->user();
+        $agendaPropia = $usuario->hasRole(['VETERINARIO', 'SPA']);
         $hoy = now()->startOfDay();
         $mesInicio = now()->startOfMonth();
 
         // Citas programadas para hoy, agrupadas por hora para la gráfica de carga.
-        $citasHoy = Cita::query()
+        $citasHoy = $usuario->canAccessModule('citas') ? Cita::query()
+            ->when($agendaPropia, fn ($q) => $q->where('id_profesional', $usuario->id_persona))
             ->whereBetween('fecha_hora_inicio', [$hoy, $hoy->copy()->endOfDay()])
             ->orderBy('fecha_hora_inicio')
-            ->get(['id_cita', 'fecha_hora_inicio', 'estado']);
+            ->get(['id_cita', 'fecha_hora_inicio', 'estado']) : collect();
 
         // Sala de espera: atenciones en curso/pendientes del día.
-        $salaEspera = Atencion::query()
+        $salaEspera = $usuario->canAccessModule('atenciones') ? Atencion::query()
+            ->when($agendaPropia, fn ($q) => $q->where(fn ($asignadas) => $asignadas
+                ->whereHas('profesionales', fn ($p) => $p->where('profesionales.id_persona', $usuario->id_persona))
+                ->orWhereHas('cita', fn ($cita) => $cita->where('id_profesional', $usuario->id_persona))))
             ->whereBetween('fecha_hora_inicio', [$hoy, $hoy->copy()->endOfDay()])
             ->whereIn('estado', array_merge(Atencion::ESTADOS_EN_CURSO, ['PENDIENTE', 'EN_ESPERA']))
-            ->count();
+            ->count() : 0;
 
         // Ingresos del mes: suma de pagos aplicados (detalle_pagos).
-        $ingresosMes = (float) DetallePago::query()
+        $ingresosMes = $usuario->canAccessModule('caja') ? (float) DetallePago::query()
             ->whereHas('pago', function ($q) use ($mesInicio) {
                 $q->where('fecha_hora', '>=', $mesInicio)->where('estado', '!=', 'ANULADO');
             })
-            ->sum('monto');
+            ->sum('monto') : null;
 
         // Deudas vencidas: cargos pendientes sobre cuentas activas.
-        $deudasVencidas = Cargo::query()
+        $deudasVencidas = $usuario->canAccessModule('caja') ? Cargo::query()
             ->whereIn('estado', ['PENDIENTE', 'VENCIDO'])
-            ->count();
+            ->count() : null;
 
         // Alertas de inventario.
-        $stockBajo = Producto::query()
+        $stockBajo = $usuario->canAccessModule('inventario') ? Producto::query()
             ->where('estado', 'ACTIVO')
             ->whereRaw('stock_actual IS NOT NULL AND stock_minimo IS NOT NULL AND stock_actual <= stock_minimo')
-            ->count();
-        $vencimientos = Lote::query()
+            ->count() : null;
+        $vencimientos = $usuario->canAccessModule('inventario') ? Lote::query()
             ->where('estado', 'ACTIVO')
             ->whereBetween('fecha_vencimiento', [now(), now()->addDays(30)])
-            ->count();
+            ->count() : null;
 
         // Próximos recordatorios (7 días).
-        $recordatorios = Recordatorio::query()
+        $recordatorios = $usuario->canAccessModule('recordatorios') ? Recordatorio::query()
             ->whereIn('estado', ['PENDIENTE', 'PROGRAMADO'])
             ->whereBetween('fecha_hora_programada', [now(), now()->addDays(7)])
             ->orderBy('fecha_hora_programada')
             ->limit(5)
             ->with(['paciente.persona'])
-            ->get();
+            ->get() : collect();
 
         // Gráfica: carga por hora 8a-7p.
         $horas = collect(range(8, 19))->map(function (int $hora) use ($citasHoy) {

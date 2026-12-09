@@ -135,7 +135,7 @@
                                         {{ $paciente?->nombre ?? 'Paciente' }}
                                     </h4>
                                     <p class="text-xs text-slate-500 truncate">
-                                        {{ $paciente?->raza?->nombre ?? 'Mestizo' }} · {{ $paciente?->raza?->especie?->nombre ?? 'Mascota' }}
+                                        {{ $paciente?->raza?->nombre ?? 'Raza sin determinar' }} · {{ $paciente?->especie?->nombre ?? 'Mascota' }}
                                     </p>
                                     @if ($propietario)
                                         <p class="text-[11px] text-slate-400 mt-0.5 truncate">

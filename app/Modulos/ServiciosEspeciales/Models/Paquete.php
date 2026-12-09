@@ -21,7 +21,7 @@ class Paquete extends Model
 
     protected $fillable = [
         'id_paquete', 'nombre', 'descripcion', 'precio', 'estado', 'es_promocion', 'vigente_desde',
-        'vigente_hasta', 'id_especie_promocion', 'descuento_porcentaje',
+        'vigente_hasta', 'id_especie_promocion', 'descuento_porcentaje', 'tipo_paquete', 'frecuencia_dias',
     ];
 
     protected $casts = ['es_promocion' => 'boolean', 'vigente_desde' => 'date', 'vigente_hasta' => 'date'];

@@ -2,11 +2,16 @@
 
 namespace App\Providers;
 
+use App\Support\BaseDatosPruebas;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -18,7 +23,39 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+            if (! in_array($event->command, ['migrate:fresh', 'migrate:reset', 'migrate:refresh', 'migrate:rollback', 'db:wipe'], true)) {
+                return;
+            }
+
+            if (! $this->app->environment('testing')) {
+                throw new \RuntimeException('Este comando destructivo está reservado para la base exclusiva de pruebas.');
+            }
+
+            $nombre = $event->input->hasOption('database') ? $event->input->getOption('database') : null;
+            $conexion = DB::connection($nombre ?: null);
+            BaseDatosPruebas::verificar($conexion);
+            BaseDatosPruebas::verificar(Schema::getConnection());
+            if ($conexion !== Schema::getConnection()) {
+                throw new \RuntimeException('La conexión de esquema difiere de la conexión solicitada.');
+            }
+        });
+
+        if (defined('PETDIATRIA_PHPUNIT') || $this->app->environment('testing')) {
+            Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+                $conexion = $event->connection;
+                $verificada = null;
+                $conexion->beforeExecuting(static function () use ($conexion, &$verificada): void {
+                    if ($verificada !== null && $conexion->getRawPdo() === $verificada) {
+                        return;
+                    }
+
+                    BaseDatosPruebas::verificar($conexion);
+                    $verificada = $conexion->getRawPdo();
+                });
+                BaseDatosPruebas::verificar($conexion);
+            });
+        }
     }
 
     /**

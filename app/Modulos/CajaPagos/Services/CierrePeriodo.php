@@ -30,14 +30,15 @@ class CierrePeriodo
         if (! $usuario->canAccessModule('caja', 'write')) {
             return 'El cierre está reservado a administración autorizada.';
         }
-        if ($usuario->esSuperAdministrador()) {
+        if ($usuario->hasRole('SUPER_ADMIN')) {
             return null;
         }
-        if (! $usuario->roles()->whereIn('nombre', ['ADMIN', 'ADMINISTRADOR'])->where('roles.estado', 'ACTIVO')->exists()) {
+        $roles = \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::rolesEfectivos($usuario)
+            ->filter(fn ($rol) => in_array(strtoupper($rol->nombre), ['ADMIN', 'ADMINISTRADOR'], true) && $rol->estado === 'ACTIVO');
+        if ($roles->isEmpty()) {
             return 'El cierre está reservado a administración autorizada.';
         }
 
-        $roles = $usuario->roles()->whereIn('nombre', ['ADMIN', 'ADMINISTRADOR'])->get();
         if ($roles->every(fn ($r) => $r->permisos_configurados) && ! $usuario->hasPermission('CERRAR_CAJA')) {
             return 'El permiso de cierre fue retirado.';
         }

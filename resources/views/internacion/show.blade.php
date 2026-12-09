@@ -103,11 +103,11 @@
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-slate-900">{{ $paciente?->nombre ?? 'Paciente' }}</h2>
                         <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                            {{ $paciente?->raza?->especie?->nombre ?? 'Mascota' }}
+                            {{ $paciente?->especie?->nombre ?? 'Mascota' }}
                         </span>
                     </div>
                     <p class="text-xs text-slate-500">
-                        {{ $paciente?->raza?->nombre ?? 'Mestizo' }} · {{ $paciente?->sexo === 'M' ? 'Macho' : 'Hembra' }}
+                        {{ $paciente?->raza?->nombre ?? 'Raza sin determinar' }} · {{ $paciente?->sexo === 'M' ? 'Macho' : 'Hembra' }}
                         @if ($paciente?->fecha_nacimiento)
                             · {{ \Carbon\Carbon::parse($paciente->fecha_nacimiento)->age }} años
                         @endif

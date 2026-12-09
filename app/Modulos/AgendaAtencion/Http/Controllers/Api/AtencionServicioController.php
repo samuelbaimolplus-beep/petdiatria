@@ -55,8 +55,8 @@ class AtencionServicioController extends Controller
         $atencionServicio = app(ControlCaja::class)->ejecutar(function () use ($validated, $request) {
             $atencion = Atencion::whereKey($validated['id_atencion'])->lockForUpdate()->firstOrFail();
             $servicio = app(ServicioParaAtencion::class)->obtenerActivo((int) $validated['id_servicio']);
-            $servicio->validarEspecie($atencion->paciente?->raza?->especie, 'id_servicio');
-            $precioCatalogo = $servicio->precioParaEspecie($atencion->paciente?->raza?->id_especie);
+            $servicio->validarEspecie($atencion->paciente?->especie, 'id_servicio');
+            $precioCatalogo = $servicio->precioParaEspecie($atencion->paciente?->id_especie);
             $linea = $validated + [
                 'cantidad' => 1,
                 'precio_unitario' => $precioCatalogo,
@@ -98,7 +98,7 @@ class AtencionServicioController extends Controller
             }
             if ((int) $linea['id_servicio'] !== (int) $actual->id_servicio || $destino !== $origen) {
                 app(ServicioParaAtencion::class)->obtenerActivo((int) $linea['id_servicio'])
-                    ->validarEspecie($destino->paciente?->raza?->especie, 'id_servicio');
+                    ->validarEspecie($destino->paciente?->especie, 'id_servicio');
             }
             $linea['precio_unitario'] ??= 0;
             if (Moneda::centavos($linea['precio_unitario']) < Moneda::centavos($actual->precio_unitario ?? 0)) {

@@ -121,10 +121,10 @@
         <tr>
             <td style="width: 25%;">
                 <span class="label">Mascota:</span> <span class="val">{{ $paciente->nombre }}</span><br>
-                <span class="label">Especie:</span> {{ $paciente->raza?->especie?->nombre ?? 'Canino' }}
+                <span class="label">Especie:</span> {{ $paciente->especie?->nombre ?? 'Especie sin determinar' }}
             </td>
             <td style="width: 25%;">
-                <span class="label">Raza:</span> {{ $paciente->raza?->nombre ?? 'Mestizo' }}<br>
+                <span class="label">Raza:</span> {{ $paciente->raza?->nombre ?? 'Raza sin determinar' }}<br>
                 <span class="label">Sexo:</span> {{ $paciente->sexo ?? 'MACHO' }}
             </td>
             <td style="width: 25%;">

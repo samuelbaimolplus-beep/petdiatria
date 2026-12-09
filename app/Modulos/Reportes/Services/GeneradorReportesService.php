@@ -246,7 +246,10 @@ class GeneradorReportesService
         }
         foreach ($relaciones as [$relacion, $desde, $hasta, $permiso]) {
             if (in_array($relacion, $tablas, true) && $usuario->canAccessModule($permiso)) {
-                $consulta->leftJoin($relacion, $desde, '=', $hasta);
+                $origen = $tabla === 'pacientes' && $relacion === 'especies'
+                    ? DB::raw('COALESCE(razas.id_especie, pacientes.id_especie_sin_raza)')
+                    : $desde;
+                $consulta->leftJoin($relacion, $origen, '=', $hasta);
             }
         }
 

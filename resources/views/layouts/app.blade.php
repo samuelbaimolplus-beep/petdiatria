@@ -27,11 +27,15 @@
     <style>
         [x-cloak] { display: none !important; }
 
-        /* Paleta oscura semántica global: iconos, etiquetas, avisos y enlaces. */
-        html.dark :is([class~="bg-primary-50"], [class~="bg-primary-100"], [class*="bg-primary-50/"], [class*="bg-primary-100/"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class*="bg-indigo-50/"], [class*="bg-indigo-100/"]) { background-color: rgba(99, 102, 241, .18) !important; }
-        html.dark :is([class~="text-primary-500"], [class~="text-primary-600"], [class~="text-primary-700"], [class~="text-primary-800"], [class~="text-primary-900"], [class~="text-primary-950"], [class~="text-indigo-500"], [class~="text-indigo-600"], [class~="text-indigo-700"], [class~="text-indigo-800"], [class~="text-indigo-900"], [class~="text-indigo-950"]) { color: #c7d2fe !important; }
-        html.dark :is([class~="border-primary-100"], [class~="border-primary-200"], [class~="border-primary-300"], [class~="border-indigo-100"], [class~="border-indigo-200"], [class~="border-indigo-300"]) { border-color: rgba(99, 102, 241, .34) !important; }
-        html.dark svg:is(.text-primary-400, .text-primary-500, .text-primary-600, .text-primary-700, .text-indigo-400, .text-indigo-500, .text-indigo-600, .text-indigo-700) { color: #c7d2fe !important; }
+        /* Mantiene separados el acento de marca y el índigo semántico. */
+        html.dark :is([class~="bg-primary-50"], [class~="bg-primary-100"], [class*="bg-primary-50/"], [class*="bg-primary-100/"]) { background-color: rgba(15, 118, 110, .18) !important; }
+        html.dark :is([class~="bg-indigo-50"], [class~="bg-indigo-100"], [class*="bg-indigo-50/"], [class*="bg-indigo-100/"]) { background-color: rgba(99, 102, 241, .18) !important; }
+        html.dark :is([class~="text-primary-500"], [class~="text-primary-600"], [class~="text-primary-700"], [class~="text-primary-800"], [class~="text-primary-900"], [class~="text-primary-950"]) { color: #5eead4 !important; }
+        html.dark :is([class~="text-indigo-500"], [class~="text-indigo-600"], [class~="text-indigo-700"], [class~="text-indigo-800"], [class~="text-indigo-900"], [class~="text-indigo-950"]) { color: #c7d2fe !important; }
+        html.dark :is([class~="border-primary-100"], [class~="border-primary-200"], [class~="border-primary-300"]) { border-color: rgba(45, 212, 191, .34) !important; }
+        html.dark :is([class~="border-indigo-100"], [class~="border-indigo-200"], [class~="border-indigo-300"]) { border-color: rgba(99, 102, 241, .34) !important; }
+        html.dark svg:is(.text-primary-400, .text-primary-500, .text-primary-600, .text-primary-700) { color: #5eead4 !important; }
+        html.dark svg:is(.text-indigo-400, .text-indigo-500, .text-indigo-600, .text-indigo-700) { color: #c7d2fe !important; }
 
         html.dark :is([class~="bg-emerald-50"], [class~="bg-emerald-100"], [class*="bg-emerald-50/"], [class*="bg-emerald-100/"], [class~="bg-teal-50"], [class~="bg-teal-100"], [class*="bg-teal-50/"], [class*="bg-teal-100/"]) { background-color: rgba(16, 185, 129, .16) !important; }
         html.dark :is([class~="text-emerald-500"], [class~="text-emerald-600"], [class~="text-emerald-700"], [class~="text-emerald-800"], [class~="text-emerald-900"], [class~="text-teal-500"], [class~="text-teal-600"], [class~="text-teal-700"], [class~="text-teal-800"], [class~="text-teal-900"]) { color: #6ee7b7 !important; }
@@ -103,16 +107,33 @@
         $currentUser = Auth::user();
         $currentRole = $currentUser ? $currentUser->rol_principal : 'ADMIN';
         $navigation = \App\Support\ClinicNavigation::groups($currentUser);
+        $availableNavigation = [];
+        foreach ($navigation as $navigationGroup) {
+            $availableNavigation = array_merge($availableNavigation, $navigationGroup);
+        }
+        $navigationAreas = [
+            'Recepción y gestión general' => ['citas.index', 'clientes.index', 'recordatorios.index'],
+            'Clínica veterinaria' => ['atenciones.index', 'historial.index', 'cirugias.index', 'internaciones.index', 'profesionales.index'],
+            'Estética y servicios' => ['domicilios.index', 'servicios.index', 'paquetes.index', 'paquetes.suscripciones'],
+            'Administración' => [
+                'caja.index', 'inventario.index', 'inventario.lotes.index', 'inventario.movimientos',
+                'petshop.index', 'petshop.movimientos', 'compras.index', 'compras.proveedores',
+                'catalogo.especies-razas', 'reportes.index', 'reportes.vacunaciones', 'reportes.pacientes-atendidos',
+            ],
+        ];
+        foreach ($navigationAreas as $area => $routes) {
+            $navigationAreas[$area] = array_intersect_key($availableNavigation, array_flip($routes));
+        }
+        $navigationAreas = array_filter($navigationAreas);
         $mobileLinks = \App\Support\ClinicNavigation::shortcuts($navigation, $currentUser, 3);
         $activeModule = \App\Support\ClinicNavigation::activeRoute($navigation);
         $clinicaNombre = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_nombre', 'La Petdiatría');
         $clinicaLogo = \App\Modulos\AdministracionSeguridad\Models\Configuracion::get('clinica_logo');
 
-        $normalizeRole = fn ($str) => strtoupper(str_replace(['á', 'é', 'í', 'ó', 'ú', '-', ' '], ['a', 'e', 'i', 'o', 'u', '_', '_'], (string) $str));
-        $realRoles = $currentUser ? $currentUser->roles->pluck('nombre')->map($normalizeRole)->all() : [];
-        $isRealSuperAdmin = in_array('SUPER_ADMIN', $realRoles, true);
-        $isRealAdmin = in_array('ADMIN', $realRoles, true) || in_array('ADMINISTRADOR', $realRoles, true);
-        $canSimulateRoles = $isRealSuperAdmin || $isRealAdmin;
+        $canSimulateRoles = Route::has('demo.switch-role') && \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::puedeSimular($currentUser);
+        $simulacion = $canSimulateRoles ? \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::rolSimulado($currentUser) : null;
+        $enSimulacion = $canSimulateRoles && \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::enSimulacion($currentUser);
+        $rolesSimulables = $canSimulateRoles ? \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::rolesSimulables() : collect();
     @endphp
 
     <!-- Barra de progreso superior estilo Apple al cambiar de módulo -->
@@ -130,25 +151,20 @@
         <div
             x-show="mobileNavOpen"
             x-cloak
-            class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+            class="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
             @click="closeModules()"
             x-transition.opacity
         ></div>
 
-        <!-- Barra lateral izquierda (Sidebar): translúcida estilo Apple con orbes de luz ambiental -->
+        <!-- Navegación lateral adaptable -->
         <aside
             data-clinic-nav="sidebar"
-            class="fixed inset-y-0 left-0 z-50 flex w-[280px] sm:w-[260px] max-w-[85vw] sm:max-w-none flex-col border-r border-slate-200/70 dark:border-slate-800 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-2xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:z-auto overflow-hidden"
+            class="fixed inset-y-0 left-0 z-50 flex w-[280px] sm:w-[260px] max-w-[85vw] sm:max-w-none flex-col border-r border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:z-auto overflow-hidden"
             :class="mobileNavOpen ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0'"
             id="panel-modulos"
             aria-label="Barra lateral"
             @keydown.escape.window="if (mobileNavOpen) closeModules()"
         >
-            <!-- Reflejos de luz ambiental neutra para dar refracción al cristal líquido puro -->
-            <div class="pointer-events-none absolute -top-12 -left-12 size-48 rounded-full bg-slate-200/50 dark:bg-slate-700/20 blur-3xl"></div>
-            <div class="pointer-events-none absolute top-1/2 -right-12 size-48 rounded-full bg-slate-200/40 dark:bg-slate-800/25 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-12 left-6 size-44 rounded-full bg-slate-100/50 dark:bg-slate-700/20 blur-3xl"></div>
-
             <!-- Logo de la clínica -->
             <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-200/60 dark:border-slate-800/80 px-5 backdrop-blur-md relative z-10">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
@@ -187,9 +203,20 @@
                     </a>
                 </nav>
 
-                @foreach ($navigation as $group => $links)
-                    <div>
-                        <p class="px-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ $group }}</p>
+                @foreach ($navigationAreas as $group => $links)
+                    @php
+                        $areaKind = match ($group) {
+                            'Clínica veterinaria' => 'clinical',
+                            'Estética y servicios' => 'aesthetic',
+                            'Recepción y gestión general' => 'reception',
+                            default => 'administration',
+                        };
+                    @endphp
+                    <div class="clinic-nav-section" data-area="{{ $areaKind }}">
+                        <p class="clinic-nav-section-label px-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            <span class="clinic-nav-dot" aria-hidden="true"></span>
+                            {{ $group }}
+                        </p>
                         <nav aria-label="{{ $group }}" class="mt-2 liquid-glass-card space-y-1 p-1.5">
                             @foreach ($links as $route => $link)
                                 <a href="{{ route($route) }}" @if ($activeModule === $route) aria-current="location" @endif
@@ -225,14 +252,11 @@
                             onchange="this.form.submit()"
                             class="block w-full rounded-lg border-0 bg-slate-50 dark:bg-slate-900 px-2 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-200 dark:ring-slate-700 focus-ring cursor-pointer"
                         >
-                            @if ($isRealSuperAdmin)
-                                <option value="SUPER_ADMIN" {{ $currentRole === 'SUPER_ADMIN' ? 'selected' : '' }}>Simular Super-Admin</option>
-                            @endif
-                            <option value="ADMIN" {{ $currentRole === 'ADMIN' ? 'selected' : '' }}>Simular Administrador</option>
-                            <option value="RECEPCION" {{ $currentRole === 'RECEPCION' ? 'selected' : '' }}>Simular Recepción</option>
-                            <option value="VETERINARIO" {{ $currentRole === 'VETERINARIO' ? 'selected' : '' }}>Simular Veterinario</option>
-                            <option value="SPA" {{ ($currentRole === 'SPA' || $currentRole === 'ESTETICO') ? 'selected' : '' }}>Simular Estética</option>
-                            <option value="TRANSPORTE" {{ $currentRole === 'TRANSPORTE' ? 'selected' : '' }}>Simular Transporte</option>
+                            <option value="SUPER_ADMIN" @selected(!$simulacion)>Superadministración</option>
+                            @foreach($rolesSimulables as $rolDemo)
+                                @php($codigoRol = \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::nombre($rolDemo->nombre))
+                                <option value="{{ $codigoRol }}" @selected($simulacion?->getKey() === $rolDemo->getKey())>Simular {{ \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::ROLES_SIMULABLES[$codigoRol] }}</option>
+                            @endforeach
                         </select>
                     </form>
                 </div>
@@ -243,8 +267,17 @@
         <!-- Área principal de trabajo -->
         <div class="flex flex-1 flex-col min-w-0 overflow-x-hidden">
 
+            @if($enSimulacion)
+                <form method="POST" action="{{ route('demo.switch-role') }}" class="flex items-center justify-between gap-3 bg-amber-100 px-4 py-2 text-sm text-amber-950" role="status">
+                    @csrf
+                    <input type="hidden" name="role" value="SUPER_ADMIN">
+                    <span>{{ $simulacion ? 'Simulando '.$currentRole : 'El rol simulado ya no está disponible' }}</span>
+                    <button type="submit" class="font-semibold underline">Finalizar simulación</button>
+                </form>
+            @endif
+
             <!-- Barra superior (Header / Topbar) -->
-            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 px-3 sm:px-6 backdrop-blur-md">
+            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-6">
                 
                 <!-- Izquierda: Botón Móvil -->
                 <div class="flex items-center gap-2.5 lg:hidden min-w-0">
@@ -553,7 +586,7 @@
             </dialog>
 
             <!-- Contenido dinámico principal -->
-            <main data-clinic-page tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8 apple-page-enter">
+            <main data-clinic-page tabindex="-1" class="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 pb-28 lg:pb-6 apple-page-enter">
                 <div data-page-navigation>
                     @if (request()->routeIs('usuarios.index', 'usuarios.accesos', 'usuarios.auditoria', 'configuracion.index', 'configuracion.plantillas'))
                         <x-administracion-nav :usuario="$currentUser" />

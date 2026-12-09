@@ -58,7 +58,7 @@
                     <option value="">Seleccionar Mascota...</option>
                     @foreach($pacientes as $pac)
                         <option value="{{ $pac->id_paciente }}" {{ ($pacientePreseleccionado == $pac->id_paciente) ? 'selected' : '' }}>
-                            {{ $pac->nombre }} — {{ $pac->raza->nombre ?? 'Mestizo' }} (Dueño: {{ $pac->propietario->persona->nombre ?? '' }} {{ $pac->propietario->persona->apellido1 ?? '' }})
+                            {{ $pac->nombre }} — {{ $pac->raza->nombre ?? 'Raza sin determinar' }} (Dueño: {{ $pac->propietario->persona->nombre ?? '' }} {{ $pac->propietario->persona->apellido1 ?? '' }})
                         </option>
                     @endforeach
                 </select>

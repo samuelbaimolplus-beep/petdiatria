@@ -42,7 +42,7 @@ class NotificacionWebController extends Controller
                             'tipo' => 'cita',
                             'icono' => 'calendar',
                             'titulo' => 'Cita hoy: '.($cita->paciente?->nombre ?? 'Paciente'),
-                            'detalle' => $cita->fecha_hora_inicio?->format('H:i').' — '.
+                            'detalle' => $cita->fecha_hora_inicio?->format('g:i A').' — '.
                                 trim(($cita->paciente?->propietario?->persona?->nombre ?? '').' '.
                                     ($cita->paciente?->propietario?->persona?->apellido1 ?? '')),
                             'url' => $url,

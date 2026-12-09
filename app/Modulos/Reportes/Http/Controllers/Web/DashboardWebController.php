@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modulos\AdministracionSeguridad\Models\Cargo;
 use App\Modulos\AdministracionSeguridad\Models\RegistroAcceso;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
+use App\Modulos\AdministracionSeguridad\Services\PermisosSistema;
 use App\Modulos\AgendaAtencion\Models\Atencion;
 use App\Modulos\AgendaAtencion\Models\Cita;
 use App\Modulos\CajaPagos\Models\DetallePago;
@@ -25,11 +26,10 @@ class DashboardWebController extends Controller
     {
         /** @var Usuario $user */
         $user = Auth::user();
-        $rol = strtoupper(str_replace(['-', ' '], '_', $user->rol_principal));
+        $rol = PermisosSistema::nombre($user->rol_principal);
+        $agendaPropia = $user->hasRole(['VETERINARIO', 'SPA']);
 
-        if ($rol === 'ESTETICO') {
-            $rol = 'SPA';
-        }
+        $rol = match ($rol) { 'ESTETICO' => 'SPA', 'ADMINISTRADOR' => 'ADMIN', default => $rol };
 
         $hoy = Carbon::today();
         $mesInicio = Carbon::now()->startOfMonth();
@@ -38,15 +38,15 @@ class DashboardWebController extends Controller
         $totalClientes = Schema::hasTable('propietarios') ? Propietario::count() : 0;
         $totalMascotas = Schema::hasTable('pacientes') ? Paciente::count() : 0;
         $totalProfesionales = Schema::hasTable('profesionales') ? Profesional::where('estado', 'ACTIVO')->count() : 0;
-        $totalUsuarios = Schema::hasTable('usuarios') ? Usuario::count() : 0;
-        $usuariosActivos = Schema::hasTable('usuarios') ? Usuario::where('estado', 'ACTIVO')->count() : 0;
+        $totalUsuarios = $user->canAccessModule('usuarios') && Schema::hasTable('usuarios') ? Usuario::count() : 0;
+        $usuariosActivos = $user->canAccessModule('usuarios') && Schema::hasTable('usuarios') ? Usuario::where('estado', 'ACTIVO')->count() : 0;
         $totalEspecies = Schema::hasTable('especies') ? Especie::count() : 0;
 
-        $accesosHoy = Schema::hasTable('registro_accesos')
+        $accesosHoy = $user->canAccessModule('accesos') && Schema::hasTable('registro_accesos')
             ? RegistroAcceso::whereDate('fecha_ingreso', $hoy)->count()
             : 0;
 
-        $ultimosAccesos = Schema::hasTable('registro_accesos')
+        $ultimosAccesos = $user->canAccessModule('accesos') && Schema::hasTable('registro_accesos')
             ? RegistroAcceso::orderBy('id_acceso', 'desc')->take(6)->get()
             : collect();
 
@@ -62,9 +62,10 @@ class DashboardWebController extends Controller
         $citasHoy = collect();
         $totalCitasHoy = 0;
         try {
-            if (Schema::hasTable('citas')) {
+            if ($user->canAccessModule('citas') && Schema::hasTable('citas')) {
                 $citasHoy = Cita::with(['paciente.propietario.persona', 'detalles.servicio', 'profesional.persona'])
                     ->whereDate('fecha_hora_inicio', $hoy)
+                    ->when($agendaPropia, fn ($q) => $q->where('id_profesional', $user->id_persona))
                     ->orderBy('fecha_hora_inicio')
                     ->get();
                 $totalCitasHoy = $citasHoy->count();
@@ -103,13 +104,16 @@ class DashboardWebController extends Controller
         $salaEspera = collect();
         $salaEsperaCount = 0;
         try {
-            if (Schema::hasTable('atenciones')) {
-                $salaEspera = Atencion::with(['paciente.propietario.persona', 'profesionales.persona', 'cita.profesional.persona'])
-                    ->whereIn('estado', array_merge(Atencion::ESTADOS_EN_CURSO, ['PENDIENTE', 'EN_ESPERA']))
+            if ($user->canAccessModule('atenciones') && Schema::hasTable('atenciones')) {
+                $espera = Atencion::whereIn('estado', array_merge(Atencion::ESTADOS_EN_CURSO, ['PENDIENTE', 'EN_ESPERA']))
+                    ->when($agendaPropia, fn ($q) => $q->where(fn ($asignadas) => $asignadas
+                        ->whereHas('profesionales', fn ($p) => $p->where('profesionales.id_persona', $user->id_persona))
+                        ->orWhereHas('cita', fn ($cita) => $cita->where('id_profesional', $user->id_persona))));
+                $salaEsperaCount = (clone $espera)->count();
+                $salaEspera = $espera->with(['paciente.propietario.persona', 'profesionales.persona', 'cita.profesional.persona'])
                     ->orderBy('fecha_hora_inicio', 'desc')
                     ->limit(5)
                     ->get();
-                $salaEsperaCount = Atencion::whereIn('estado', array_merge(Atencion::ESTADOS_EN_CURSO, ['PENDIENTE', 'EN_ESPERA']))->count();
             }
         } catch (\Throwable $e) {
         }
@@ -117,7 +121,7 @@ class DashboardWebController extends Controller
         // 4. Ingresos del mes
         $ingresosMes = 0.0;
         try {
-            if (Schema::hasTable('detalle_pagos')) {
+            if ($user->canAccessModule('caja') && Schema::hasTable('detalle_pagos')) {
                 $ingresosMes = (float) DetallePago::whereHas('pago', function ($q) use ($mesInicio) {
                     $q->where('fecha_hora', '>=', $mesInicio)->where('estado', '!=', 'ANULADO');
                 })->sum('monto');
@@ -129,7 +133,7 @@ class DashboardWebController extends Controller
         $deudasVencidasCount = 0;
         $montoDeudasVencidas = 0.0;
         try {
-            if (Schema::hasTable('cargos')) {
+            if ($user->canAccessModule('caja') && Schema::hasTable('cargos')) {
                 $deudasVencidasCount = Cargo::whereIn('estado', ['PENDIENTE', 'VENCIDO'])->count();
                 $montoDeudasVencidas = (float) Cargo::whereIn('estado', ['PENDIENTE', 'VENCIDO'])->sum('monto');
             }
@@ -390,7 +394,6 @@ class DashboardWebController extends Controller
                 ];
 
             case 'SUPER_ADMIN':
-            default:
                 return [
                     [
                         'label' => 'USUARIOS DEL SISTEMA',
@@ -421,6 +424,8 @@ class DashboardWebController extends Controller
                         'tone' => 'violet',
                     ],
                 ];
+            default:
+                return [];
         }
     }
 }

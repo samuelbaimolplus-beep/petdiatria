@@ -42,8 +42,8 @@ class ProfesionalWebController extends Controller
             'domicilio' => ['nullable', 'boolean'],
             'id_promocion' => ['nullable', 'integer', 'exists:paquetes,id_paquete'],
         ]);
-        $paciente = Paciente::with('raza.especie')->findOrFail($datos['id_paciente']);
-        $especie = $paciente->raza?->id_especie;
+        $paciente = Paciente::with(['raza.especie', 'especieSinRaza'])->findOrFail($datos['id_paciente']);
+        $especie = $paciente->id_especie;
         $servicios = $datos['servicios'] ?? [];
         if (! empty($datos['id_promocion'])) {
             $promocion = Paquete::with('detallePaquetes')->findOrFail($datos['id_promocion']);
@@ -55,7 +55,7 @@ class ProfesionalWebController extends Controller
         }
         $domicilio = $contexto === 'servicio_domicilio' || $request->boolean('domicilio');
         $tipo = $domicilio ? 'ESTETICA' : ($datos['tipo'] ?? null);
-        $admiteEstetica = $paciente->raza?->especie?->admiteEstetica() ?? false;
+        $admiteEstetica = $paciente->especie?->admiteEstetica() ?? false;
         if (! $admiteEstetica && ($tipo === 'ESTETICA' || Servicio::whereIn('id_servicio', $servicios)->where('categoria', 'ESTETICA')->exists())) {
             return response()->json(['profesionales' => [], 'mensaje' => 'Los servicios de estética solo están disponibles para perros y gatos, de cualquier raza.'])
                 ->header('Cache-Control', 'private, no-store');
@@ -83,7 +83,7 @@ class ProfesionalWebController extends Controller
             });
         }
         $profesionales = $query->orderBy('id_persona')->get()
-            ->filter(fn ($profesional) => $profesional->atiendeEspecie($paciente->raza?->especie?->nombre ?? ''))
+            ->filter(fn ($profesional) => $profesional->atiendeEspecie($paciente->especie?->nombre ?? ''))
             ->values()->map(fn ($profesional) => [
                 'id' => $profesional->getKey(),
                 'nombre' => trim($profesional->persona->nombre.' '.$profesional->persona->apellido1),
@@ -150,8 +150,6 @@ class ProfesionalWebController extends Controller
 
         $rolesDisponibles = Rol::orderBy('nombre')->get();
 
-        $normalize = fn ($str) => strtoupper(str_replace(['á', 'é', 'í', 'ó', 'ú', 'Á', 'É', 'Í', 'Ó', 'Ú', '-', ' '], ['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U', '_', '_'], $str));
-        $userRoles = $currentUser->roles->pluck('nombre')->map($normalize)->all();
         $isReadOnly = ! $currentUser->canAccessModule('profesionales', 'write');
 
         return view('profesionales.index', [
@@ -384,8 +382,6 @@ class ProfesionalWebController extends Controller
         $todosServicios = Servicio::where('estado', 'ACTIVO')->orWhereIn('id_servicio', $profesional->servicios->pluck('id_servicio'))->orderBy('nombre')->get();
         $rolesDisponibles = Rol::orderBy('nombre')->get();
 
-        $normalize = fn ($str) => strtoupper(str_replace(['á', 'é', 'í', 'ó', 'ú', 'Á', 'É', 'Í', 'Ó', 'Ú', '-', ' '], ['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U', '_', '_'], $str));
-        $userRoles = $currentUser->roles->pluck('nombre')->map($normalize)->all();
         $isReadOnly = ! $currentUser->canAccessModule('profesionales', 'write');
 
         return view('profesionales.show', [

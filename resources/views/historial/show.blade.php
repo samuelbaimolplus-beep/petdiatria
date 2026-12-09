@@ -1,6 +1,6 @@
 <x-layout title="Expediente Clínico — {{ $paciente->nombre }} — La Petdiatría">
     @php
-        $especieNombre = strtolower($paciente->raza?->especie?->nombre ?? 'otro');
+        $especieNombre = strtolower($paciente->especie?->nombre ?? 'otro');
         $iconName = str_contains($especieNombre, 'gat') ? 'cat' : (str_contains($especieNombre, 'perr') ? 'dog' : 'paw-print');
         $edad = $paciente->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->age . ' años' : 'Edad S/D';
         $persona = $paciente->propietario?->persona;
@@ -74,7 +74,7 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <h3 class="text-lg font-bold text-slate-900">{{ $paciente->nombre }}</h3>
-                            <span class="text-xs text-slate-500">· {{ $paciente->raza?->especie?->nombre ?? 'Especie' }} ({{ $paciente->raza?->nombre ?? 'Mestizo' }})</span>
+                            <span class="text-xs text-slate-500">· {{ $paciente->especie?->nombre ?? 'Especie' }} ({{ $paciente->raza?->nombre ?? 'Raza sin determinar' }})</span>
                         </div>
                         <p class="text-xs text-slate-500 mt-0.5">
                             Edad: <strong class="text-slate-800">{{ $edad }}</strong> ·

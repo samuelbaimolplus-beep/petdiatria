@@ -7,8 +7,8 @@
 
 @php
     $variants = [
-        'primary' => 'bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus-visible:outline-primary-600',
-        'secondary' => 'bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50',
+        'primary' => 'bg-primary-700 text-white shadow-sm hover:bg-primary-800 focus-visible:outline-primary-700',
+        'secondary' => 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
         'danger' => 'bg-rose-600 text-white shadow-sm hover:bg-rose-700',
         'ghost' => 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
         'success' => 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700',

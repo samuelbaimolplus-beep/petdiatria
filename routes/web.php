@@ -4,6 +4,8 @@ use App\Http\Controllers\Web\BuscadorWebController;
 use App\Http\Controllers\Web\DocumentoPdfController;
 use App\Http\Controllers\Web\VoiceCommandWebController;
 use App\Http\Controllers\Web\PortalWebController;
+use App\Modulos\Integraciones\Http\Controllers\Web\ConversacionRecepcionWebController;
+use App\Modulos\Integraciones\Http\Controllers\Web\SolicitudN8nWebController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\AuditoriaWebController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\AuthController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\ConfiguracionWebController;
@@ -11,6 +13,7 @@ use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\PasswordResetContro
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\PerfilWebController;
 use App\Modulos\AdministracionSeguridad\Http\Controllers\Web\UsuarioWebController;
 use App\Modulos\AgendaAtencion\Http\Controllers\Web\AtencionWebController;
+use App\Modulos\AgendaAtencion\Http\Controllers\Web\VisitaWebController;
 use App\Modulos\AgendaAtencion\Http\Controllers\Web\CitaWebController;
 use App\Modulos\AgendaAtencion\Http\Controllers\Web\NotificacionWebController;
 use App\Modulos\AgendaAtencion\Http\Controllers\Web\RecordatorioWebController;
@@ -27,6 +30,8 @@ use App\Modulos\Reportes\Http\Controllers\Web\DisenadorReportesWebController;
 use App\Modulos\Reportes\Http\Controllers\Web\ReporteWebController;
 use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\CirugiaWebController;
 use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\InternacionWebController;
+use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\ContratacionWebController;
+use App\Modulos\ServiciosEspeciales\Http\Middleware\CheckSubscriptionReception;
 use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\PaqueteWebController;
 use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\ServicioDomicilioWebController;
 use App\Modulos\ServiciosProfesionales\Http\Controllers\Web\ProfesionalWebController;
@@ -78,7 +83,7 @@ Route::post('/reenviar-otp', [PasswordResetController::class, 'resendOtp'])
 
 // Switcher de rol de prueba / demostraciÃ³n â€” SOLO disponible en entorno local o tests
 if (app()->isLocal() || app()->runningUnitTests()) {
-    Route::post('/demo/switch-role', [AuthController::class, 'switchDemoRole'])->name('demo.switch-role');
+    Route::post('/demo/switch-role', [AuthController::class, 'switchDemoRole'])->middleware('auth')->name('demo.switch-role');
 }
 
 // Rutas protegidas del panel
@@ -178,6 +183,24 @@ Route::middleware('auth')->group(function () {
     Route::middleware('module:citas')->prefix('citas')->name('citas.')->group(function () {
         Route::get('/', [CitaWebController::class, 'index'])->name('index');
         Route::post('/', [CitaWebController::class, 'store'])->name('store');
+        Route::get('/visita', [VisitaWebController::class, 'index'])->name('visita');
+        Route::post('/visita/plan', [VisitaWebController::class, 'planificar'])->name('visita.plan');
+        Route::post('/visita/confirmar', [VisitaWebController::class, 'confirmar'])->name('visita.confirmar');
+        Route::get('/solicitudes-n8n', [SolicitudN8nWebController::class, 'index'])->name('solicitudes-n8n');
+        Route::post('/solicitudes-n8n/{id}/aprobar', [SolicitudN8nWebController::class, 'aprobar'])->whereNumber('id')->name('solicitudes-n8n.aprobar');
+        Route::post('/solicitudes-n8n/{id}/rechazar', [SolicitudN8nWebController::class, 'rechazar'])->whereNumber('id')->name('solicitudes-n8n.rechazar');
+        Route::post('/solicitudes-n8n/{id}/otro-horario', [SolicitudN8nWebController::class, 'otroHorario'])->whereNumber('id')->name('solicitudes-n8n.otro-horario');
+        Route::post('/contactos-n8n/{id}/marcar-atendido', [SolicitudN8nWebController::class, 'atender'])->whereNumber('id')->name('contactos-n8n.marcar-atendido');
+        Route::prefix('contactos-n8n/{contacto}')->where(['contacto' => '[0-9]+'])->name('contactos-n8n.')->group(function (): void {
+            Route::get('/', [ConversacionRecepcionWebController::class, 'show'])->name('show');
+            Route::post('/atender', [ConversacionRecepcionWebController::class, 'atender'])->name('atender');
+            Route::get('/mensajes', [ConversacionRecepcionWebController::class, 'mensajes'])->name('mensajes');
+            Route::post('/mensajes', [ConversacionRecepcionWebController::class, 'enviar'])->name('enviar');
+            Route::post('/leer', [ConversacionRecepcionWebController::class, 'leer'])->name('leer');
+            Route::post('/cerrar', [ConversacionRecepcionWebController::class, 'cerrar'])->name('cerrar');
+            Route::post('/mensajes/{mensaje}/reintentar', [ConversacionRecepcionWebController::class, 'reintentar'])->whereNumber('mensaje')->name('reintentar');
+        });
+        Route::put('/servicios-n8n/{id}/modalidad', [SolicitudN8nWebController::class, 'modalidad'])->whereNumber('id')->name('servicios-n8n.modalidad');
         Route::get('/disponibilidad', [CitaWebController::class, 'consultarDisponibilidad'])->name('disponibilidad');
         Route::post('/urgente', [CitaWebController::class, 'urgente'])->name('urgente');
         Route::match(['put', 'post'], '/{id}/reprogramar', [CitaWebController::class, 'reprogramar'])->name('reprogramar');
@@ -395,6 +418,22 @@ Route::middleware('auth')->group(function () {
     // =========================================================================
     // CU25: Gestión de paquetes y suscripciones.
     // =========================================================================
+    Route::get('/paquetes/suscripciones', [PaqueteWebController::class, 'suscripciones'])->name('paquetes.suscripciones');
+    Route::middleware(CheckSubscriptionReception::class)->group(function () {
+        Route::post('/paquetes/suscripciones/agenda', [PaqueteWebController::class, 'consultarAgenda'])->name('paquetes.suscripciones.agenda');
+        Route::post('/paquetes/suscripciones', [PaqueteWebController::class, 'storeSuscripcion'])->name('paquetes.suscripciones.store');
+
+        Route::get('/paquetes/suscripciones/{suscripcion}', [ContratacionWebController::class, 'show'])->name('paquetes.suscripciones.show');
+        Route::post('/paquetes/suscripciones/{suscripcion}/contrato', [ContratacionWebController::class, 'contrato'])->name('paquetes.suscripciones.contrato');
+        Route::post('/paquetes/suscripciones/{suscripcion}/confirmar', [ContratacionWebController::class, 'confirmar'])->name('paquetes.suscripciones.confirmar');
+        Route::post('/paquetes/suscripciones/{suscripcion}/descartar', [ContratacionWebController::class, 'descartar'])->name('paquetes.suscripciones.descartar');
+        Route::post('/paquetes/suscripciones/{suscripcion}/renovacion-automatica', [ContratacionWebController::class, 'renovacionAutomatica'])->name('paquetes.suscripciones.renovacion-automatica');
+        Route::post('/paquetes/suscripciones/{suscripcion}/sesiones/{sesion}/profesional', [ContratacionWebController::class, 'asignarProfesional'])->whereNumber('sesion')->name('paquetes.suscripciones.asignar-profesional');
+        Route::post('/paquetes/suscripciones/{suscripcion}/sesiones/{sesion}/recuperar', [ContratacionWebController::class, 'recuperar'])->whereNumber('sesion')->name('paquetes.suscripciones.recuperar');
+        Route::post('/paquetes/suscripciones/{suscripcion}/firmado', [ContratacionWebController::class, 'adjuntarFirmado'])->name('paquetes.suscripciones.firmado.adjuntar');
+        Route::get('/paquetes/suscripciones/{suscripcion}/firmado', [ContratacionWebController::class, 'firmado'])->name('paquetes.suscripciones.firmado');
+    });
+
     Route::middleware('module:paquetes')->prefix('paquetes')->name('paquetes.')->group(function () {
         Route::get('/', [PaqueteWebController::class, 'index'])->name('index');
         Route::post('/', [PaqueteWebController::class, 'store'])->name('store');
@@ -402,8 +441,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/{paquete}/editar', [PaqueteWebController::class, 'edit'])->name('edit');
         Route::put('/{paquete}', [PaqueteWebController::class, 'update'])->name('update');
         Route::post('/{paquete}/toggle-estado', [PaqueteWebController::class, 'toggleEstado'])->name('toggle-estado');
-        Route::get('/suscripciones', [PaqueteWebController::class, 'suscripciones'])->name('suscripciones');
-        Route::post('/suscripciones', [PaqueteWebController::class, 'storeSuscripcion'])->name('suscripciones.store');
         Route::post('/suscripciones/{suscripcion}/cancelar', [PaqueteWebController::class, 'cancelarSuscripcion'])->name('suscripciones.cancelar');
     });
 

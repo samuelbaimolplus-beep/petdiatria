@@ -3,13 +3,17 @@
 @section('title', 'Nueva Atención — La Petdiatría')
 
 @section('content')
+@php
+    $puedeClinica = auth()->user()->canWriteClinical();
+    $preciosCita = $cita?->servicios->mapWithKeys(fn ($servicio) => [$servicio->getKey() => $servicio->pivot->costo_estimado]) ?? [];
+@endphp
 <div class="space-y-6" x-data="{
     estadoInicial: {{ Js::from(old('estado', 'PENDIENTE')) }},
-    tipoAtencion: {{ Js::from(old('tipo_atencion', (request('tipo') === 'ESTETICA' || $cita?->servicios->first()?->categoria === 'ESTETICA') ? 'ESTETICA' : 'VETERINARIA')) }},
+    tipoAtencion: {{ Js::from(!$puedeClinica ? 'ESTETICA' : old('tipo_atencion', (request('tipo') === 'ESTETICA' || $cita?->servicios->first()?->categoria === 'ESTETICA') ? 'ESTETICA' : 'VETERINARIA')) }},
     preciosPromocion: {{ Js::from($promociones->mapWithKeys(fn ($p) => [$p->id_paquete => $p->totalPromocionCentavos() / 100])) }},
     idPromocion: {{ Js::from((string) old('id_promocion', '')) }},
     idPaciente: {{ Js::from((string) old('id_paciente', $cita?->id_paciente ?? '')) }},
-    especiesPaciente: {{ Js::from($pacientes->mapWithKeys(fn ($p) => [$p->id_paciente => $p->raza?->id_especie])) }},
+    especiesPaciente: {{ Js::from($pacientes->mapWithKeys(fn ($p) => [$p->id_paciente => $p->id_especie])) }},
     serviciosRows: [
         @if (is_array(old('servicios')) && old('servicios') !== [])
             @foreach (old('servicios') as $row)
@@ -18,7 +22,7 @@
                     $servicioCitado = $cita?->servicios->firstWhere('id_servicio', $servicioId);
                     $servicio = $servicios->firstWhere('id_servicio', $servicioId);
                     $paciente = $pacientes->firstWhere('id_paciente', old('id_paciente'));
-                    $precio = $servicioCitado?->pivot->costo_estimado ?? $servicio?->precioParaEspecie($paciente?->raza?->id_especie) ?? 0;
+                    $precio = $servicioCitado?->pivot->costo_estimado ?? $servicio?->precioParaEspecie($paciente?->id_especie) ?? 0;
                 @endphp
                 { id_servicio: {{ Js::from(is_scalar($servicioId) ? (string) $servicioId : '') }}, precio: {{ (float) $precio }}, cantidad: {{ Js::from(data_get($row, 'cantidad', 1)) }}, descuento: {{ Js::from(data_get($row, 'descuento', 0)) }} },
             @endforeach
@@ -31,6 +35,7 @@
         @endif
     ],
     catalogoServicios: {{ Js::from($servicios) }},
+    preciosCita: {{ Js::from($preciosCita) }},
     calcularTotal() {
         if (this.idPromocion) return this.preciosPromocion[this.idPromocion] || 0;
         return this.serviciosRows.reduce((acc, row) => {
@@ -42,7 +47,7 @@
         let srvId = this.serviciosRows[index].id_servicio;
         let srv = this.catalogoServicios.find(s => s.id_servicio == srvId);
         if (srv) {
-            this.serviciosRows[index].precio = parseFloat(srv.tarifas_especie.find(t => t.id_especie == this.especiesPaciente[this.idPaciente])?.precio ?? srv.precio_base ?? 0);
+            this.serviciosRows[index].precio = parseFloat(this.preciosCita[srvId] ?? srv.tarifas_especie.find(t => t.id_especie == this.especiesPaciente[this.idPaciente])?.precio ?? srv.precio_base ?? 0);
         } else {
             this.serviciosRows[index].precio = 0;
         }
@@ -151,9 +156,11 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Servicio / Área *</label>
                     <div class="grid grid-cols-2 gap-2">
+                        @if($puedeClinica)
                         <button type="button" @click="tipoAtencion = 'VETERINARIA'" :class="tipoAtencion === 'VETERINARIA' ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-100 text-slate-700 font-medium'" class="py-2 px-3 text-xs rounded-lg transition-colors">
                             Atención Médica
                         </button>
+                        @endif
                         <button type="button" @click="tipoAtencion = 'ESTETICA'" :class="tipoAtencion === 'ESTETICA' ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-100 text-slate-700 font-medium'" class="py-2 px-3 text-xs rounded-lg transition-colors">
                             Estética y baño
                         </button>

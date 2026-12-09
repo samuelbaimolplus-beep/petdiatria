@@ -33,6 +33,73 @@ class PermisosSistema
         return $roles;
     }
 
+    public const ROLES_SIMULABLES = [
+        'ADMIN' => 'Administración',
+        'ADMINISTRADOR' => 'Administración',
+        'RECEPCION' => 'Recepción',
+        'VETERINARIO' => 'Veterinaria',
+        'SPA' => 'SPA',
+        'ESTETICO' => 'Peluquería',
+        'TRANSPORTE' => 'Servicio a domicilio',
+    ];
+
+    public static function puedeSimular(?Usuario $usuario): bool
+    {
+        return (app()->isLocal() || app()->runningUnitTests())
+            && $usuario?->estado === 'ACTIVO' && $usuario->esSuperAdministrador();
+    }
+
+    public static function rolesSimulables(): Collection
+    {
+        return Rol::where(fn ($q) => $q->whereNull('estado')->orWhere('estado', '!=', 'INACTIVO'))
+            ->with('permisos')->orderBy('id_rol')->get()
+            ->filter(fn ($rol) => isset(self::ROLES_SIMULABLES[self::nombre($rol->nombre)]));
+    }
+
+    private static function idRolSimulado(Usuario $usuario): ?int
+    {
+        $request = app()->bound('request') ? request() : null;
+        $simulacion = $request?->hasSession() ? $request->session()->get('demo_role') : null;
+        if (! is_array($simulacion) || ($simulacion['usuario'] ?? null) !== $usuario->getKey() || ! self::puedeSimular($usuario)) {
+            return null;
+        }
+
+        return $simulacion['rol'];
+    }
+
+    public static function enSimulacion(Usuario $usuario): bool
+    {
+        return self::idRolSimulado($usuario) !== null;
+    }
+
+    public static function rolSimulado(Usuario $usuario): ?Rol
+    {
+        $id = self::idRolSimulado($usuario);
+        if ($id === null) {
+            return null;
+        }
+        $request = request();
+        $clave = 'rol_simulado_'.$id;
+        if (! $request->attributes->has($clave)) {
+            $rol = Rol::with('permisos')->find($id);
+            $request->attributes->set($clave, $rol && $rol->estado !== 'INACTIVO'
+                && isset(self::ROLES_SIMULABLES[self::nombre($rol->nombre)]) ? $rol : null);
+        }
+
+        return $request->attributes->get($clave);
+    }
+
+    public static function rolesEfectivos(Usuario $usuario): Collection
+    {
+        if (self::enSimulacion($usuario)) {
+            $rol = self::rolSimulado($usuario);
+
+            return new Collection($rol ? [$rol] : []);
+        }
+
+        return self::rolesVigentes($usuario, conPermisos: true);
+    }
+
     public const BASE = [
         'usuarios' => ['SUPER_ADMIN'], 'accesos' => ['SUPER_ADMIN'], 'auditoria' => ['SUPER_ADMIN'],
         'profesionales' => ['ADMIN', 'ADMINISTRADOR', 'RECEPCION'],
@@ -60,12 +127,16 @@ class PermisosSistema
         if ($usuario->estado !== 'ACTIVO') {
             return false;
         }
-        $roles = self::rolesVigentes($usuario, conPermisos: true);
+        $roles = self::rolesEfectivos($usuario);
         $nombres = $roles->pluck('nombre')->map(fn ($n) => self::nombre($n));
         if ($nombres->contains('SUPER_ADMIN')) {
             return true;
         }
         if (in_array($modulo, ['usuarios', 'auditoria', 'usuarios.auditoria', 'accesos'], true)) {
+            return false;
+        }
+        if ($accion === 'write' && in_array($modulo, ['citas', 'clientes'], true)
+            && $nombres->intersect(['ADMIN', 'ADMINISTRADOR', 'RECEPCION'])->isEmpty()) {
             return false;
         }
         if ($accion === 'write' && $modulo === 'historial_clinico' && ! $nombres->contains('VETERINARIO')) {
@@ -114,7 +185,8 @@ class PermisosSistema
                     continue;
                 }
                 $codigos = ['VER_'.strtoupper($modulo)];
-                if (! ($modulo === 'profesionales' && $nombre === 'RECEPCION')) {
+                if (! ($modulo === 'profesionales' && $nombre === 'RECEPCION')
+                    && (! in_array($modulo, ['citas', 'clientes'], true) || in_array($nombre, ['ADMIN', 'ADMINISTRADOR', 'RECEPCION', 'SUPER_ADMIN'], true))) {
                     $codigos[] = 'GESTIONAR_'.strtoupper($modulo);
                 }
                 $rol->permisos()->syncWithoutDetaching(Permiso::whereIn('codigo', $codigos)->pluck('id_permiso')->all());

@@ -135,7 +135,7 @@
                             </span>
                         </div>
                         <p class="text-xs text-slate-500 mt-0.5">
-                            {{ $paciente?->raza?->especie?->nombre ?? 'Especie' }} · {{ $paciente?->raza?->nombre ?? 'Raza' }} · 
+                            {{ $paciente?->especie?->nombre ?? 'Especie' }} · {{ $paciente?->raza?->nombre ?? 'Raza' }} ·
                             {{ $paciente?->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->age . ' años' : 'Edad S/D' }}
                         </p>
                         @if ($paciente)

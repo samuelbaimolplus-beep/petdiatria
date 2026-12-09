@@ -162,7 +162,7 @@
                             <td class="px-5 py-3.5">
                                 @if($pac)
                                     <div class="font-semibold text-slate-900">{{ $pac->nombre }}</div>
-                                    <div class="text-[11px] text-slate-400">{{ $pac->raza?->especie?->nombre ?? 'N/A' }} &bull; {{ $pac->raza?->nombre ?? 'N/A' }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ $pac->especie?->nombre ?? 'N/A' }} &bull; {{ $pac->raza?->nombre ?? 'N/A' }}</div>
                                 @else
                                     <span class="text-slate-400 italic">No identificado</span>
                                 @endif

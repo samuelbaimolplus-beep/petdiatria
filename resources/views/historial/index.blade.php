@@ -110,7 +110,7 @@
                         <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
                             @forelse ($pacientes as $paciente)
                                 @php
-                                    $especieNombre = strtolower($paciente->raza?->especie?->nombre ?? 'otro');
+                                    $especieNombre = strtolower($paciente->especie?->nombre ?? 'otro');
                                     $iconName = str_contains($especieNombre, 'gat') ? 'cat' : (str_contains($especieNombre, 'perr') ? 'dog' : 'paw-print');
                                     $ultimaAtencion = $paciente->atenciones->first();
                                     $persona = $paciente->propietario?->persona;
@@ -135,8 +135,8 @@
 
                                     <!-- Especie / Raza -->
                                     <td class="px-5 py-4 whitespace-nowrap">
-                                        <p class="font-semibold text-slate-800 text-xs">{{ $paciente->raza?->especie?->nombre ?? 'Especie S/D' }}</p>
-                                        <p class="text-xs text-slate-500">{{ $paciente->raza?->nombre ?? 'Mestizo' }}</p>
+                                        <p class="font-semibold text-slate-800 text-xs">{{ $paciente->especie?->nombre ?? 'Especie S/D' }}</p>
+                                        <p class="text-xs text-slate-500">{{ $paciente->raza?->nombre ?? 'Raza sin determinar' }}</p>
                                     </td>
 
                                     <!-- Propietario -->

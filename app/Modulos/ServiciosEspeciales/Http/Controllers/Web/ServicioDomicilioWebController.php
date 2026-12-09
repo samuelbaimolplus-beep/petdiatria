@@ -200,7 +200,7 @@ class ServicioDomicilioWebController extends Controller
                 DetalleCita::create([
                     'id_cita' => $cita->id_cita,
                     'id_servicio' => $idServicio,
-                    'costo_estimado' => $serv->precioParaEspecie($paciente->raza?->id_especie),
+                    'costo_estimado' => $serv->precioParaEspecie($paciente->id_especie),
                     'tiempo_estimado_minutos' => $duraciones[$idServicio],
                 ]);
             }

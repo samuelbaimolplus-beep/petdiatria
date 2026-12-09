@@ -30,6 +30,9 @@ class AuditService
         try {
             $user = Auth::user();
             $userId = $idUsuario ?? $user?->getAuthIdentifier();
+            if ($user && $userId === $user->getAuthIdentifier() && PermisosSistema::enSimulacion($user)) {
+                $detalles['rol_efectivo'] = $user->rol_principal;
+            }
 
             $desc = $descripcion ?? ($detalles['descripcion'] ?? "Operación {$accion} ejecutada en el módulo {$modulo}");
 

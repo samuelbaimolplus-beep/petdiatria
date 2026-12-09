@@ -41,4 +41,19 @@ return [
         ],
     ],
 
+    'n8n' => [
+        'token' => env('N8N_API_TOKEN'),
+        'otp_expiration' => 5,
+        'otp_max_attempts' => 3,
+        'otp_resend_seconds' => 60,
+        'session_expiration' => 30,
+        'otp_email_enabled' => env('N8N_OTP_EMAIL_ENABLED', false),
+        'eventos_cita_activos' => env('N8N_EVENTOS_CITA_ACTIVOS', false),
+        'eventos_cita_canal' => env('N8N_EVENTOS_CITA_CANAL'),
+        'eventos_cita_propietario' => env('N8N_EVENTOS_CITA_PROPIETARIO'),
+        'recepcion_chat_activo' => env('N8N_RECEPCION_CHAT_ACTIVO', false),
+        'recepcion_chat_propietario' => env('N8N_RECEPCION_CHAT_PROPIETARIO'),
+        'recepcion_chat_canal' => env('N8N_RECEPCION_CHAT_CANAL'),
+        'recordatorios_activos' => env('N8N_RECORDATORIOS_ACTIVOS', false),
+    ],
 ];

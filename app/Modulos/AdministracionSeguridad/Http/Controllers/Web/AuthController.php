@@ -7,6 +7,7 @@ use App\Mail\VerifyEmailMailable;
 use App\Modulos\AdministracionSeguridad\Models\RegistroAcceso;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AdministracionSeguridad\Services\AuditService;
+use App\Modulos\AdministracionSeguridad\Services\PermisosSistema;
 use App\Modulos\AdministracionSeguridad\Services\TotpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -589,52 +590,32 @@ class AuthController extends Controller
         }
     }
 
-    /**
-     * Permite cambiar de rol en modo simulación respetando la jerarquía de roles:
-     * - SUPER_ADMIN puede simular cualquier rol inferior o igual.
-     * - ADMIN NO puede simular al SUPER_ADMIN.
-     * - RECEPCION, TRANSPORTE, SPA, VETERINARIO NO tienen acceso a simulación de roles.
-     */
     public function switchDemoRole(Request $request): RedirectResponse
     {
-        if (! (app()->isLocal() || app()->runningUnitTests())) {
-            abort(404);
+        $usuario = $request->user();
+        abort_unless(PermisosSistema::puedeSimular($usuario), 403);
+
+        $valor = $request->validate(['role' => ['required', 'string', 'max:40']])['role'];
+        $destino = PermisosSistema::nombre($valor);
+        $anterior = $usuario->rol_principal;
+        $rol = null;
+        if ($destino !== 'SUPER_ADMIN') {
+            $roles = PermisosSistema::rolesSimulables();
+            $rol = $roles->first(fn ($item) => PermisosSistema::nombre($item->nombre) === $destino);
+            if (! $rol && $destino === 'SPA') {
+                $rol = $roles->first(fn ($item) => PermisosSistema::nombre($item->nombre) === 'ESTETICO');
+            }
+            abort_unless($rol, 422, 'Seleccione un rol activo disponible para simulación.');
+            $request->session()->put('demo_role', ['usuario' => $usuario->getKey(), 'rol' => $rol->getKey()]);
+        } else {
+            $request->session()->forget('demo_role');
         }
 
-        /** @var Usuario|null $user */
-        $user = Auth::user();
-        if (! $user) {
-            abort(403);
-        }
+        AuditService::log($rol ? 'INICIAR_SIMULACION_ROL' : 'FINALIZAR_SIMULACION_ROL', 'ACCESOS', [
+            'rol_anterior' => $anterior,
+            'rol_aplicado' => $rol?->nombre ?? 'SUPER_ADMIN',
+        ], $usuario);
 
-        // Obtener los roles REALES del usuario en la base de datos (ignorando la sesión de simulación activa)
-        $normalize = fn ($str) => strtoupper(str_replace(['á', 'é', 'í', 'ó', 'ú', '-', ' '], ['a', 'e', 'i', 'o', 'u', '_', '_'], (string) $str));
-        $realRoles = $user->roles->pluck('nombre')->map($normalize)->all();
-
-        $isRealSuperAdmin = in_array('SUPER_ADMIN', $realRoles, true);
-        $isRealAdmin = in_array('ADMIN', $realRoles, true) || in_array('ADMINISTRADOR', $realRoles, true);
-
-        // Control de acceso: solo Super-Admin y Administradores tienen acceso al simulador
-        if (! $isRealSuperAdmin && ! $isRealAdmin) {
-            abort(403, 'No tienes permisos para acceder a la simulación de roles.');
-        }
-
-        $targetRole = $normalize($request->input('role'));
-
-        // Jerarquía estricta: un Administrador NO puede simular a un Super-Administrador
-        if (! $isRealSuperAdmin && $targetRole === 'SUPER_ADMIN') {
-            abort(403, 'Un Administrador no puede simular el rol de Super-Administrador.');
-        }
-
-        $validRolesForSuperAdmin = ['SUPER_ADMIN', 'ADMIN', 'RECEPCION', 'VETERINARIO', 'SPA', 'TRANSPORTE'];
-        $validRolesForAdmin = ['ADMIN', 'RECEPCION', 'VETERINARIO', 'SPA', 'TRANSPORTE'];
-
-        $allowedRoles = $isRealSuperAdmin ? $validRolesForSuperAdmin : $validRolesForAdmin;
-
-        if (in_array($targetRole, $allowedRoles, true)) {
-            session(['demo_role' => $targetRole]);
-        }
-
-        return back();
+        return redirect()->route('dashboard');
     }
 }

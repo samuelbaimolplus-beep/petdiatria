@@ -62,7 +62,7 @@ class BuscadorWebController extends Controller
         $canHistorial = $currentUser->canAccessModule('historial_clinico');
 
         if ($canClientes || $canHistorial) {
-            $mascotas = Paciente::with(['raza.especie', 'propietario.persona'])
+            $mascotas = Paciente::with(['raza.especie', 'especieSinRaza', 'propietario.persona'])
                 ->where(function ($q) use ($termino) {
                     $q->whereLike('nombre', "%{$termino}%")
                         ->orWhereLike('microchip', "%{$termino}%")
@@ -81,8 +81,8 @@ class BuscadorWebController extends Controller
                     return [
                         'id' => $pac->id_paciente,
                         'nombre' => $pac->nombre,
-                        'especie' => $pac->raza?->especie?->nombre ?? 'S/D',
-                        'raza' => $pac->raza?->nombre ?? 'Mestizo',
+                        'especie' => $pac->especie?->nombre ?? 'S/D',
+                        'raza' => $pac->raza?->nombre ?? 'Raza sin determinar',
                         'propietario' => $persona ? trim("{$persona->nombre} {$persona->apellido1}") : 'Sin propietario',
                         'estado' => $pac->estado,
                         'foto' => $pac->foto ? asset('storage/'.$pac->foto) : null,

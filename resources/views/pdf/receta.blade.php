@@ -169,7 +169,7 @@
                 <td><span class="label">Tutor / Dueño:</span> <span class="val">{{ $propietario ? trim($propietario->nombre . ' ' . $propietario->apellido1) : 'S/D' }}</span></td>
             </tr>
             <tr>
-                <td><span class="label">Especie / Raza:</span> <span class="val">{{ $paciente->raza?->especie?->nombre ?? 'Canino' }} · {{ $paciente->raza?->nombre ?? 'Mestizo' }}</span></td>
+                <td><span class="label">Especie / Raza:</span> <span class="val">{{ $paciente->especie?->nombre ?? 'Especie sin determinar' }} · {{ $paciente->raza?->nombre ?? 'Raza sin determinar' }}</span></td>
                 <td><span class="label">C.I. Propietario:</span> <span class="val">{{ $propietario->documento ?? 'S/D' }}</span></td>
             </tr>
             <tr>

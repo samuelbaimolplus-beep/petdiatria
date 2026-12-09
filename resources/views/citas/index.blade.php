@@ -19,7 +19,7 @@
             openReschedule(c) {
                 this.currentCita = c;
                 this.rescheduleData.id_cita = c.id_cita;
-                this.rescheduleData.id_profesional = c.id_profesional;
+                this.rescheduleData.id_profesional = String(c.id_profesional ?? '');
                 this.rescheduleData.fecha = c.fecha_hora_inicio ? c.fecha_hora_inicio.substring(0, 10) : '{{ $fecha->format('Y-m-d') }}';
                 this.rescheduleData.hora = c.fecha_hora_inicio ? c.fecha_hora_inicio.substring(11, 16) : '09:00';
                 this.rescheduleModalOpen = true;
@@ -51,8 +51,13 @@
             <div class="flex flex-wrap items-center gap-2.5">
                     <a href="{{ route('citas.disponibilidad') }}" class="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-700">Consultar disponibilidad <x-cu-marker code="CU14" /></a>
                 @if (! $isReadOnly)
+                    @if (auth()->user()->hasRole(['ADMIN', 'SUPER_ADMIN', 'RECEPCION']))
+                        <a href="{{ route('citas.solicitudes-n8n') }}" class="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-700">Solicitudes por chat</a>
+                    @endif
                     @if (auth()->user()->canAccessModule('atenciones', 'write'))
-                        <a href="{{ route('atenciones.create-urgente') }}" class="rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-700">Registrar urgencia <x-cu-marker code="CU15" /></a>
+                        @if(auth()->user()->puedeRegistrarUrgencia())
+                            <a href="{{ route('atenciones.create-urgente') }}" class="rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-700">Registrar urgencia <x-cu-marker code="CU15" /></a>
+                        @endif
                     @endif
 
                     <!-- Botón Nueva Cita -->
@@ -291,7 +296,7 @@
                                 <!-- Columna de la Hora -->
                                 <div class="w-24 shrink-0 font-mono text-sm font-bold text-slate-600 pb-2 sm:pb-0 flex items-center gap-1.5">
                                     <i data-lucide="clock" class="size-3.5 text-slate-400"></i>
-                                    <span>{{ $hora }}</span>
+                                    <span>{{ \Carbon\Carbon::createFromFormat('H:i', $hora)->format('g:i A') }}</span>
                                 </div>
 
                                 <!-- Columna de Contenido / Citas -->
@@ -307,8 +312,8 @@
                                                 'INASISTENCIA' => 'border-purple-200 bg-purple-50/40 text-purple-800 opacity-60',
                                                 default => 'border-amber-200 bg-amber-50/40 text-amber-900',
                                             };
-                                            $inicioHora = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('H:i') : '--:--';
-                                            $finHora = $cita->fecha_hora_fin ? \Carbon\Carbon::parse($cita->fecha_hora_fin)->format('H:i') : '--:--';
+                                            $inicioHora = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('g:i A') : '--:--';
+                                            $finHora = $cita->fecha_hora_fin?->format($cita->fecha_hora_inicio->isSameDay($cita->fecha_hora_fin) ? 'g:i A' : 'd/m g:i A') ?? '--:--';
                                         @endphp
 
                                         <div id="cita-{{ $cita->id_cita }}" class="scroll-mt-24 target:ring-2 target:ring-primary-500 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border p-3.5 transition-shadow hover:shadow-md {{ $colorClase }}">
@@ -324,7 +329,7 @@
                                                             {{ $cita->paciente?->nombre ?? 'Sin paciente' }}
                                                         </span>
                                                         <span class="text-xs text-slate-500 font-medium">
-                                                            ({{ $cita->paciente?->raza?->nombre ?? 'Mestizo' }} · {{ $cita->paciente?->raza?->especie?->nombre ?? 'Canino' }})
+                                                            ({{ $cita->paciente?->raza?->nombre ?? 'Raza sin determinar' }} · {{ $cita->paciente?->especie?->nombre ?? 'Especie sin determinar' }})
                                                         </span>
                                                         
                                                         <x-badge :tone="match($estado) {
@@ -426,7 +431,7 @@
                                                         $telCita = preg_replace('/[^0-9]/', '', $cita->paciente?->propietario?->persona?->telefono ?? '');
                                                         $duenoCita = $cita->paciente?->propietario?->persona?->nombre ?? 'Estimado(a)';
                                                         $mascotaCita = $cita->paciente?->nombre ?? 'su mascota';
-                                                        $msgHoraCita = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('H:i') : '';
+                                                        $msgHoraCita = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('g:i A') : '';
                                                         $msgFechaCita = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('d/m/Y') : '';
                                                         $waTextCita = urlencode("Hola {$duenoCita}, te escribimos de La Petdiatría para recordarte la cita de {$mascotaCita} programada para el {$msgFechaCita} a las {$msgHoraCita}. ¡Te esperamos!");
                                                     @endphp
@@ -459,6 +464,15 @@
                                                         <form action="{{ route('citas.cambiar-estado', $cita->id_cita) }}" method="POST">
                                                             @csrf
                                                             <input type="hidden" name="estado" value="INASISTENCIA">
+                                                            @if($cita->id_sesion_contratada)
+                                                                <label class="text-xs">Responsabilidad
+                                                                    <select name="responsabilidad">
+                                                                        <option value="">Por determinar</option>
+                                                                        <option value="PROPIETARIO">Propietario</option>
+                                                                        <option value="VETERINARIA">Clínica</option>
+                                                                    </select>
+                                                                </label>
+                                                            @endif
                                                             <button
                                                                 type="submit"
                                                                 class="inline-flex min-h-8 items-center gap-1 px-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
@@ -515,18 +529,19 @@
                                 @forelse ($citas as $cita)
                                     @php
                                         $estado = $cita->estado === 'NO_ASISTIO' ? 'INASISTENCIA' : ($cita->estado ?? 'PENDIENTE');
-                                        $inicioHora = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('H:i') : '--:--';
+                                        $inicioHora = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('g:i A') : '--:--';
+                                        $finHora = $cita->fecha_hora_fin?->format($cita->fecha_hora_inicio?->isSameDay($cita->fecha_hora_fin) ? 'g:i A' : 'd/m g:i A');
                                         $fechaStr = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('d/m/Y') : '--';
                                     @endphp
                                     <tr class="hover:bg-slate-50/70 transition-colors">
                                         <td class="px-5 py-4 whitespace-nowrap">
                                             <div class="font-bold text-slate-900">{{ $fechaStr }}</div>
-                                            <div class="text-xs text-primary-600 font-semibold">{{ $inicioHora }} hrs</div>
+                                            <div class="text-xs text-primary-600 font-semibold">{{ $inicioHora }}@if ($finHora) – {{ $finHora }}@endif</div>
                                         </td>
                                         <td class="px-5 py-4 whitespace-nowrap">
                                             <div class="font-bold text-slate-900">{{ $cita->paciente?->nombre }}</div>
                                             <div class="text-xs text-slate-400">
-                                                {{ $cita->paciente?->raza?->nombre ?? 'Mestizo' }} · {{ $cita->paciente?->raza?->especie?->nombre ?? 'Canino' }}
+                                                {{ $cita->paciente?->raza?->nombre ?? 'Raza sin determinar' }} · {{ $cita->paciente?->especie?->nombre ?? 'Especie sin determinar' }}
                                             </div>
                                         </td>
                                         <td class="px-5 py-4 whitespace-nowrap">
@@ -570,7 +585,7 @@
                                                         $telCitaList = preg_replace('/[^0-9]/', '', $cita->paciente?->propietario?->persona?->telefono ?? '');
                                                         $duenoCitaList = $cita->paciente?->propietario?->persona?->nombre ?? 'Estimado(a)';
                                                         $mascotaCitaList = $cita->paciente?->nombre ?? 'su mascota';
-                                                        $waTextList = urlencode("Hola {$duenoCitaList}, te escribimos de La Petdiatría para recordarte la cita de {$mascotaCitaList} el {$fechaStr} a las {$inicioHora} hrs.");
+                                                        $waTextList = urlencode("Hola {$duenoCitaList}, te escribimos de La Petdiatría para recordarte la cita de {$mascotaCitaList} el {$fechaStr} a las {$inicioHora}.");
                                                     @endphp
 
                                                     @if (!empty($telCitaList))
@@ -599,6 +614,15 @@
                                                         <form action="{{ route('citas.cambiar-estado', $cita->id_cita) }}" method="POST">
                                                             @csrf
                                                             <input type="hidden" name="estado" value="INASISTENCIA">
+                                                            @if($cita->id_sesion_contratada)
+                                                                <label class="text-xs">Responsabilidad
+                                                                    <select name="responsabilidad">
+                                                                        <option value="">Por determinar</option>
+                                                                        <option value="PROPIETARIO">Propietario</option>
+                                                                        <option value="VETERINARIA">Clínica</option>
+                                                                    </select>
+                                                                </label>
+                                                            @endif
                                                             <button type="submit" class="focus-ring inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2 text-xs text-slate-700 hover:bg-slate-100">
                                                                 <i data-lucide="user-x" class="size-3.5" aria-hidden="true"></i>
                                                                 Marcar inasistencia <x-cu-marker code="CU36" />
@@ -685,10 +709,10 @@
                                                 <span class="block text-xs font-normal text-slate-400">{{ $b->profesional?->especialidad }}</span>
                                             </td>
                                             <td class="px-5 py-4 whitespace-nowrap text-slate-700">
-                                                {{ \Carbon\Carbon::parse($b->fecha_hora_inicio)->format('d/m/Y H:i') }}
+                                                {{ \Carbon\Carbon::parse($b->fecha_hora_inicio)->format('d/m/Y g:i A') }}
                                             </td>
                                             <td class="px-5 py-4 whitespace-nowrap text-slate-700">
-                                                {{ \Carbon\Carbon::parse($b->fecha_hora_fin)->format('d/m/Y H:i') }}
+                                                {{ \Carbon\Carbon::parse($b->fecha_hora_fin)->format('d/m/Y g:i A') }}
                                             </td>
                                             <td class="px-5 py-4 text-slate-600 font-medium">
                                                 {{ $b->motivo }}
@@ -771,19 +795,7 @@
                                     <option value="">Seleccione un paciente...</option>
                                     @foreach ($pacientes as $pac)
                                         <option value="{{ $pac->id_paciente }}" @selected(old('id_paciente', request('id_paciente')) == $pac->id_paciente)>
-                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Mestizo' }}) — Dueño: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }} (CI: {{ $pac->propietario?->persona?->documento }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </x-field>
-
-                            <!-- Selección de Profesional -->
-                            <x-field label="Profesional Asignado" :error="$errors->first('id_profesional')" required>
-                                <select name="id_profesional" x-profesionales="criteriosProfesionales" data-profesionales-url="{{ route('profesionales.compatibles') }}" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
-                                    <option value="">Seleccione un profesional...</option>
-                                    @foreach ($profesionales as $prof)
-                                        <option value="{{ $prof->id_persona }}" @selected(old('id_profesional', request('id_profesional')) == $prof->id_persona)>
-                                            Dr(a). {{ $prof->persona?->nombre }} {{ $prof->persona?->apellido1 }} — {{ $prof->especialidad }}
+                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Raza sin determinar' }}) — Dueño: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }} (CI: {{ $pac->propietario?->persona?->documento }})
                                         </option>
                                     @endforeach
                                 </select>
@@ -800,6 +812,19 @@
                                         </label>
                                     @endforeach
                                 </div>
+                            </x-field>
+
+                            <!-- Selección de Profesional -->
+                            <x-field :error="$errors->first('id_profesional')">
+                                <label for="profesional-nueva-cita" class="block text-sm font-medium text-slate-700">Profesional habilitado <span class="text-rose-500">*</span></label>
+                                <select id="profesional-nueva-cita" name="id_profesional" disabled data-profesionales-requiere-servicios x-profesionales="criteriosProfesionales" data-profesionales-url="{{ route('profesionales.compatibles') }}" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                    <option value="">Selecciona primero los servicios</option>
+                                    @foreach ($profesionales as $prof)
+                                        <option value="{{ $prof->id_persona }}" @selected(old('id_profesional', request('id_profesional')) == $prof->id_persona)>
+                                            Dr(a). {{ $prof->persona?->nombre }} {{ $prof->persona?->apellido1 }} — {{ $prof->especialidad }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </x-field>
 
                             <!-- Origen y Servicio a Domicilio -->
@@ -889,7 +914,7 @@
                                     <option value="">Seleccione el paciente que ingresa...</option>
                                     @foreach ($pacientes as $pac)
                                         <option value="{{ $pac->id_paciente }}" @selected(request('id_paciente') == $pac->id_paciente)>
-                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Mestizo' }}) — Dueño: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }}
+                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Raza sin determinar' }}) — Dueño: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -950,8 +975,11 @@
                         @csrf
                         @method('PUT')
                         <div class="p-6 space-y-4">
-                            <x-field label="Profesional Asignado" required>
-                                <select name="id_profesional" x-model="rescheduleData.id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                            <x-field label="Profesional de la cita">
+                                <select name="id_profesional" x-model="rescheduleData.id_profesional" :required="!currentCita?.id_sesion_contratada" class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                    <template x-if="currentCita?.id_sesion_contratada">
+                                        <option value="">Asignar automáticamente</option>
+                                    </template>
                                     @foreach ($profesionales as $prof)
                                         <option value="{{ $prof->id_persona }}" @selected(request('id_profesional') == $prof->id_persona)>
                                             Dr(a). {{ $prof->persona?->nombre }} {{ $prof->persona?->apellido1 }}

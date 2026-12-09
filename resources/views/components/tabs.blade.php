@@ -10,8 +10,7 @@
 
 <div x-data="{ activeTab: '{{ $defaultTab }}' }" {{ $attributes->merge(['class' => 'w-full']) }}>
     @if ($variant === 'liquid-glass')
-        <!-- Barra de pestañas estilo píldora de cristal líquido Apple (iOS Segmented Control) -->
-        <div class="inline-flex max-w-full p-1.5 rounded-2xl liquid-glass border border-slate-200/80 dark:border-slate-800 shadow-sm ios-smooth-scroll">
+        <div class="inline-flex max-w-full rounded-xl border border-slate-200 bg-white p-1 shadow-soft ios-smooth-scroll dark:border-slate-700 dark:bg-slate-900">
             <nav class="flex space-x-1.5" aria-label="Tabs">
                 @foreach ($tabs as $tab)
                     @php
@@ -23,13 +22,13 @@
                     <button
                         type="button"
                         @click="activeTab = '{{ $key }}'"
-                        class="apple-press group inline-flex items-center gap-2 rounded-xl py-2 px-3.5 text-xs sm:text-sm font-medium transition-all duration-200 whitespace-nowrap"
+                        class="group inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:text-sm"
                         :class="activeTab === '{{ $key }}' 
                             ? 'liquid-glass-active font-semibold shadow-sm' 
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'"
                     >
                         @if ($icon)
-                            <i data-lucide="{{ $icon }}" class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110"></i>
+                            <i data-lucide="{{ $icon }}" class="size-4 shrink-0"></i>
                         @endif
                         <span>{{ $label }}</span>
                         @if ($badge !== null)

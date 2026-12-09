@@ -41,6 +41,21 @@ use App\Modulos\GestionClinica\Http\Controllers\Api\RecetaController;
 use App\Modulos\GestionClinica\Http\Controllers\Api\RegistroSignosVitalController;
 use App\Modulos\GestionClinica\Http\Controllers\Api\TratamientoController;
 use App\Modulos\GestionClinica\Http\Controllers\Api\VacunacionController;
+use App\Modulos\Integraciones\Http\Controllers\Api\AltaPropietarioN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\CitaN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\ContactoN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\ConversacionRecepcionN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\DisponibilidadN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\EventoCitaN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\EstadoConversacionN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\MascotaN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\NotificacionN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\PrepararReservaN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\RecepcionN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\SeguimientoN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\ServicioN8nController;
+use App\Modulos\Integraciones\Http\Controllers\Api\VerificacionN8nController;
+use App\Modulos\Integraciones\Http\Middleware\AuthenticatePropietarioN8n;
 use App\Modulos\InventarioProductos\Http\Controllers\Api\DetalleVentaController;
 use App\Modulos\InventarioProductos\Http\Controllers\Api\LoteController;
 use App\Modulos\InventarioProductos\Http\Controllers\Api\MovimientoInventarioController;
@@ -131,4 +146,66 @@ Route::prefix('v1')->name('api.v1.')
     Route::apiResource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario']);
     Route::apiResource('vacunaciones', VacunacionController::class)->parameters(['vacunaciones' => 'vacunacion']);
     Route::apiResource('ventas', VentaController::class)->parameters(['ventas' => 'venta']);
+});
+
+Route::prefix('integraciones/n8n')
+    ->middleware(['n8n.auth', 'throttle:api'])
+    ->group(function (): void {
+
+        Route::get('ping', function () {
+            return response()->json([
+                'status' => 'ok',
+                'sistema' => 'Petdiatria',
+            ]);
+        });
+
+        Route::get('servicios', [ServicioN8nController::class, 'index']);
+        Route::post('recepcion/mensajes/entrada', [ConversacionRecepcionN8nController::class, 'entrada']);
+        Route::post('recepcion/entregas/reclamar', [ConversacionRecepcionN8nController::class, 'reclamar']);
+        Route::post('recepcion/entregas/{id}/resultado', [ConversacionRecepcionN8nController::class, 'resultado'])->whereNumber('id');
+        Route::post('eventos-cita/entregas/reclamar', [EventoCitaN8nController::class, 'reclamar']);
+        Route::post('eventos-cita/entregas/{id}/resultado', [EventoCitaN8nController::class, 'resultado'])->whereNumber('id');
+        Route::post('recordatorios/entregas/reclamar', [NotificacionN8nController::class, 'reclamar']);
+        Route::post('recordatorios/entregas/{id}/resultado', [NotificacionN8nController::class, 'resultado'])->whereNumber('id');
+        Route::post('estado/sellar', [EstadoConversacionN8nController::class, 'sellar']);
+        Route::post('estado/abrir', [EstadoConversacionN8nController::class, 'abrir']);
+        Route::post('verificacion/solicitar', [VerificacionN8nController::class, 'solicitar']);
+        Route::post('verificacion/confirmar', [VerificacionN8nController::class, 'confirmar']);
+        Route::post('propietarios/alta/solicitar', [AltaPropietarioN8nController::class, 'solicitar']);
+        Route::post('propietarios/alta/confirmar', [AltaPropietarioN8nController::class, 'confirmar']);
+
+        Route::middleware(AuthenticatePropietarioN8n::class)->group(function (): void {
+            Route::put('eventos-cita/preferencia', [EventoCitaN8nController::class, 'preferencia']);
+            Route::post('sesion/cerrar', [VerificacionN8nController::class, 'cerrar']);
+            Route::post('agenda/resumen', [CitaN8nController::class, 'resumir']);
+            Route::post('disponibilidad', DisponibilidadN8nController::class);
+            Route::post('agenda/preparar', [PrepararReservaN8nController::class, 'preparar']);
+            Route::post('agenda/fecha', [PrepararReservaN8nController::class, 'fecha']);
+            Route::post('agenda/recepcion', [PrepararReservaN8nController::class, 'recepcion']);
+            Route::get('mascotas', [MascotaN8nController::class, 'index']);
+            Route::post('mascotas', [MascotaN8nController::class, 'store']);
+            Route::get('razas', [MascotaN8nController::class, 'razas']);
+            Route::get('especies', [MascotaN8nController::class, 'especies']);
+            Route::get('mascotas/{id}', [MascotaN8nController::class, 'show'])->whereNumber('id');
+            Route::get('citas', [CitaN8nController::class, 'index']);
+            Route::get('citas/{id}', [CitaN8nController::class, 'show'])->whereNumber('id');
+            Route::post('citas', [CitaN8nController::class, 'store']);
+            Route::post('citas/{id}/reprogramar', [CitaN8nController::class, 'reprogramar'])->whereNumber('id');
+            Route::post('citas/{id}/cancelar', [CitaN8nController::class, 'cancelar'])->whereNumber('id');
+            Route::post('solicitudes/{id}/retirar', [CitaN8nController::class, 'retirar'])->whereNumber('id');
+            Route::get('suscripciones/{id}', [SeguimientoN8nController::class, 'suscripcion'])->whereNumber('id');
+            Route::get('suscripciones', [SeguimientoN8nController::class, 'suscripciones']);
+            Route::get('recordatorios', [SeguimientoN8nController::class, 'recordatorios']);
+            Route::put('recordatorios/preferencia', [NotificacionN8nController::class, 'preferencia']);
+            Route::post('recepcion', [ContactoN8nController::class, 'store']);
+        });
+
+    });
+
+Route::prefix('integraciones/recepcion')->middleware(['web', 'auth', 'throttle:api'])->group(function (): void {
+    Route::get('solicitudes', [RecepcionN8nController::class, 'index']);
+    Route::post('solicitudes/{id}/aprobar', [RecepcionN8nController::class, 'aprobar'])->whereNumber('id');
+    Route::post('solicitudes/{id}/rechazar', [RecepcionN8nController::class, 'rechazar'])->whereNumber('id');
+    Route::post('solicitudes/{id}/otro-horario', [RecepcionN8nController::class, 'otroHorario'])->whereNumber('id');
+    Route::put('servicios/{id}/modalidad', [RecepcionN8nController::class, 'modalidad'])->whereNumber('id');
 });

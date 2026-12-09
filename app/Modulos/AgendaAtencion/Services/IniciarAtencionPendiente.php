@@ -4,7 +4,6 @@ namespace App\Modulos\AgendaAtencion\Services;
 
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AdministracionSeguridad\Services\AuditService;
-use App\Modulos\AdministracionSeguridad\Services\PermisosSistema;
 use App\Modulos\AgendaAtencion\Models\Atencion;
 use App\Modulos\AgendaAtencion\Models\Cita;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
@@ -25,9 +24,7 @@ class IniciarAtencionPendiente
             return false;
         }
 
-        return $usuario->canWriteClinical() || $usuario->roles()
-            ->where(fn ($q) => $q->whereNull('roles.estado')->orWhere('roles.estado', '!=', 'INACTIVO'))
-            ->get()->contains(fn ($rol) => in_array(PermisosSistema::nombre($rol->nombre), ['SPA', 'ESTETICO'], true));
+        return $usuario->canWriteClinical() || $usuario->hasRole('SPA');
     }
 
     public function iniciar(int $id, int $idProfesional, Usuario $usuario): bool

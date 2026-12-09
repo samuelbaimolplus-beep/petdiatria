@@ -250,7 +250,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 @forelse ($propietario->pacientes as $paciente)
                     @php
-                        $especieNombre = strtolower($paciente->raza?->especie?->nombre ?? 'otro');
+                        $especieNombre = strtolower($paciente->especie?->nombre ?? 'otro');
                         $iconName = str_contains($especieNombre, 'gat') ? 'cat' : (str_contains($especieNombre, 'perr') ? 'dog' : 'paw-print');
                         $edad = $paciente->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->age . ' años' : 'Edad S/D';
                     @endphp
@@ -275,7 +275,7 @@
                                             {{ $paciente->nombre }}
                                         </h3>
                                         <p class="text-xs text-slate-400">
-                                            {{ $paciente->raza?->especie?->nombre ?? 'Especie S/D' }} · {{ $paciente->raza?->nombre ?? 'Mestizo' }}
+                                            {{ $paciente->especie?->nombre ?? 'Especie S/D' }} · {{ $paciente->raza?->nombre ?? 'Raza sin determinar' }} @if ($paciente->pendiente_validacion) · Pendiente de validación @endif
                                         </p>
                                     </div>
                                 </div>

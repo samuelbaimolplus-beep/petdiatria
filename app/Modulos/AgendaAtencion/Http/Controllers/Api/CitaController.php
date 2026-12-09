@@ -7,6 +7,7 @@ use App\Modulos\AgendaAtencion\Http\Resources\CitaResource;
 use App\Modulos\AgendaAtencion\Models\Cita;
 use App\Modulos\AgendaAtencion\Services\AgendaCitas;
 use App\Modulos\AgendaAtencion\Services\CancelarCita;
+use App\Modulos\Integraciones\Services\EventosCitaN8n;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -59,7 +60,18 @@ class CitaController extends Controller
         ]);
 
         $validated['estado'] = $validated['estado'] ?? 'PROGRAMADA';
-        $cita = app(AgendaCitas::class)->reservar((int) $validated['id_profesional'], Carbon::parse($validated['fecha_hora_inicio']), Carbon::parse($validated['fecha_hora_fin']), null, fn () => Cita::create($validated));
+        $inicio = Carbon::parse($validated['fecha_hora_inicio'], AgendaCitas::ZONA)->setTimezone(AgendaCitas::ZONA);
+        $fin = Carbon::parse($validated['fecha_hora_fin'], AgendaCitas::ZONA)->setTimezone(AgendaCitas::ZONA);
+        $validated['fecha_hora_inicio'] = $inicio;
+        $validated['fecha_hora_fin'] = $fin;
+        $cita = app(AgendaCitas::class)->reservar((int) $validated['id_profesional'], $inicio, $fin, null, function () use ($validated): Cita {
+            $cita = Cita::create($validated);
+            if ($cita->estado === 'CONFIRMADA') {
+                app(EventosCitaN8n::class)->cita($cita, 'CONFIRMADA');
+            }
+
+            return $cita;
+        }, pacienteId: (int) $validated['id_paciente']);
         $cita->load('paciente', 'profesional.persona');
 
         return new CitaResource($cita);
@@ -70,6 +82,9 @@ class CitaController extends Controller
      */
     public function update(Request $request, Cita $cita): CitaResource
     {
+        if ($cita->sesionContratada()) {
+            throw ValidationException::withMessages(['estado' => 'Gestione la agenda de esta sesión desde la cita o la suscripción en el panel.']);
+        }
         if ($cita->servicioDomicilio()->exists()) {
             throw ValidationException::withMessages(['estado' => 'Gestione esta solicitud desde estética móvil a domicilio.']);
         }
@@ -82,9 +97,30 @@ class CitaController extends Controller
             'origen' => ['sometimes', 'in:RECEPCION,WEB'],
         ]);
 
-        $inicio = Carbon::parse($validated['fecha_hora_inicio'] ?? $cita->fecha_hora_inicio);
-        $fin = Carbon::parse($validated['fecha_hora_fin'] ?? $cita->fecha_hora_fin);
-        app(AgendaCitas::class)->reservar((int) ($validated['id_profesional'] ?? $cita->id_profesional), $inicio, $fin, (int) $cita->id_cita, fn () => $cita->update($validated));
+        $inicio = Carbon::parse($validated['fecha_hora_inicio'] ?? $cita->fecha_hora_inicio, AgendaCitas::ZONA)->setTimezone(AgendaCitas::ZONA);
+        $fin = Carbon::parse($validated['fecha_hora_fin'] ?? $cita->fecha_hora_fin, AgendaCitas::ZONA)->setTimezone(AgendaCitas::ZONA);
+        if (array_key_exists('fecha_hora_inicio', $validated)) {
+            $validated['fecha_hora_inicio'] = $inicio;
+        }
+        if (array_key_exists('fecha_hora_fin', $validated)) {
+            $validated['fecha_hora_fin'] = $fin;
+        }
+        $cambiaAgenda = array_intersect_key($validated, array_flip(['fecha_hora_inicio', 'fecha_hora_fin', 'id_profesional', 'id_paciente'])) !== [];
+        if ($cambiaAgenda || (($validated['estado'] ?? null) === 'CONFIRMADA' && $cita->estado !== 'CONFIRMADA')) {
+            app(AgendaCitas::class)->reservar((int) ($validated['id_profesional'] ?? $cita->id_profesional), $inicio, $fin, (int) $cita->id_cita, function () use ($cita, $validated): void {
+                $actual = Cita::whereKey($cita->getKey())->lockForUpdate()->firstOrFail();
+                $actual->update($validated);
+                $eventos = app(EventosCitaN8n::class);
+                if ($actual->wasChanged(['fecha_hora_inicio', 'fecha_hora_fin', 'id_profesional'])) {
+                    $eventos->cita($actual, 'REPROGRAMADA');
+                } elseif ($actual->wasChanged('estado') && $actual->estado === 'CONFIRMADA') {
+                    $eventos->cita($actual, 'CONFIRMADA');
+                }
+                $cita->refresh();
+            }, pacienteId: (int) ($validated['id_paciente'] ?? $cita->id_paciente));
+        } else {
+            $cita->update($validated);
+        }
         $cita->load('paciente', 'profesional.persona');
 
         return new CitaResource($cita);

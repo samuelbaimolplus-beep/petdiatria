@@ -16,7 +16,7 @@ class PacienteController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        $pacientes = Paciente::with('raza', 'propietario.persona')
+        $pacientes = Paciente::with('raza.especie', 'especieSinRaza', 'propietario.persona')
             ->orderBy('nombre')
             ->paginate(15);
 
@@ -30,6 +30,7 @@ class PacienteController extends Controller
     {
         $paciente->load([
             'raza.especie',
+            'especieSinRaza',
             'propietario.persona',
             'fichaMedica',
             'citas.detalleCitas.servicio',
@@ -59,7 +60,7 @@ class PacienteController extends Controller
         ]);
 
         $paciente = Paciente::create($validated);
-        $paciente->load('raza', 'propietario.persona');
+        $paciente->load('raza.especie', 'especieSinRaza', 'propietario.persona');
 
         return new PacienteResource($paciente);
     }
@@ -82,8 +83,11 @@ class PacienteController extends Controller
             'estado' => ['nullable', 'in:ACTIVO,INACTIVO'],
         ]);
 
+        if (isset($validated['id_raza'])) {
+            $paciente->id_especie_sin_raza = null;
+        }
         $paciente->update($validated);
-        $paciente->load('raza', 'propietario.persona');
+        $paciente->load('raza.especie', 'especieSinRaza', 'propietario.persona');
 
         return new PacienteResource($paciente);
     }

@@ -20,17 +20,17 @@
     $resolvedTone = $iconTones[$tone] ?? $iconTones['primary'];
 @endphp
 
-<div {{ $attributes->merge(['class' => 'rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-card transition-all']) }}>
+<div {{ $attributes->merge(['class' => 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-soft transition-colors']) }}>
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{{ $label }}</p>
-            <p class="mt-1.5 text-2xl sm:text-[2rem] font-bold leading-none tracking-tight text-slate-900 dark:text-slate-100">{{ $value ?? $slot }}</p>
+            <p class="mt-1.5 text-2xl font-bold leading-none tracking-tight text-slate-900 dark:text-slate-100">{{ $value ?? $slot }}</p>
             @if ($description)
                 <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 line-clamp-2">{{ $description }}</p>
             @endif
         </div>
         @if ($icon)
-            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl {{ $resolvedTone }}">
+            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $resolvedTone }}">
                 <i data-lucide="{{ $icon }}" class="size-5"></i>
             </div>
         @endif

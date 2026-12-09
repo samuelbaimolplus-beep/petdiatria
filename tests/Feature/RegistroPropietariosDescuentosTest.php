@@ -124,12 +124,12 @@ class RegistroPropietariosDescuentosTest extends TestCase
     private function atencionConServicios(): array
     {
         $atencion = Atencion::factory()->create(['id_cita' => null, 'estado' => 'EN_CURSO', 'total_final' => 230]);
-        $previo = Servicio::factory()->create(['estado' => 'ACTIVO', 'precio_base' => 230]);
+        $previo = Servicio::factory()->create(['estado' => 'ACTIVO', 'categoria' => 'VETERINARIA', 'precio_base' => 230]);
         AtencionServicio::create([
             'id_atencion' => $atencion->getKey(), 'id_servicio' => $previo->getKey(),
             'cantidad' => 1, 'precio_unitario' => '230.00', 'descuento' => 0,
         ]);
-        $nuevo = Servicio::factory()->create(['estado' => 'ACTIVO', 'precio_base' => 70]);
+        $nuevo = Servicio::factory()->create(['estado' => 'ACTIVO', 'categoria' => 'VETERINARIA', 'precio_base' => 70]);
 
         return [$atencion, $nuevo];
     }

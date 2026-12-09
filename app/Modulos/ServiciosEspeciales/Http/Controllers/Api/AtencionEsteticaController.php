@@ -47,7 +47,7 @@ class AtencionEsteticaController extends Controller
             'caracteristicas_observadas' => ['nullable', 'string'],
         ]);
 
-        Especie::validarEstetica(Atencion::findOrFail($validated['id_atencion'])->paciente?->raza?->especie, 'id_atencion');
+        Especie::validarEstetica(Atencion::findOrFail($validated['id_atencion'])->paciente?->especie, 'id_atencion');
         $atencionEstetica = AtencionEstetica::create($validated);
 
         return new AtencionEsteticaResource($atencionEstetica);
@@ -66,7 +66,7 @@ class AtencionEsteticaController extends Controller
         ]);
 
         if (isset($validated['id_atencion']) && (int) $validated['id_atencion'] !== (int) $atencionEstetica->id_atencion) {
-            Especie::validarEstetica(Atencion::findOrFail($validated['id_atencion'])->paciente?->raza?->especie, 'id_atencion');
+            Especie::validarEstetica(Atencion::findOrFail($validated['id_atencion'])->paciente?->especie, 'id_atencion');
         }
         $atencionEstetica->update($validated);
 

@@ -415,7 +415,7 @@ class UsuarioWebController extends Controller
     public function updatePermisos(Request $request): RedirectResponse
     {
         $currentUser = Auth::user();
-        abort_unless($currentUser->esSuperAdministrador(), 403);
+        abort_unless($currentUser->hasRole('SUPER_ADMIN'), 403);
         $data = $request->validate([
             'roles_incluidos' => ['required', 'array', 'min:1'],
             'roles_incluidos.*' => ['required', 'integer', 'distinct', 'exists:roles,id_rol'],

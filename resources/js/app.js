@@ -1,6 +1,7 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import { configuracionBanios, propuestaSuscripcion } from './precio-suscripcion';
 import { createIcons, icons } from 'lucide';
 import QRCode from 'qrcode';
 import horariosReserva from './horarios-reserva';
@@ -48,6 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('petdiatria:page-mounted', event => renderPageQr(event.detail.container));
 
 document.addEventListener('alpine:init', () => {
+    Alpine.data('propuestaSuscripcion', propuestaSuscripcion);
+    Alpine.data('configuracionBanios', configuracionBanios);
     registrarFiltroProfesionales(Alpine);
     Alpine.data('horariosReserva', horariosReserva);
     Alpine.data('reportesDinamicos', reportesDinamicos);

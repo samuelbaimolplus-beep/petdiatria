@@ -26,7 +26,7 @@
                     <div>
                         <h4 class="font-bold text-slate-900 text-sm">{{ $paciente->nombre }}</h4>
                         <p class="text-xs text-slate-400">
-                            {{ $paciente->raza?->especie?->nombre ?? 'Especie S/D' }} · {{ $paciente->raza?->nombre ?? 'Mestizo' }}
+                            {{ $paciente->especie?->nombre ?? 'Especie S/D' }} · {{ $paciente->raza?->nombre ?? 'Raza sin determinar' }}
                         </p>
                         <p class="text-xs text-slate-500 mt-0.5">
                             Propietario: {{ $paciente->propietario?->persona?->nombre }} {{ $paciente->propietario?->persona?->apellido1 }}

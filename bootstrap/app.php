@@ -6,6 +6,7 @@ use App\Http\Middleware\CheckModuleAccess;
 use App\Http\Middleware\EnforceSessionSecurity;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Modulos\CajaPagos\Http\Controllers\Web\PayPalWebController;
+use App\Modulos\Integraciones\Http\Middleware\AuthenticateN8n;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -51,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'module' => CheckModuleAccess::class,
             'api.module' => CheckApiModuleAccess::class,
+            'n8n.auth' => AuthenticateN8n::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -11,6 +11,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('veterinaria:rutina-diaria')->dailyAt('06:00');
+Schedule::command('suscripciones:preparar-renovaciones')->dailyAt('06:15')->timezone('America/La_Paz')->onOneServer()->withoutOverlapping();
 Schedule::command('sessions:close-idle')->everyMinute()->onOneServer()->withoutOverlapping();
 if (config('queue.default') !== 'sync') {
     Schedule::command('queue:work --queue=reportes --stop-when-empty --max-time=60 --timeout=60')

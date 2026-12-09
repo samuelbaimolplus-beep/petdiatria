@@ -24,15 +24,9 @@ class OnceConcurrenciaPostgresTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        if (! extension_loaded('pdo_pgsql')) {
-            $this->markTestSkipped('PHP local no dispone de pdo_pgsql; no se acredita concurrencia PostgreSQL.');
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('Ejecutar con phpunit.pgsql.xml y la base exclusiva petdiatria_test.');
         }
-        $nombre = getenv('TEST_PG_DATABASE');
-        if (! is_string($nombre) || ! str_starts_with($nombre, 'petdiatria_revision11_')) {
-            $this->markTestSkipped('Configure TEST_PG_DATABASE con prefijo petdiatria_revision11_ en una base desechable.');
-        }
-        config(['database.default' => 'pgsql', 'database.connections.pgsql.host' => getenv('TEST_PG_HOST') ?: '127.0.0.1', 'database.connections.pgsql.port' => getenv('TEST_PG_PORT') ?: 55439, 'database.connections.pgsql.database' => $nombre, 'database.connections.pgsql.username' => getenv('TEST_PG_USER') ?: 'revision11', 'database.connections.pgsql.password' => getenv('TEST_PG_PASSWORD') ?: '']);
-        DB::purge('pgsql');
         Artisan::call('migrate:fresh', ['--force' => true]);
     }
 

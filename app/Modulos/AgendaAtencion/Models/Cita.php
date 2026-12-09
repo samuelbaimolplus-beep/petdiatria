@@ -10,11 +10,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 #[\Illuminate\Database\Eloquent\Attributes\UseFactory(\Database\Factories\CitaFactory::class)]
 class Cita extends Model
 {
     use HasFactory;
+
+    public const ESTADOS_PROGRAMADOS = ['PENDIENTE', 'PROGRAMADA', 'CONFIRMADA'];
 
     protected $table = 'citas';
 
@@ -40,9 +44,16 @@ class Cita extends Model
         return $this->fecha_hora_inicio;
     }
 
+    public function sesionContratada(): ?object
+    {
+        return Schema::hasTable('sesiones_suscripcion')
+            ? DB::table('sesiones_suscripcion')->where('id_cita', $this->getKey())->first()
+            : null;
+    }
+
     public function admiteInasistencia(): bool
     {
-        return in_array($this->estado, ['PENDIENTE', 'PROGRAMADA', 'CONFIRMADA'], true)
+        return in_array($this->estado, self::ESTADOS_PROGRAMADOS, true)
             && $this->fecha_hora_fin !== null
             && $this->fecha_hora_fin->lte(now());
     }

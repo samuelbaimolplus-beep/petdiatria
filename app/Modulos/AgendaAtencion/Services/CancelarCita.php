@@ -3,6 +3,7 @@
 namespace App\Modulos\AgendaAtencion\Services;
 
 use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\Integraciones\Services\EventosCitaN8n;
 use App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +14,9 @@ class CancelarCita
     {
         return DB::transaction(function () use ($cita, $motivo) {
             $actual = Cita::whereKey($cita->getKey())->lockForUpdate()->firstOrFail();
+            if ($actual->sesionContratada()) {
+                throw ValidationException::withMessages(['motivo_cancelacion' => 'Las citas de suscripción no se cancelan individualmente.']);
+            }
             $domicilio = $actual->servicioDomicilio()->lockForUpdate()->first();
             if ($domicilio && $domicilio->estado === 'CANCELADO') {
                 $cita->refresh();
@@ -30,6 +34,9 @@ class CancelarCita
                 $cita->servicioDomicilio()->where(fn ($q) => $q->whereNull('estado')->orWhereIn('estado', ServicioDomicilio::ACTIVOS))->update(['estado' => 'CANCELADO']);
             }
             $cita->refresh();
+            if ($actualizada) {
+                app(EventosCitaN8n::class)->cita($cita, 'CANCELADA');
+            }
 
             return $actualizada === 1;
         });

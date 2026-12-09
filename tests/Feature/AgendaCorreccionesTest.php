@@ -32,6 +32,7 @@ class AgendaCorreccionesTest extends TestCase
 
     public function test_valida_turnos_intervalos_bloqueos_y_cancelacion(): void
     {
+        $this->travelTo(Carbon::parse('2026-11-02 09:00', AgendaCitas::ZONA));
         $agenda = app(AgendaCitas::class);
         $profesional = Profesional::findOrFail(1);
         $inicio = Carbon::parse('2026-11-02 10:00');
@@ -70,6 +71,16 @@ class AgendaCorreccionesTest extends TestCase
 
     public function test_suma_duraciones_aplica_raza_y_rechaza_falta_de_configuracion(): void
     {
+        Schema::create('especies', fn (Blueprint $t) => $t->id('id_especie'));
+        Schema::create('servicios', function (Blueprint $t): void {
+            $t->id('id_servicio');
+            $t->string('categoria');
+        });
+        DB::table('especies')->insert(['id_especie' => 2]);
+        DB::table('servicios')->insert([
+            ['id_servicio' => 1, 'categoria' => 'VETERINARIA'],
+            ['id_servicio' => 2, 'categoria' => 'VETERINARIA'],
+        ]);
         Schema::create('razas', function (Blueprint $t) { $t->id('id_raza'); $t->integer('id_especie'); });
         Schema::create('pacientes', function (Blueprint $t) { $t->id('id_paciente'); $t->integer('id_raza'); });
         Schema::create('atenciones', function (Blueprint $t) { $t->id('id_atencion'); $t->integer('id_paciente'); });

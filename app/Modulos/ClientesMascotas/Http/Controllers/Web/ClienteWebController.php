@@ -3,7 +3,6 @@
 namespace App\Modulos\ClientesMascotas\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Modulos\AdministracionSeguridad\Models\Cuenta;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\ClientesMascotas\Models\Especie;
 use App\Modulos\ClientesMascotas\Models\Paciente;
@@ -11,6 +10,7 @@ use App\Modulos\ClientesMascotas\Models\Persona;
 use App\Modulos\ClientesMascotas\Models\Propietario;
 use App\Modulos\ClientesMascotas\Models\Raza;
 use App\Modulos\ClientesMascotas\Services\DocumentoPersona;
+use App\Modulos\ClientesMascotas\Services\RegistrarPropietario;
 use App\Modulos\GestionClinica\Models\FichaMedica;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ClienteWebController extends Controller
@@ -111,21 +112,7 @@ class ClienteWebController extends Controller
             'apellido1.required' => 'El primer apellido es obligatorio.',
         ]);
 
-        $propietario = DocumentoPersona::guardar(fn () => DB::transaction(function () use ($validated) {
-            $persona = Persona::create($validated);
-            $prop = Propietario::create(['id_persona' => $persona->id_persona]);
-
-            // Crear cuenta para transacciones si no existe
-            Cuenta::firstOrCreate([
-                'id_propietario' => $prop->id_persona,
-            ], [
-                'saldo_pendiente' => 0.00,
-                'limite_credito' => 0.00,
-                'estado' => 'ACTIVA',
-            ]);
-
-            return $prop;
-        }));
+        $propietario = app(RegistrarPropietario::class)->ejecutar($validated);
 
         return redirect()->route('clientes.show', $propietario->id_persona)
             ->with('success', 'Cliente registrado exitosamente. Ahora puedes asociar sus mascotas.');
@@ -162,7 +149,7 @@ class ClienteWebController extends Controller
     /**
      * Actualiza los datos personales del propietario.
      */
-    public function update(Request $request, int $id): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function update(Request $request, int $id): RedirectResponse|JsonResponse
     {
         /** @var Usuario $currentUser */
         $currentUser = Auth::user();
@@ -287,6 +274,8 @@ class ClienteWebController extends Controller
 
         $paciente = Paciente::with([
             'raza.especie',
+            'especieSinRaza',
+            'datosReserva.raza',
             'propietario.persona',
             'citas.detalles.servicio',
             'citas.profesional.persona',
@@ -326,16 +315,20 @@ class ClienteWebController extends Controller
 
         $paciente = Paciente::findOrFail($id);
 
+        $permiteRazaDesconocida = $paciente->pendiente_validacion || $paciente->id_raza === null;
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:50'],
             'id_propietario' => ['nullable', 'integer', 'exists:propietarios,id_persona'],
-            'id_raza' => ['required', 'integer', 'exists:razas,id_raza'],
-            'sexo' => ['required', 'string', 'in:MACHO,HEMBRA'],
+            'id_especie' => [$permiteRazaDesconocida ? 'required' : 'nullable', 'integer', 'exists:especies,id_especie'],
+            'id_raza' => [$permiteRazaDesconocida ? 'nullable' : 'required', 'integer', 'exists:razas,id_raza'],
+            'sexo' => [$paciente->pendiente_validacion || $paciente->sexo === null ? 'nullable' : 'required', 'string', 'in:MACHO,HEMBRA'],
+            'validar_ficha' => ['sometimes', 'boolean'],
+            'peso_declarado_kg' => ['sometimes', 'nullable', 'numeric', 'decimal:0,3', 'between:0.001,9999.999'],
             'fecha_nacimiento' => ['nullable', 'date'],
             'tamanio' => ['nullable', 'string', 'in:PEQUEÑO,MEDIANO,GRANDE,GIGANTE'],
             'condicion_reproductiva' => ['nullable', 'string', 'in:INTACTO,CASTRADO'],
             'color' => ['nullable', 'string', 'max:50'],
-            'microchip' => ['nullable', 'string', 'max:50'],
+            'microchip' => ['nullable', 'string', 'max:50', Rule::unique('pacientes', 'microchip')->ignore($paciente->getKey(), 'id_paciente')],
             'fecha_implantacion' => ['nullable', 'date'],
             'tipo_pelaje' => ['nullable', 'string', 'max:50'],
             'caract_particulares' => ['nullable', 'string'],
@@ -345,6 +338,23 @@ class ClienteWebController extends Controller
             'estado' => ['required', 'string', 'in:ACTIVO,INACTIVO,FALLECIDO'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        $especie = $validated['id_especie'] ?? null;
+        $raza = isset($validated['id_raza']) ? Raza::findOrFail($validated['id_raza']) : null;
+        if ($raza && $especie !== null && $raza->id_especie !== (int) $especie) {
+            throw ValidationException::withMessages(['id_raza' => 'Selecciona una raza de la especie elegida.']);
+        }
+
+        $validada = $paciente->pendiente_validacion && $request->boolean('validar_ficha');
+        $correccion = array_intersect_key($validated, ['peso_declarado_kg' => true]);
+        unset($validated['id_especie'], $validated['validar_ficha'], $validated['peso_declarado_kg']);
+        $paciente->id_especie_sin_raza = $raza ? null : $especie;
+        if ($validada) {
+            $paciente->pendiente_validacion = false;
+        }
+        if ($paciente->getOriginal('pendiente_validacion')) {
+            unset($validated['id_propietario']);
+        }
 
         $validated['autorizacion_redes'] = $request->boolean('autorizacion_redes');
 
@@ -357,9 +367,15 @@ class ClienteWebController extends Controller
             $validated['foto'] = $request->file('foto')->store('mascotas', 'public');
         }
 
-        $paciente->update($validated);
+        DB::transaction(function () use ($paciente, $validated, $correccion): void {
+            Paciente::whereKey($paciente->getKey())->lockForUpdate()->firstOrFail();
+            $paciente->update($validated);
+            if ($correccion !== []) {
+                $paciente->datosReserva()->updateOrCreate([], ['peso_kg' => $correccion['peso_declarado_kg']]);
+            }
+        });
 
-        return back()->with('success', "Datos de la mascota '{$paciente->nombre}' actualizados correctamente.");
+        return back()->with('success', $validada ? 'Ficha de la mascota validada.' : "Datos de la mascota '{$paciente->nombre}' actualizados correctamente.");
     }
 
     /**
