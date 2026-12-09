@@ -65,4 +65,16 @@ class CheckDeploymentTest extends TestCase
             ->expectsOutputToContain('Faltan los recursos compilados')
             ->assertFailed();
     }
+
+    public function test_resend_requiere_una_clave_y_un_remitente_validos(): void
+    {
+        config(['mail.default' => 'resend', 'services.resend.key' => '', 'mail.from.address' => 'direccion-invalida']);
+        $this->artisan('deploy:check', ['--sin-bd' => true])
+            ->expectsOutputToContain('Falta configurar RESEND_API_KEY.')
+            ->expectsOutputToContain('MAIL_FROM_ADDRESS debe ser una dirección válida.')
+            ->assertFailed();
+
+        config(['services.resend.key' => 'clave-de-prueba', 'mail.from.address' => 'prueba@example.com']);
+        $this->artisan('deploy:check', ['--sin-bd' => true])->assertSuccessful();
+    }
 }

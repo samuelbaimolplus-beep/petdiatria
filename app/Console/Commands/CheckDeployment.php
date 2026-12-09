@@ -41,17 +41,22 @@ class CheckDeployment extends Command
         if (config('queue.default') !== 'sync') {
             $errores[] = 'Este despliegue usa QUEUE_CONNECTION=sync. Para cambiarlo se necesita configurar un worker.';
         }
-        if (config('mail.default') === 'smtp') {
+        $mailer = config('mail.default');
+        if ($mailer === 'smtp') {
             foreach (['host', 'username', 'password'] as $campo) {
                 if (! filled(config('mail.mailers.smtp.'.$campo))) {
                     $errores[] = 'Falta configurar MAIL_'.strtoupper($campo).'.';
                 }
             }
-            if (! filter_var(config('mail.from.address'), FILTER_VALIDATE_EMAIL)) {
-                $errores[] = 'MAIL_FROM_ADDRESS debe ser una dirección válida.';
+        } elseif ($mailer === 'resend') {
+            if (! filled(config('services.resend.key'))) {
+                $errores[] = 'Falta configurar RESEND_API_KEY.';
             }
-        } elseif (config('mail.default') === 'log') {
+        } elseif ($mailer === 'log') {
             $this->warn('MAIL_MAILER=log: los códigos de acceso y recuperación no se enviarán por correo.');
+        }
+        if (in_array($mailer, ['smtp', 'resend'], true) && ! filter_var(config('mail.from.address'), FILTER_VALIDATE_EMAIL)) {
+            $errores[] = 'MAIL_FROM_ADDRESS debe ser una dirección válida.';
         }
         if (! is_file(public_path('build/manifest.json'))) {
             $errores[] = 'Faltan los recursos compilados: ejecutar npm run build.';
