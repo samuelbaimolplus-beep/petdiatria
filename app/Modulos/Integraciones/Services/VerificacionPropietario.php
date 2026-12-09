@@ -23,7 +23,8 @@ class VerificacionPropietario
             }
 
             $persona = $this->buscarPropietario($documento);
-            if (! $persona || ! filter_var($persona->email, FILTER_VALIDATE_EMAIL) || ! $this->correoOtp->disponible()) {
+            if (! $persona || ! filter_var($persona->email, FILTER_VALIDATE_EMAIL)
+                || ! $this->correoOtp->destinatarioPermitido($persona->email) || ! $this->correoOtp->disponible()) {
                 return null;
             }
 
@@ -60,8 +61,12 @@ class VerificacionPropietario
             }
 
             $persona = $this->buscarPropietario($documento);
+            if (! $persona || ! $this->correoOtp->destinatarioPermitido($persona->email)) {
+                return null;
+            }
+
             $verificacion = VerificacionN8n::query()
-                ->where('id_propietario', $persona?->getKey())
+                ->where('id_propietario', $persona->getKey())
                 ->where('canal_id', $canal)
                 ->lockForUpdate()
                 ->first();

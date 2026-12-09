@@ -78,3 +78,7 @@ services:
         value: "false"
       - key: N8N_OTP_EMAIL_ENABLED
         value: "false"
+      - key: N8N_OTP_RECIPIENT_RESTRICTION_ENABLED
+        value: "true"
+      - key: N8N_OTP_ALLOWED_EMAIL
+        sync: false

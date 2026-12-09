@@ -30,7 +30,8 @@ class AltaPropietarioN8n
             $clave = $this->clave($canal, $datos['documento']);
             DB::table('n8n_altas_propietario')->where('clave', $clave)->lockForUpdate()->first();
 
-            if (! $this->otp->disponible() || Persona::where('documento', $datos['documento'])->exists()) {
+            if (! $this->otp->destinatarioPermitido($datos['email']) || ! $this->otp->disponible()
+                || Persona::where('documento', $datos['documento'])->exists()) {
                 return false;
             }
 
@@ -58,6 +59,10 @@ class AltaPropietarioN8n
                     'documento:'.$datos['documento'] => 15,
                     'canal:'.$canal => 30,
                 ])) {
+                    return false;
+                }
+
+                if (! $this->otp->destinatarioPermitido($datos['email'])) {
                     return false;
                 }
 

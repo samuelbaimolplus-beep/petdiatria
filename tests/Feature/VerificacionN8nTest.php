@@ -35,7 +35,10 @@ class VerificacionN8nTest extends TestCase
     {
         parent::setUp();
 
-        config(['services.n8n.token' => 'token-de-prueba']);
+        config([
+            'services.n8n.token' => 'token-de-prueba',
+            'services.n8n.otp_recipient_restriction_enabled' => false,
+        ]);
     }
 
     public function test_exige_el_bearer_anterior_a_cualquier_operacion(): void
@@ -276,6 +279,107 @@ class VerificacionN8nTest extends TestCase
         $this->assertCount(0, $this->correos());
         $this->assertDatabaseCount('n8n_altas_propietario', 0);
         $this->assertSame('prueba@example.test', $propietario->persona->fresh()->email);
+    }
+
+    public function test_restriccion_de_verificacion_no_revela_propietarios_ni_emite_codigos_a_otros_correos(): void
+    {
+        config([
+            'services.n8n.otp_recipient_restriction_enabled' => true,
+            'services.n8n.otp_allowed_email' => 'demo@example.test',
+        ]);
+        $propietario = $this->propietario();
+        $datos = $this->datos($propietario);
+        $this->withToken('token-de-prueba');
+
+        $existente = $this->postJson(self::API.'/verificacion/solicitar', $datos)->assertAccepted();
+        $inexistente = $this->postJson(self::API.'/verificacion/solicitar', [
+            'documento' => 'no-registrado',
+            'canal_id' => 'telegram:1568110531',
+        ])->assertAccepted();
+
+        $this->assertSame($existente->json(), $inexistente->json());
+        $this->assertDatabaseCount('n8n_verificaciones', 0);
+        $this->assertCount(0, $this->correos());
+        $this->assertSame('prueba@example.test', $propietario->persona->fresh()->email);
+    }
+
+    public function test_restriccion_de_verificacion_bloquea_codigos_emitidos_antes_de_activarse(): void
+    {
+        $propietario = $this->propietario();
+        $datos = $this->solicitar($propietario);
+        $codigo = $this->codigo();
+        config([
+            'services.n8n.otp_recipient_restriction_enabled' => true,
+            'services.n8n.otp_allowed_email' => 'demo@example.test',
+        ]);
+
+        $this->postJson(self::API.'/verificacion/confirmar', $datos + ['codigo' => $codigo])->assertUnauthorized();
+        $this->assertNull(VerificacionN8n::sole()->sesion_hash);
+    }
+
+    public function test_restriccion_de_alta_no_redirige_ni_crea_altas_para_otros_correos(): void
+    {
+        config([
+            'services.n8n.otp_recipient_restriction_enabled' => true,
+            'services.n8n.otp_allowed_email' => 'demo@example.test',
+        ]);
+        $datos = [
+            'canal_id' => self::CANAL,
+            'documento' => 'CI-RESTRINGIDO',
+            'nombre' => 'Ana',
+            'apellido1' => 'Prueba',
+            'email' => 'otro@example.test',
+        ];
+
+        $this->withToken('token-de-prueba')
+            ->postJson(self::API.'/propietarios/alta/solicitar', $datos)->assertAccepted();
+
+        $this->assertDatabaseCount('n8n_altas_propietario', 0);
+        $this->assertCount(0, $this->correos());
+        $this->assertDatabaseMissing('personas', ['documento' => $datos['documento']]);
+    }
+
+    public function test_restriccion_admite_el_correo_autorizado_en_verificacion_y_alta(): void
+    {
+        config([
+            'services.n8n.otp_recipient_restriction_enabled' => true,
+            'services.n8n.otp_allowed_email' => 'PRUEBA@EXAMPLE.TEST',
+        ]);
+        $propietario = $this->propietario();
+        $this->withToken('token-de-prueba')->postJson(self::API.'/verificacion/solicitar', $this->datos($propietario))
+            ->assertAccepted();
+        $this->postJson(self::API.'/propietarios/alta/solicitar', [
+            'canal_id' => 'telegram:1568110531',
+            'documento' => 'CI-AUTORIZADO',
+            'nombre' => 'Ana',
+            'apellido1' => 'Prueba',
+            'email' => 'prueba@example.test',
+        ])->assertAccepted();
+
+        $this->assertCount(2, $this->correos());
+        foreach ($this->correos() as $correo) {
+            $this->assertSame('prueba@example.test', strtolower($correo->getOriginalMessage()->getTo()[0]->getAddress()));
+        }
+    }
+
+    public function test_restriccion_de_alta_impide_confirmar_un_codigo_emitido_para_otro_destinatario(): void
+    {
+        $datos = [
+            'canal_id' => self::CANAL,
+            'documento' => 'CI-RESTRINGIDO',
+            'nombre' => 'Ana',
+            'apellido1' => 'Prueba',
+            'email' => 'alta@example.test',
+        ];
+        $this->withToken('token-de-prueba')->postJson(self::API.'/propietarios/alta/solicitar', $datos)->assertAccepted();
+        $codigo = $this->codigo();
+        config([
+            'services.n8n.otp_recipient_restriction_enabled' => true,
+            'services.n8n.otp_allowed_email' => 'demo@example.test',
+        ]);
+
+        $this->postJson(self::API.'/propietarios/alta/confirmar', $datos + ['codigo' => $codigo])->assertUnauthorized();
+        $this->assertDatabaseMissing('personas', ['documento' => $datos['documento']]);
     }
 
     public function test_otp_no_utiliza_el_transporte_log_en_produccion(): void

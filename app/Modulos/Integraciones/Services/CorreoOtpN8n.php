@@ -25,11 +25,25 @@ class CorreoOtpN8n
         return $this->transporte() !== null;
     }
 
+    public function destinatarioPermitido(string $correo): bool
+    {
+        if (! config('services.n8n.otp_recipient_restriction_enabled')) {
+            return true;
+        }
+
+        $permitido = config('services.n8n.otp_allowed_email');
+        if (! is_string($permitido) || trim($permitido) === '') {
+            return false;
+        }
+
+        return hash_equals(mb_strtolower(trim($permitido)), mb_strtolower(trim($correo)));
+    }
+
     public function enviar(string $correo, string $codigo): void
     {
         defer(function () use ($correo, $codigo): void {
             $mailer = $this->transporte();
-            if ($mailer === null) {
+            if ($mailer === null || ! $this->destinatarioPermitido($correo)) {
                 return;
             }
 

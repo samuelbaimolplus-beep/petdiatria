@@ -48,6 +48,8 @@ return [
         'otp_resend_seconds' => 60,
         'session_expiration' => 30,
         'otp_email_enabled' => env('N8N_OTP_EMAIL_ENABLED', false),
+        'otp_recipient_restriction_enabled' => env('N8N_OTP_RECIPIENT_RESTRICTION_ENABLED', true),
+        'otp_allowed_email' => env('N8N_OTP_ALLOWED_EMAIL'),
         'eventos_cita_activos' => env('N8N_EVENTOS_CITA_ACTIVOS', false),
         'eventos_cita_canal' => env('N8N_EVENTOS_CITA_CANAL'),
         'eventos_cita_propietario' => env('N8N_EVENTOS_CITA_PROPIETARIO'),
