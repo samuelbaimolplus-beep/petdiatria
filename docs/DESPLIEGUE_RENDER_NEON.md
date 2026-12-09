@@ -2,7 +2,7 @@
 
 El código ya incluye la imagen Docker, el Blueprint de Render, Apache, HTTPS, sesiones y caché en PostgreSQL, almacenamiento persistente y el programador de tareas. La rama oficial de despliegue es **main**. Para el despliegue actual, la base de trabajo verificada es **petdiatria_recuperacion_20261208_143444** y el proyecto Neon de destino es **pet_vet**. La configuración local `.env` se conserva.
 
-**Para tu servidor existente:** conserva `APP_URL`, `DB_URL` (o `DATABASE_URL`) y la `APP_KEY` que ya tenga configuradas en Render. El archivo privado `.env.render` contiene el correo, PayPal y los demás valores proporcionados; no incluye URL web ni URL de base de datos para evitar sobrescribir las existentes al importarlo. No se sube a Git ni entra en Docker. No hace falta crear otro servicio ni otra base si ya están preparados. Los pasos de creación siguientes también sirven para un entorno nuevo.
+La restauración crea una copia independiente en Neon. PostgreSQL local conserva sus registros y sigue siendo el origen de trabajo para la instalación local. A partir de la copia inicial, cada base recibe sus propios cambios. El proyecto carece de sincronización automática entre bases. Render recibe su conexión en **Environment**. Laravel local mantiene su `.env`, sus archivos, sesiones, caché y tareas. Consulta [cómo iniciar en local](../LEEME_LOCAL.md).
 
 ## 1. Importar la base de trabajo en Neon
 
@@ -73,7 +73,7 @@ Sube el código a un repositorio privado de GitHub/GitLab/Bitbucket, incluyendo 
 
 En Render selecciona **New → Blueprint**, conecta el repositorio y usa `render.yaml` desde **main**. Confirma la región del servicio de Vida Salud antes de crear el servicio nuevo. El Blueprint pedirá las siete variables de la tabla. Si Render asigna una URL distinta a la prevista, corrige `APP_URL` en Environment y vuelve a desplegar.
 
-Si reutilizas el servicio existente, no crees otro Blueprint: conserva su dominio y las variables de conexión. Configura el servicio para construir `./Dockerfile`, usa `/health` como Health Check Path y verifica que el disco persistente esté montado en `/var/www/html/storage/app`. Importa los demás valores del archivo privado `.env.render` solo después de comprobar que la clave coincide con la del servidor. El archivo no contiene `APP_URL`, `DB_URL` ni `DATABASE_URL`, por lo que esos valores se conservan. Si la base Neon existente ya contiene los datos correctos, omite la restauración; la herramienta rechaza destinos con tablas.
+Si reutilizas un servicio existente de Petdiatría, conserva su dominio y selecciona `main`. Configura el servicio para construir `./Dockerfile`, usa `/health` como Health Check Path y verifica el montaje de `/var/www/html/storage/app`. Para este despliegue, configura `DB_URL` con la cadena verificada de **pet_vet** una vez restaurada la copia y comprueba `APP_KEY` antes de importar valores adicionales de `.env.render`.
 
 El plan configurado es **Starter, de pago**, con un disco persistente de **1 GB** en `/var/www/html/storage/app`. Esto conserva fotos y documentos entre reinicios y despliegues. No se ha creado ni contratado ningún recurso. Render solo permite discos persistentes en servicios de pago; no cambies a Free manteniendo este Blueprint. Fuente: [discos persistentes de Render](https://render.com/docs/disks).
 
@@ -95,7 +95,13 @@ php artisan schedule:list
 
 Telegram requiere un despliegue independiente de n8n. Para conectarlo después, configura un workflow separado, un bot de pruebas y el prefijo `https://TU-DOMINIO/api/integraciones/n8n`. Configura `N8N_API_TOKEN` en Laravel y el mismo valor como credencial Bearer en n8n. Mantén la configuración local y las automatizaciones de producción sin cambios durante esta prueba.
 
-El arranque **no restaura datos, ejecuta seeders ni aplica migraciones**. Para una actualización futura que sí incluya migraciones nuevas, respalda Neon y ejecuta de forma controlada `php artisan migrate --force` en el Shell antes de habilitar el código que las requiera.
+## 5. Desplegar futuras actualizaciones
+
+1. Verifica la actualización de `main` en local. Compila los recursos con `npm run build` y ejecuta las pruebas PostgreSQL solo en `petdiatria_test` con `petdiatria_test_runner`.
+2. Si la actualización incluye migraciones, comprueba el nombre de la base Neon del servicio, genera un respaldo recuperable y ejecuta `php artisan migrate:status` con la nueva imagen. Configura `php artisan migrate --force` como **Pre-Deploy Command** del servicio Starter cuando las migraciones sean compatibles con el código que sigue atendiendo tráfico. El arranque valida el esquema y cada entorno aplica las migraciones a su propia base.
+3. Ejecuta **Manual Deploy → Deploy latest commit** para desplegar `main`. Valida `/health`, revisa los logs y confirma las funciones que cambió la actualización.
+
+## 6. Archivos adjuntos y respaldos
 
 Las fotos, logos y adjuntos existentes son archivos separados del respaldo PostgreSQL. Si necesitas trasladarlos, copia `storage/app/public` y `storage/app/private` al mismo lugar del disco persistente de Render mediante un canal privado; Neon no almacena estos archivos. Las cargas nuevas se guardarán automáticamente en ese disco.
 

@@ -1,6 +1,22 @@
 # Ejecutar en local
 
-En esta computadora, abre `INICIAR_LOCAL.cmd` y entra a http://127.0.0.1:8000.
+Desde `main`, conserva tu `.env` y la instancia PostgreSQL de trabajo. En la instalación actual con Docker, Laravel se conecta a `127.0.0.1:5443` y usa `petdiatria_recuperacion_20261208_143444`.
+
+Con PostgreSQL ya iniciado, ejecuta desde la raíz del proyecto en dos terminales:
+
+```sh
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+```sh
+npm run dev
+```
+
+Abre http://127.0.0.1:8000. Para usar recursos compilados, ejecuta `npm run build` y sirve Laravel sin el proceso de Vite. Tras actualizar dependencias en `main`, usa `composer install` y `npm ci` según corresponda. Si hay migraciones nuevas, confirma la conexión con `php artisan migrate:status` y respalda la base local antes de aplicar `php artisan migrate`.
+
+Conserva el workflow, las credenciales y la URL local en tu instalación de n8n. Los archivos de trabajo permanecen en `storage/app` y, en la instalación actual, las sesiones y el caché usan `storage/framework`. El programador de Render se ejecuta dentro de su contenedor. Si usas `php artisan schedule:work` en local, se rige por el `.env` local.
+
+En Windows, abre `INICIAR_LOCAL.cmd` y entra a http://127.0.0.1:8000.
 También puedes ejecutar `powershell -ExecutionPolicy Bypass -File .\iniciar-local.ps1`.
 Usa `-Puerto 8001` si el puerto 8000 está ocupado.
 

@@ -2,7 +2,7 @@
 
 Para desplegar esta versión IMP01 con **Render y Neon**, sigue [la guía de despliegue](docs/DESPLIEGUE_RENDER_NEON.md). La configuración de producción está en [.env.render.example](.env.render.example) y [render.yaml](render.yaml).
 
-Para ejecutar esta copia en esta computadora, abre **INICIAR_LOCAL.cmd**. Consulta [LEEME_LOCAL.md](LEEME_LOCAL.md) para el acceso de demostración, la base local y las pruebas.
+La rama `main` sirve para desarrollo local y producción. Consulta [LEEME_LOCAL.md](LEEME_LOCAL.md) para iniciar Laravel y Vite con tu PostgreSQL local y [DESPLIEGUE_RENDER_NEON.md](docs/DESPLIEGUE_RENDER_NEON.md) para desplegar o actualizar Render.
 
 El repositorio incluye los datos ficticios en [database/respaldos/petdiatria-demo.backup](database/respaldos/petdiatria-demo.backup). Para instalar en otra computadora y restaurarlos, sigue la sección **Instalar desde GitHub con los datos de prueba** de [LEEME_LOCAL.md](LEEME_LOCAL.md). La configuración privada `.env`, las dependencias y los datos físicos de PostgreSQL permanecen fuera del repositorio.
 
