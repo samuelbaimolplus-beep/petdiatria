@@ -6,7 +6,7 @@
     'emptyDescription' => 'No hay elementos para mostrar con los filtros actuales.',
 ])
 
-<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft">
+<div class="pet-table-wrap overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft dark:border-slate-800 dark:bg-slate-900">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200/80 text-left text-sm">
             @if (!empty($headers))

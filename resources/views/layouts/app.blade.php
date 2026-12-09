@@ -86,7 +86,25 @@
         html.dark :is([class~="text-orange-500"], [class~="text-orange-600"], [class~="text-orange-700"], [class~="text-yellow-500"], [class~="text-yellow-600"], [class~="text-yellow-700"], [class~="text-lime-500"], [class~="text-lime-600"], [class~="text-lime-700"], [class~="text-fuchsia-500"], [class~="text-fuchsia-600"], [class~="text-fuchsia-700"]) { color: #cbd5e1 !important; }
     </style>
 </head>
-<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-150" x-data="{ mobileNavOpen: false, mobileNavTrigger: null, openModules(trigger) { this.mobileNavTrigger = trigger; this.mobileNavOpen = true; this.$nextTick(() => this.$refs.closeModules.focus()); }, closeModules() { this.mobileNavOpen = false; this.mobileNavTrigger?.focus(); }, searchOpen: false, searchInput: '', searchResults: { clientes: [], mascotas: [], citas: [] }, searchLoading: false, darkMode: document.documentElement.classList.contains('dark') }" @keydown.slash.window="if ($event.target.tagName !== 'INPUT' && $event.target.tagName !== 'TEXTAREA') { $event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus()); }" @keydown.cmd.k.window="$event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus());" @keydown.ctrl.k.window="$event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus());">
+<body
+    class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-150"
+    x-data="{
+        mobileNavOpen: false,
+        mobileNavTrigger: null,
+        sidebarCollapsed: localStorage.getItem('clinic-sidebar-collapsed') === 'true',
+        openModules(trigger) { this.mobileNavTrigger = trigger; this.mobileNavOpen = true; this.$nextTick(() => this.$refs.closeModules?.focus()); },
+        closeModules() { this.mobileNavOpen = false; this.mobileNavTrigger?.focus(); },
+        toggleSidebar() { this.sidebarCollapsed = !this.sidebarCollapsed; localStorage.setItem('clinic-sidebar-collapsed', this.sidebarCollapsed); },
+        searchOpen: false,
+        searchInput: '',
+        searchResults: { clientes: [], mascotas: [], citas: [] },
+        searchLoading: false,
+        darkMode: document.documentElement.classList.contains('dark')
+    }"
+    @keydown.slash.window="if ($event.target.tagName !== 'INPUT' && $event.target.tagName !== 'TEXTAREA') { $event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus()); }"
+    @keydown.cmd.k.window="$event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus());"
+    @keydown.ctrl.k.window="$event.preventDefault(); searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus());"
+>
 
     <x-toast />
     @auth
@@ -159,15 +177,19 @@
         <!-- Navegación lateral adaptable -->
         <aside
             data-clinic-nav="sidebar"
-            class="fixed inset-y-0 left-0 z-50 flex w-[280px] sm:w-[260px] max-w-[85vw] sm:max-w-none flex-col border-r border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:z-auto overflow-hidden"
-            :class="mobileNavOpen ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0'"
+            class="fixed inset-y-0 left-0 z-50 flex w-[260px] max-w-[85vw] sm:max-w-none flex-col border-r border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 transition-[width,transform] duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:z-auto overflow-hidden"
+            :class="[
+                mobileNavOpen ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0',
+                sidebarCollapsed ? 'lg:!w-[72px]' : 'lg:!w-[260px]'
+            ]"
+            :data-collapsed="sidebarCollapsed ? 'true' : 'false'"
             id="panel-modulos"
             aria-label="Barra lateral"
             @keydown.escape.window="if (mobileNavOpen) closeModules()"
         >
             <!-- Logo de la clínica -->
-            <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-200/60 dark:border-slate-800/80 px-5 backdrop-blur-md relative z-10">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
+            <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-200/60 dark:border-slate-800/80 px-3.5 lg:px-4 relative z-10">
+                <a href="{{ route('dashboard') }}" class="clinic-sidebar-brand flex items-center gap-3 min-w-0">
                     @if($clinicaLogo && file_exists(public_path('storage/' . $clinicaLogo)))
                         <img src="{{ asset('storage/' . $clinicaLogo) }}" alt="{{ $clinicaNombre }}" class="size-9 rounded-xl object-contain ring-1 ring-slate-200 dark:ring-slate-700 p-0.5 bg-white shrink-0">
                     @else
@@ -175,11 +197,22 @@
                             <i data-lucide="paw-print" class="size-5"></i>
                         </div>
                     @endif
-                    <div class="min-w-0 truncate">
+                    <div class="clinic-sidebar-copy min-w-0 truncate">
                         <span class="block text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-tight truncate">{{ $clinicaNombre }}</span>
                         <span class="block text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none">Sistema de gestión veterinaria</span>
                     </div>
                 </a>
+
+                <button
+                    type="button"
+                    class="clinic-sidebar-collapse hidden size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 lg:inline-flex"
+                    @click="toggleSidebar()"
+                    :aria-label="sidebarCollapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'"
+                    :title="sidebarCollapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'"
+                >
+                    <i data-lucide="panel-left-close" class="size-4" x-show="!sidebarCollapsed"></i>
+                    <i data-lucide="panel-left-open" class="size-4" x-show="sidebarCollapsed" x-cloak></i>
+                </button>
 
                 <button
                     type="button"

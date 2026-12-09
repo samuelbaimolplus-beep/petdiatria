@@ -4,7 +4,7 @@
         $shortcuts = \App\Support\ClinicNavigation::shortcuts($navigation, $user, 4);
     @endphp
 
-    <div class="dashboard-page">
+    <div class="dashboard-page pet-page-shell">
 
         <!-- Encabezado del área principal (Título + Bienvenida + Fecha + Botón Nueva Cita) -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">

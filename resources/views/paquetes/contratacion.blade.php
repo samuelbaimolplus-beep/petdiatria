@@ -1,18 +1,28 @@
 @extends('layouts.app')
 @section('title', 'Contratación de suscripción')
 @section('content')
-<div class="catalogo-revision max-w-3xl mx-auto space-y-5">
+<div class="catalogo-revision pet-page-shell mx-auto max-w-5xl space-y-5">
     @include('catalogos.mensajes')
-    <a href="{{ route('paquetes.suscripciones') }}">Volver a suscripciones</a>
-    <h1>Suscripción de {{ $suscripcion->paciente->nombre }}</h1>
+    <a href="{{ route('paquetes.suscripciones') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-primary-700 dark:text-primary-300"><i data-lucide="arrow-left" class="size-4"></i>Volver a suscripciones</a>
+    <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-primary-600">Suscripción contratada</p>
+        <h1 class="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{{ $suscripcion->paciente->nombre }}</h1>
+    </div>
+    <section class="panel grid gap-3 rounded-xl border border-slate-200 p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-3">
+        <div><p class="text-xs text-slate-500">Estado</p><p class="mt-1 font-bold text-slate-900 dark:text-slate-100">{{ $suscripcion->estado }}</p></div>
+        <div><p class="text-xs text-slate-500">Precio</p><p class="mt-1 font-bold text-slate-900 dark:text-slate-100">Bs {{ $suscripcion->precio_final }} <span class="text-xs font-normal text-slate-500">({{ $suscripcion->precio_manual ? 'manual' : 'automático' }})</span></p></div>
+        <div><p class="text-xs text-slate-500">Vigencia</p><p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $suscripcion->fecha_inicio }} al {{ $suscripcion->fecha_fin }}</p></div>
+    </section>
     <section class="panel space-y-3">
-        <p>{{ $suscripcion->estado }} · Bs {{ $suscripcion->precio_final }} ({{ $suscripcion->precio_manual ? 'manual' : 'automático' }})</p>
-        <p>Vigencia del {{ $suscripcion->fecha_inicio }} al {{ $suscripcion->fecha_fin }}</p>
-        <ol class="list-decimal pl-6">
+        <h2 class="border-b border-slate-100 pb-3 text-sm font-bold text-slate-900 dark:border-slate-800 dark:text-slate-100">Sesiones</h2>
+        <ol class="space-y-3">
             @foreach($sesiones as $sesion)
-                <li class="space-y-2">
-                    <span>{{ $sesion->nombre }} · {{ $sesion->fecha_programada_original }} · {{ $sesion->estado }}</span>
-                    <p>Profesional {{ trim($sesion->profesional_nombre.' '.$sesion->profesional_apellido) ?: 'Por asignar' }}</p>
+                <li class="rounded-xl border border-slate-200 p-4 space-y-3 dark:border-slate-800">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div><p class="font-bold text-slate-900 dark:text-slate-100">{{ $sesion->nombre }}</p><p class="text-xs text-slate-500">{{ $sesion->fecha_programada_original }}</p></div>
+                        <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ $sesion->estado }}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">Profesional: <span class="font-semibold">{{ trim($sesion->profesional_nombre.' '.$sesion->profesional_apellido) ?: 'Por asignar' }}</span></p>
                     @if($suscripcion->estado === 'PENDIENTE_PAGO')
                         <form class="space-y-2" method="POST" action="{{ route('paquetes.suscripciones.asignar-profesional', [$suscripcion, $sesion->id_sesion]) }}">
                             @csrf

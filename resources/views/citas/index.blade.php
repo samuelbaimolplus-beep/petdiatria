@@ -31,7 +31,7 @@
             }
         }"
         @keydown.escape.window="createModalOpen = false; urgentModalOpen = false; rescheduleModalOpen = false; cancelModalOpen = false; blockModalOpen = false;"
-        class="space-y-6"
+        class="pet-page-shell space-y-5"
     >
         <!-- Encabezado con información del módulo y botones de acción -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -40,7 +40,7 @@
                     <i data-lucide="calendar" class="size-4"></i>
                     <span>Recepción y Consultorios · Agenda Clínica</span>
                 </div>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                     Agenda y Citas
                 </h1>
                 <p class="mt-1 text-sm text-slate-500 max-w-2xl">
@@ -124,7 +124,7 @@
         </div>
 
         <!-- Contenedor Principal: Filtros y Vistas de Agenda -->
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card space-y-6">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-card space-y-5 dark:border-slate-800 dark:bg-slate-900">
             
             <!-- Barra Superior: Navegación de Fecha + Selector de Vista -->
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 pb-5">

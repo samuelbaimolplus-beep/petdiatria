@@ -417,6 +417,104 @@ html.dark .shadow-soft {
     background: #b45309;
 }
 
+/* Componentes comunes de Petdiatría */
+.pet-page-shell {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+}
+
+.pet-panel,
+.dashboard-panel,
+.liquid-glass-card {
+    border-radius: 0.875rem;
+}
+
+.pet-table-wrap {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+}
+
+.pet-table-wrap table {
+    min-width: 720px;
+}
+
+.pet-form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.pet-form-grid > .pet-form-field {
+    grid-column: span 12;
+}
+
+.pet-form-grid > .pet-form-half {
+    grid-column: span 12;
+}
+
+@media (min-width: 768px) {
+    .pet-form-grid > .pet-form-half {
+        grid-column: span 6;
+    }
+}
+
+@media (max-width: 1279px) {
+    main[data-clinic-page] {
+        padding-inline: 1rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] .clinic-sidebar-copy,
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] .clinic-nav-section-label,
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] nav .flex-1,
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] nav small,
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] nav [x-collapse],
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] .clinic-sidebar-brand > div,
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] [data-role-selector],
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] [data-role-label] {
+        display: none;
+    }
+
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] .clinic-sidebar-brand {
+        justify-content: center;
+    }
+
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] .clinic-nav-section nav {
+        align-items: center;
+    }
+
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] .clinic-nav-section nav a {
+        justify-content: center;
+        padding-inline: 0.75rem;
+    }
+
+    aside[data-clinic-nav="sidebar"][data-collapsed="true"] .clinic-sidebar-collapse {
+        position: absolute;
+        right: -1.75rem;
+        top: 0.75rem;
+        z-index: 20;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        box-shadow: var(--shadow-card);
+    }
+}
+
+@media (max-width: 640px) {
+    .ios-glass-dock {
+        bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    main[data-clinic-page] {
+        padding: 0.875rem 0.75rem 5.5rem;
+    }
+
+    .pet-form-grid {
+        gap: 0.75rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
