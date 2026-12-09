@@ -5,6 +5,7 @@ namespace App\Modulos\InventarioProductos\Models;
 use App\Modulos\ComprasProveedores\Models\Compra;
 use App\Modulos\ComprasProveedores\Models\DetalleCompra;
 use App\Modulos\GestionClinica\Models\Medicamento;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -27,6 +28,12 @@ class Producto extends Model
         'descripcion', 'precio_venta', 'stock_minimo', 'control_lotes', 'estado',
         'codigo_barra', 'uso_catalogo', 'precio_compra',
     ];
+
+    public function scopeConStockBajo(Builder $query): Builder
+    {
+        return $query->where('estado', 'ACTIVO')->whereNotNull('stock_minimo')
+            ->whereRaw('COALESCE((SELECT SUM(cantidad) FROM movimiento_inventarios WHERE id_producto = productos.id_producto), 0) <= stock_minimo');
+    }
 
     public function medicamento(): HasOne
     {

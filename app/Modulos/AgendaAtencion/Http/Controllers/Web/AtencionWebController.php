@@ -96,11 +96,22 @@ class AtencionWebController extends Controller
             }
         }
 
-        // Filtro por estado (EN_CURSO, FINALIZADA, CANCELADA)
+        if ($request->boolean('asignadas')) {
+            $query->asignadasA($currentUser->id_persona);
+        }
+        if ($request->filled('fecha_cierre')) {
+            $query->whereDate('fecha_hora_fin', $request->input('fecha_cierre'));
+        }
+
+        // Filtro por estado
         if ($estado = $request->input('estado')) {
             if (in_array($estado, Atencion::ESTADOS_EN_CURSO, true)) {
                 $estado = 'EN_CURSO';
                 $query->enCurso();
+            } elseif (in_array($estado, Atencion::ESTADOS_EN_ESPERA, true)) {
+                $query->whereIn('estado', Atencion::ESTADOS_EN_ESPERA);
+            } elseif (in_array($estado, Atencion::ESTADOS_TERMINADOS, true)) {
+                $query->terminadas();
             } else {
                 $query->where('estado', $estado);
             }
@@ -119,7 +130,7 @@ class AtencionWebController extends Controller
         $hoy = Carbon::today()->toDateString();
         $totalHoy = Atencion::whereDate('fecha_hora_inicio', $hoy)->count();
         $enCursoCount = Atencion::enCurso()->count();
-        $finalizadasHoy = Atencion::whereDate('fecha_hora_inicio', $hoy)->terminadas()->count();
+        $finalizadasHoy = Atencion::whereDate('fecha_hora_fin', $hoy)->terminadas()->count();
         $esteticasCount = Atencion::has('atencionEstetica')->whereDate('fecha_hora_inicio', $hoy)->count();
 
         // Control de permisos de solo lectura
@@ -139,6 +150,8 @@ class AtencionWebController extends Controller
                 'tipo' => $tipo,
                 'estado' => $estado,
                 'fecha' => $fecha,
+                'fecha_cierre' => $request->input('fecha_cierre'),
+                'asignadas' => $request->boolean('asignadas') ? 1 : null,
             ],
         ]);
     }
@@ -304,6 +317,10 @@ class AtencionWebController extends Controller
                 $domicilio = $cita->servicioDomicilio()->lockForUpdate()->first();
                 if ($domicilio && ($domicilio->estado === 'CANCELADO' || $cita->estado === 'CANCELADA' || $cita->atenciones()->exists())) {
                     throw ValidationException::withMessages(['id_cita' => 'La visita está cancelada o ya tiene una atención registrada.']);
+                }
+                if (! $domicilio && ((! $cita->admiteCambiosAgenda() && ! $cita->admiteAdmision())
+                    || $cita->atenciones()->where('estado', '!=', 'CANCELADA')->exists())) {
+                    throw ValidationException::withMessages(['id_cita' => 'La cita ya tiene una atención registrada o su estado no permite admitirla.']);
                 }
                 if ($domicilio && (int) $cita->id_profesional !== (int) $validated['id_profesional']) {
                     throw ValidationException::withMessages(['id_profesional' => 'Selecciona el profesional asignado a la visita.']);
@@ -595,6 +612,7 @@ class AtencionWebController extends Controller
             'isReadOnly' => $isReadOnly,
             'canClinical' => $canClinical,
             'canWriteClinical' => $currentUser->canWriteClinical(),
+            'canFinalizar' => $atencion->estado === 'EN_CURSO' && $this->puedeFinalizar($currentUser, $atencion),
             'canIniciarPendiente' => app(IniciarAtencionPendiente::class)->puede($currentUser, $atencion),
             'responsablePendiente' => $atencion->participaciones->firstWhere('rol_atencion', 'PRINCIPAL')?->id_profesional ?? $atencion->cita?->id_profesional,
             'productosConsumo' => $currentUser->canWriteClinical() && $currentUser->canAccessModule('inventario') ? Producto::whereIn('uso_catalogo', ['MEDICO', 'AMBOS'])->where('estado', 'ACTIVO')->orderBy('nombre')->get() : collect(),
@@ -954,30 +972,23 @@ class AtencionWebController extends Controller
         return app(ControlCaja::class)->ejecutar(function () use ($request, $id) {
             /** @var Usuario $currentUser */
             $currentUser = Auth::user();
-            if (! $currentUser->canAccessModule('atenciones')) {
-                abort(403);
-            }
+            $referencia = Atencion::findOrFail($id);
+            $cita = $referencia->id_cita ? Cita::whereKey($referencia->id_cita)->lockForUpdate()->first() : null;
+            $domicilio = $cita?->servicioDomicilio()->lockForUpdate()->first();
+            $atencion = Atencion::with(['atencionServicios', 'atencionVeterinaria', 'atencionEstetica'])
+                ->lockForUpdate()->findOrFail($id);
 
-            $atencion = Atencion::with('atencionServicios')->findOrFail($id);
-
-            if ($atencion->estado === 'PENDIENTE') {
+            abort_unless($this->puedeFinalizar($currentUser, $atencion), 403);
+            if (in_array($atencion->estado, Atencion::ESTADOS_EN_ESPERA, true)) {
                 throw ValidationException::withMessages(['estado' => 'Inicia la atención antes de finalizarla.']);
             }
-
-            if (($atencion->atencionVeterinaria()->exists() || $atencion->es_urgencia || str_starts_with((string) $atencion->observaciones, 'Ingreso de urgencia: '))
-                && ! $currentUser->canWriteClinical()) {
-                abort(403, 'Solo el personal clínico autorizado puede finalizar una atención veterinaria.');
+            if ($atencion->estado !== 'EN_CURSO') {
+                throw ValidationException::withMessages(['estado' => 'Solo se puede finalizar una atención en curso.']);
             }
-
-            $cierre = $request->validate(['observaciones_cierre' => 'nullable|string|max:2000', 'conformidad' => 'nullable|string|max:2000']);
-            $cita = $atencion->id_cita ? Cita::whereKey($atencion->id_cita)->lockForUpdate()->first() : null;
-            $domicilio = $cita?->servicioDomicilio()->lockForUpdate()->first();
             if ($domicilio?->estado === 'CANCELADO') {
                 throw ValidationException::withMessages(['conformidad' => 'La visita a domicilio está cancelada.']);
             }
-            if ($atencion->atencionEstetica()->exists()) {
-                abort_unless(AccesoSuscripciones::registraEstetica($currentUser), 403);
-            }
+            $cierre = $request->validate(['observaciones_cierre' => 'nullable|string|max:2000', 'conformidad' => 'nullable|string|max:2000']);
             app(RealizarSesionSuscripcion::class)->finalizar($cita, $atencion, $currentUser);
             $nuevoTotal = ImporteServicioAtencion::total($atencion);
 
@@ -1012,6 +1023,19 @@ class AtencionWebController extends Controller
                 ->with('success', 'Atención finalizada con éxito. Puede proceder al cobro en Caja.');
 
         });
+    }
+
+    private function puedeFinalizar(Usuario $usuario, Atencion $atencion): bool
+    {
+        if (! $usuario->canAccessModule('atenciones', 'write') || $usuario->hasRole('ADMIN')) {
+            return false;
+        }
+
+        $clinica = $atencion->atencionVeterinaria || $atencion->es_urgencia
+            || str_starts_with((string) $atencion->observaciones, 'Ingreso de urgencia: ');
+
+        return (! $clinica || $usuario->canWriteClinical())
+            && (! $atencion->atencionEstetica || AccesoSuscripciones::registraEstetica($usuario));
     }
 
     /**

@@ -35,6 +35,12 @@ class RecordatorioWebController extends Controller
             'cita.profesional.persona',
         ])->orderBy('fecha_hora_programada', 'asc');
 
+        if ($request->boolean('asignados')) {
+            $query->where('id_profesional', $currentUser->id_persona);
+        }
+        if ($request->integer('recordatorio')) {
+            $query->whereKey($request->integer('recordatorio'));
+        }
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('mensaje', 'ilike', "%{$search}%")

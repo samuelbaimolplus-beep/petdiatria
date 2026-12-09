@@ -102,9 +102,12 @@ class EstadoEnCursoAtencionTest extends TestCase
         $this->historica();
         Atencion::factory()->create(['estado' => 'EN_CURSO']);
         Atencion::factory()->create(['estado' => 'PENDIENTE']);
-        Atencion::factory()->create(['estado' => 'FINALIZADA']);
-        $this->get('/dashboard')->assertOk()->assertViewHas('salaEsperaCount', 3)
-            ->assertViewHas('salaEspera', fn ($lista) => $lista->where('estado', 'EN_CURSO')->count() === 2);
+        Atencion::factory()->create(['estado' => 'FINALIZADA', 'fecha_hora_fin' => now()]);
+        Atencion::factory()->create(['estado' => 'COMPLETADA', 'fecha_hora_fin' => today()->subDay()]);
+        $this->get('/dashboard')->assertOk()
+            ->assertViewHas('indicadores', fn ($indicadores) => collect($indicadores)->mapWithKeys(fn ($fila) => [$fila[0] => $fila[1]])->only([
+                'Pacientes en espera', 'Atenciones en curso', 'Atenciones finalizadas hoy',
+            ])->all() === ['Pacientes en espera' => 1, 'Atenciones en curso' => 2, 'Atenciones finalizadas hoy' => 1]);
     }
 
     public function test_cirugia_nueva_no_vuelve_a_guardar_en_proceso(): void

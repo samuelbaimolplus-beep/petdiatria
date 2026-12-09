@@ -58,6 +58,7 @@ class CitaWebController extends Controller
             'profesional.persona',
             'detalleCitas.servicio',
             'servicioDomicilio',
+            'atenciones:id_atencion,id_cita,estado',
         ]);
 
         if ($search) {
@@ -81,10 +82,15 @@ class CitaWebController extends Controller
             $query->where('id_profesional', $profesionalId);
         }
 
+        if ($request->integer('cita')) {
+            $query->whereKey($request->integer('cita'));
+        }
         if ($estado) {
-            $estado === 'INASISTENCIA'
-                ? $query->whereIn('estado', ['INASISTENCIA', 'NO_ASISTIO'])
-                : $query->where('estado', $estado);
+            match ($estado) {
+                'AGENDA_ACTIVA' => $query->whereIn('estado', Cita::ESTADOS_PROGRAMADOS),
+                'INASISTENCIA' => $query->whereIn('estado', ['INASISTENCIA', 'NO_ASISTIO']),
+                default => $query->where('estado', $estado),
+            };
         }
 
         // Rango de fechas segÃºn la vista
@@ -305,11 +311,12 @@ class CitaWebController extends Controller
     {
         /** @var Usuario $currentUser */
         $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('citas')) {
+        if (! $currentUser->canAccessModule('citas', 'write')) {
             abort(403);
         }
 
         $cita = Cita::findOrFail($id);
+        $this->validarCambiosAgenda($cita, 'reprogramarla');
 
         if ($request->filled('fecha_hora') && (! $request->filled('fecha') || ! $request->filled('hora'))) {
             $dt = Carbon::parse($request->input('fecha_hora'), AgendaCitas::ZONA)->setTimezone(AgendaCitas::ZONA);
@@ -350,6 +357,7 @@ class CitaWebController extends Controller
 
         app(AgendaCitas::class)->reservar((int) $validated['id_profesional'], $inicio, $fin, $id, function () use ($cita, $validated, $inicio, $fin, $duraciones) {
             $cita = Cita::whereKey($cita->getKey())->lockForUpdate()->firstOrFail();
+            $this->validarCambiosAgenda($cita, 'reprogramarla');
             $sesion = $cita->sesionContratada();
             if ($sesion) {
                 $this->validarReprogramacionSesion($cita, $sesion, $inicio);
@@ -417,12 +425,12 @@ class CitaWebController extends Controller
         }
         /** @var Usuario $currentUser */
         $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('citas')) {
+        if (! $currentUser->canAccessModule('citas', 'write')) {
             abort(403);
         }
 
         $validated = $request->validate([
-            'estado' => ['required', 'string', 'in:CONFIRMADA,EN_ATENCION,COMPLETADA,INASISTENCIA'],
+            'estado' => ['required', 'string', 'in:CONFIRMADA,INASISTENCIA'],
             'responsabilidad' => ['nullable', 'in:PROPIETARIO,VETERINARIA'],
             'motivo' => ['nullable', 'string', 'max:1500'],
         ]);
@@ -447,22 +455,19 @@ class CitaWebController extends Controller
                 return $cita;
             });
         } else {
-            $cita = Cita::findOrFail($id);
-            if ($cita->sesionContratada() && $cita->estado !== $validated['estado']) {
-                throw ValidationException::withMessages(['estado' => 'Actualice la sesión desde la atención o el flujo de recuperación correspondiente.']);
-            }
-            if (($validated['estado'] === 'CONFIRMADA' && $cita->estado !== 'CONFIRMADA')
-                || (in_array($cita->estado, ['CANCELADA', 'INASISTENCIA', 'NO_ASISTIO'], true) && $cita->id_profesional)) {
-                app(AgendaCitas::class)->reservar($cita->id_profesional, $cita->fecha_hora_inicio, $cita->fecha_hora_fin, (int) $cita->id_cita, function () use ($cita, $validated): void {
-                    $actual = Cita::whereKey($cita->getKey())->lockForUpdate()->firstOrFail();
-                    $actual->update(['estado' => $validated['estado']]);
-                    if ($actual->wasChanged('estado') && $actual->estado === 'CONFIRMADA') {
-                        app(EventosCitaN8n::class)->cita($actual, 'CONFIRMADA');
-                    }
-                });
-            } else {
-                $cita->update(['estado' => $validated['estado']]);
-            }
+            $cita = DB::transaction(function () use ($id): Cita {
+                $cita = Cita::query()->lockForUpdate()->findOrFail($id);
+                if ($cita->estado === 'CONFIRMADA') {
+                    return $cita;
+                }
+                if (! $cita->admiteCambiosAgenda() || $cita->sesionContratada() || $cita->servicioDomicilio()->exists()) {
+                    throw ValidationException::withMessages(['estado' => 'Esta cita no se puede confirmar desde la agenda.']);
+                }
+                $cita->update(['estado' => 'CONFIRMADA']);
+                app(EventosCitaN8n::class)->cita($cita, 'CONFIRMADA');
+
+                return $cita;
+            });
         }
 
         AuditService::log('CAMBIO_ESTADO_CITA', 'CITAS', [
@@ -471,6 +476,13 @@ class CitaWebController extends Controller
         ], $cita, null, 'EXITO', "Estado de cita #{$cita->id_cita} actualizado a {$validated['estado']}");
 
         return back()->with('success', "Estado de la cita actualizado a {$validated['estado']}.");
+    }
+
+    private function validarCambiosAgenda(Cita $cita, string $accion): void
+    {
+        if (! $cita->admiteCambiosAgenda() || $cita->atenciones()->where('estado', '!=', 'CANCELADA')->exists()) {
+            throw ValidationException::withMessages(['estado' => "La cita ya tiene una atención registrada o su estado no permite {$accion}."]);
+        }
     }
 
     private function puedeRegistrarInasistencia(Usuario $usuario): bool
@@ -486,7 +498,7 @@ class CitaWebController extends Controller
     {
         /** @var Usuario $currentUser */
         $currentUser = Auth::user();
-        if (! $currentUser->canAccessModule('citas')) {
+        if (! $currentUser->canAccessModule('citas', 'write')) {
             abort(403);
         }
 
@@ -498,7 +510,16 @@ class CitaWebController extends Controller
             'motivo_cancelacion.required' => 'Debe ingresar un motivo para cancelar la cita.',
         ]);
 
-        if (! app(CancelarCita::class)->ejecutar($cita, $validated['motivo_cancelacion'])) {
+        $cancelada = DB::transaction(function () use ($cita, $validated) {
+            $actual = Cita::query()->lockForUpdate()->findOrFail($cita->getKey());
+            if ($actual->estado === 'CANCELADA') {
+                return false;
+            }
+            $this->validarCambiosAgenda($actual, 'cancelarla');
+
+            return app(CancelarCita::class)->ejecutar($actual, $validated['motivo_cancelacion']);
+        });
+        if (! $cancelada) {
             return back()->with('success', 'La cita ya estaba cancelada.');
         }
 

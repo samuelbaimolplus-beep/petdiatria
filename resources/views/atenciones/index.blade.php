@@ -83,6 +83,12 @@
     {{-- Filtros y Buscador --}}
     <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs">
         <form method="GET" action="{{ route('atenciones.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            @if ($filters['asignadas'])
+                <input type="hidden" name="asignadas" value="1">
+            @endif
+            @if ($filters['fecha_cierre'])
+                <input type="hidden" name="fecha_cierre" value="{{ $filters['fecha_cierre'] }}">
+            @endif
             <div class="sm:col-span-4">
                 <label for="search" class="block text-xs font-semibold text-slate-600 mb-1">Buscar atención</label>
                 <div class="relative">
@@ -123,7 +129,7 @@
                 <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg transition-colors">
                     Filtrar
                 </button>
-                @if ($filters['search'] || $filters['tipo'] || $filters['estado'] || $filters['fecha'])
+                @if ($filters['search'] || $filters['tipo'] || $filters['estado'] || $filters['fecha'] || $filters['fecha_cierre'] || $filters['asignadas'])
                     <a href="{{ route('atenciones.index') }}" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors" title="Limpiar filtros">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -159,7 +165,24 @@
                 </x-empty-state>
             </div>
         @else
-            <div class="overflow-x-auto">
+            <ul class="divide-y divide-slate-200 dark:divide-slate-700 md:hidden">
+                @foreach ($atenciones as $atn)
+                    <li class="space-y-2 p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="break-words font-semibold text-slate-900 dark:text-slate-100">{{ $atn->paciente?->nombre ?? 'Paciente' }}</p>
+                            <x-state-badge :status="$atn->estado === 'PENDIENTE' ? 'EN_ESPERA' : $atn->estado" />
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">
+                            #{{ $atn->getKey() }} · {{ \Carbon\Carbon::parse($atn->fecha_hora_inicio)->format('d/m/Y H:i') }}
+                            · Bs. {{ number_format((float) $atn->total_final, 2) }}
+                        </p>
+                        <a href="{{ route('atenciones.show', $atn) }}" class="focus-ring inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary-700 dark:text-primary-300">
+                            @include('atenciones.etiqueta-enlace', ['estado' => $atn->estado])
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="hidden overflow-x-auto md:block">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="border-b border-slate-100 bg-slate-50/75 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -239,11 +262,12 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a href="{{ route('atenciones.show', $atn->id_atencion) }}" data-drawer class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-slate-100 transition-colors" title="Ver detalle de atención">
+                                        <a href="{{ route('atenciones.show', $atn->id_atencion) }}" class="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-primary-700 hover:bg-slate-100 dark:text-primary-300" title="Ver detalle de atención">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                             </svg>
+                                            <span>@include('atenciones.etiqueta-enlace', ['estado' => $atn->estado])</span>
                                         </a>
                                     </div>
                                 </td>

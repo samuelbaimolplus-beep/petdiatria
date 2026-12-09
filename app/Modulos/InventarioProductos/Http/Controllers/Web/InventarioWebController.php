@@ -37,8 +37,11 @@ class InventarioWebController extends Controller
                 $query->where($campo, $request->input($campo));
             }
         }
+        if ($request->integer('producto')) {
+            $query->whereKey($request->integer('producto'));
+        }
         if ($request->boolean('stock_bajo')) {
-            $query->whereRaw('COALESCE((SELECT SUM(cantidad) FROM movimiento_inventarios m WHERE m.id_producto=productos.id_producto),0)<=COALESCE(stock_minimo,0)');
+            $query->conStockBajo();
         }
         if ($request->filled('vencimiento')) {
             $query->whereHas('lotes', function ($q) use ($request) {

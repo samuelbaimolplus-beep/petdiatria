@@ -244,6 +244,8 @@
                         <option value="">Todos los estados</option>
                         <option value="CONFIRMADA" {{ ($filters['estado'] ?? '') === 'CONFIRMADA' ? 'selected' : '' }}>Confirmada</option>
                         <option value="PENDIENTE" {{ ($filters['estado'] ?? '') === 'PENDIENTE' ? 'selected' : '' }}>Pendiente</option>
+                        <option value="AGENDA_ACTIVA" @selected(($filters['estado'] ?? '') === 'AGENDA_ACTIVA')>Programadas, pendientes o confirmadas</option>
+                        <option value="ATENDIDA" @selected(($filters['estado'] ?? '') === 'ATENDIDA')>Atendida</option>
                         <option value="EN_ATENCION" {{ ($filters['estado'] ?? '') === 'EN_ATENCION' ? 'selected' : '' }}>En Atención</option>
                         <option value="COMPLETADA" {{ ($filters['estado'] ?? '') === 'COMPLETADA' ? 'selected' : '' }}>Completada</option>
                         <option value="CANCELADA" {{ ($filters['estado'] ?? '') === 'CANCELADA' ? 'selected' : '' }}>Cancelada</option>
@@ -300,14 +302,14 @@
                                 </div>
 
                                 <!-- Columna de Contenido / Citas -->
-                                <div class="flex-1 space-y-2">
+                                <div class="min-w-0 flex-1 space-y-2">
                                     @forelse ($citasEnHora as $cita)
                                         @php
                                             $estado = $cita->estado === 'NO_ASISTIO' ? 'INASISTENCIA' : ($cita->estado ?? 'PENDIENTE');
                                             $colorClase = match($estado) {
                                                 'CONFIRMADA' => 'border-emerald-200 bg-emerald-50/40 text-emerald-900',
-                                                'EN_ATENCION' => 'border-primary-300 bg-primary-50/50 text-primary-900 ring-2 ring-primary-500/20',
-                                                'COMPLETADA' => 'border-slate-200 bg-slate-50/70 text-slate-700 opacity-75',
+                                                'EN_ATENCION' => 'border-primary-300 bg-primary-50/50 text-primary-900 dark:bg-primary-950/30 dark:text-primary-100 ring-2 ring-primary-500/20',
+                                                'COMPLETADA' => 'border-slate-200 bg-slate-50/70 text-slate-700 dark:bg-slate-900 dark:text-slate-200 opacity-75',
                                                 'CANCELADA' => 'border-rose-200 bg-rose-50/50 text-rose-800 opacity-60',
                                                 'INASISTENCIA' => 'border-purple-200 bg-purple-50/40 text-purple-800 opacity-60',
                                                 default => 'border-amber-200 bg-amber-50/40 text-amber-900',
@@ -316,7 +318,7 @@
                                             $finHora = $cita->fecha_hora_fin?->format($cita->fecha_hora_inicio->isSameDay($cita->fecha_hora_fin) ? 'g:i A' : 'd/m g:i A') ?? '--:--';
                                         @endphp
 
-                                        <div id="cita-{{ $cita->id_cita }}" class="scroll-mt-24 target:ring-2 target:ring-primary-500 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border p-3.5 transition-shadow hover:shadow-md {{ $colorClase }}">
+                                        <div id="cita-{{ $cita->id_cita }}" class="scroll-mt-24 target:ring-2 target:ring-primary-500 flex min-w-0 flex-col xl:flex-row xl:items-center justify-between gap-3 rounded-xl border p-3.5 transition-shadow hover:shadow-md {{ $colorClase }}">
                                             <!-- Info Paciente y Cita -->
                                             <div class="flex items-start gap-3">
                                                 <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary-700 shadow-sm border border-slate-200/60 font-bold text-sm">
@@ -377,7 +379,7 @@
                                                     @if ($cita->detalleCitas->isNotEmpty())
                                                         <div class="mt-2 flex flex-wrap gap-1.5">
                                                             @foreach ($cita->detalleCitas as $detalle)
-                                                                <span class="inline-flex items-center rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 border border-slate-200/80 shadow-2xs">
+                                                                <span class="inline-flex items-center rounded-md bg-white/80 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-600 shadow-2xs">
                                                                     {{ $detalle->servicio?->nombre }} (Bs. {{ number_format($detalle->costo_estimado, 2) }})
                                                                 </span>
                                                             @endforeach
@@ -385,34 +387,21 @@
                                                     @endif
 
                                                     @if ($cita->motivo_cancelacion)
-                                                        <p class="mt-1 text-xs text-rose-600 font-medium">
+                                                        <p class="mt-1 text-xs text-rose-600 dark:text-rose-300 font-medium">
                                                             Motivo de cancelación: {{ $cita->motivo_cancelacion }}
                                                         </p>
                                                     @endif
                                                 </div>
                                             </div>
 
-                                            <!-- Acciones sobre la Cita -->
-                                            @if (! $isReadOnly && ! in_array($estado, ['COMPLETADA', 'CANCELADA']))
-                                                <div class="flex flex-wrap items-center gap-1.5 self-end md:self-center">
-                                                    <!-- Pasar a Atención -->
-                                                    @if ($estado === 'CONFIRMADA')
-                                                        <form action="{{ route('citas.cambiar-estado', $cita->id_cita) }}" method="POST">
-                                                            @csrf
-                                                            <input type="hidden" name="estado" value="EN_ATENCION">
-                                                            <button
-                                                                type="submit"
-                                                                class="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-primary-700 transition-colors"
-                                                                title="Ingresar a consultorio"
-                                                            >
-                                                                <i data-lucide="play" class="size-3.5"></i>
-                                                                <span>Atender</span>
-                                                            </button>
-                                                        </form>
-                                                    @endif
-
+                                            <div class="flex min-w-0 flex-wrap items-center gap-1.5 xl:justify-end">
+                                                @php
+                                                    $atencionCita = $cita->atenciones->where('estado', '!=', 'CANCELADA')->sortByDesc('id_atencion')->first();
+                                                @endphp
+                                                @include('citas.operar-atencion')
+                                                @if (! $isReadOnly && $cita->admiteCambiosAgenda() && ! $atencionCita)
                                                     <!-- Confirmar llegada -->
-                                                    @if ($estado === 'PENDIENTE')
+                                                    @if (in_array($estado, ['PENDIENTE', 'PROGRAMADA'], true) && ! $cita->id_sesion_contratada && ! $cita->servicioDomicilio)
                                                         <form action="{{ route('citas.cambiar-estado', $cita->id_cita) }}" method="POST">
                                                             @csrf
                                                             <input type="hidden" name="estado" value="CONFIRMADA">
@@ -494,8 +483,8 @@
                                                         <i data-lucide="x" class="size-3.5"></i>
                                                         <span>Cancelar</span>
                                                     </button>
-                                                </div>
-                                            @endif
+                                                @endif
+                                            </div>
                                         </div>
                                     @empty
                                         <div class="rounded-xl border border-dashed border-slate-200 p-2.5 text-center text-xs text-slate-400">
@@ -514,7 +503,7 @@
                 <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-card">
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-slate-200/80 text-left text-sm">
-                            <thead class="bg-slate-50/75 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <thead class="bg-slate-50/75 dark:bg-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500">
                                 <tr>
                                     <th scope="col" class="px-5 py-3.5 whitespace-nowrap">Fecha / Horario</th>
                                     <th scope="col" class="px-5 py-3.5 whitespace-nowrap">Paciente</th>
@@ -533,7 +522,7 @@
                                         $finHora = $cita->fecha_hora_fin?->format($cita->fecha_hora_inicio?->isSameDay($cita->fecha_hora_fin) ? 'g:i A' : 'd/m g:i A');
                                         $fechaStr = $cita->fecha_hora_inicio ? \Carbon\Carbon::parse($cita->fecha_hora_inicio)->format('d/m/Y') : '--';
                                     @endphp
-                                    <tr class="hover:bg-slate-50/70 transition-colors">
+                                    <tr id="cita-{{ $cita->getKey() }}" class="scroll-mt-24 hover:bg-slate-50/70 dark:hover:bg-slate-800 transition-colors">
                                         <td class="px-5 py-4 whitespace-nowrap">
                                             <div class="font-bold text-slate-900">{{ $fechaStr }}</div>
                                             <div class="text-xs text-primary-600 font-semibold">{{ $inicioHora }}@if ($finHora) – {{ $finHora }}@endif</div>
@@ -580,7 +569,18 @@
                                         </td>
                                         <td class="px-5 py-4 whitespace-nowrap text-right">
                                             <div class="flex flex-wrap items-center justify-end gap-1.5">
-                                                @if (! $isReadOnly && ! in_array($estado, ['COMPLETADA', 'CANCELADA']))
+                                                @php
+                                                    $atencionCita = $cita->atenciones->where('estado', '!=', 'CANCELADA')->sortByDesc('id_atencion')->first();
+                                                @endphp
+                                                @include('citas.operar-atencion')
+                                                @if (! $isReadOnly && $cita->admiteCambiosAgenda() && ! $atencionCita)
+                                                    @if (in_array($estado, ['PENDIENTE', 'PROGRAMADA'], true) && ! $cita->id_sesion_contratada && ! $cita->servicioDomicilio)
+                                                        <form action="{{ route('citas.cambiar-estado', $cita) }}" method="POST">
+                                                            @csrf
+                                                            <input type="hidden" name="estado" value="CONFIRMADA">
+                                                            <x-button type="submit" size="sm">Confirmar</x-button>
+                                                        </form>
+                                                    @endif
                                                     @php
                                                         $telCitaList = preg_replace('/[^0-9]/', '', $cita->paciente?->propietario?->persona?->telefono ?? '');
                                                         $duenoCitaList = $cita->paciente?->propietario?->persona?->nombre ?? 'Estimado(a)';
@@ -692,7 +692,7 @@
                         </div>
                         <div class="overflow-x-auto">
                             <table class="min-w-full divide-y divide-slate-200/80 text-left text-sm">
-                                <thead class="bg-slate-50/75 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                <thead class="bg-slate-50/75 dark:bg-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500">
                                     <tr>
                                         <th scope="col" class="px-5 py-3.5">Profesional</th>
                                         <th scope="col" class="px-5 py-3.5">Desde</th>

@@ -42,7 +42,7 @@
                     Cancelar Atención
                 </button>
             @endif
-            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
+            @if ($canFinalizar)
                 <button type="button" @click="finalizarModal = true" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -791,7 +791,7 @@
     </div>
 
     {{-- MODAL: FINALIZAR ATENCIÓN --}}
-    @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
+    @if ($canFinalizar)
         <div x-show="finalizarModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
             <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="finalizarModal = false"></div>
             <div class="flex min-h-full items-center justify-center p-4">

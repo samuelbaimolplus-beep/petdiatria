@@ -22,8 +22,9 @@ class SolicitudN8nWebController
 
         return view('citas.solicitudes-n8n', [
             'solicitudes' => SolicitudCitaN8n::where('estado', 'PENDIENTE')
+                ->when($request->integer('solicitud'), fn ($q, $id) => $q->whereKey($id))
                 ->with(['mascota.propietario.persona', 'servicio', 'profesional.persona'])
-                ->orderBy('inicio')->paginate(20, pageName: 'citas'),
+                ->orderBy('inicio')->paginate(20, pageName: 'citas')->withQueryString(),
             'contactos' => $this->contactos($request),
             'servicios' => $request->user()->hasRole(['ADMIN', 'SUPER_ADMIN'])
                 ? Servicio::where('estado', 'ACTIVO')->orderBy('nombre')->get() : collect(),
@@ -32,7 +33,8 @@ class SolicitudN8nWebController
 
     private function contactos(Request $request): \Illuminate\Contracts\Pagination\LengthAwarePaginator
     {
-        $contactos = ContactoRecepcionN8n::with(['propietario.persona', 'mascota', 'servicio']);
+        $contactos = ContactoRecepcionN8n::with(['propietario.persona', 'mascota', 'servicio'])
+            ->when($request->integer('contacto'), fn ($q, $id) => $q->whereKey($id));
         if (! config('services.n8n.recepcion_chat_activo')) {
             return $contactos->whereNull('atendido_en')->orderBy('id_contacto')->paginate(20, pageName: 'contactos');
         }

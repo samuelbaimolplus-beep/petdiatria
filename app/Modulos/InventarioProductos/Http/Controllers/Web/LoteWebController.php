@@ -27,6 +27,9 @@ class LoteWebController extends Controller
         if ($request->filled('estado')) {
             $q->where('estado', $request->input('estado'));
         }
+        if ($request->input('vencimiento') === 'ALERTA') {
+            $q->conAlertaVencimiento(today());
+        }
         if ($request->input('vencimiento') === 'VENCIDO') {
             $q->whereDate('fecha_vencimiento', '<', today());
         }

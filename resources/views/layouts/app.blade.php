@@ -108,7 +108,6 @@
 
     <x-toast />
     @auth
-        <x-asistente-voz />
     @endauth
     <dialog id="clinic-action-dialog" aria-labelledby="clinic-action-title" class="m-auto max-h-[90dvh] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto rounded-2xl bg-white p-4 text-slate-900 shadow-xl backdrop:bg-slate-900/50 sm:p-6 dark:bg-slate-900 dark:text-slate-100 [&.clinic-drawer]:mr-0 [&.clinic-drawer]:max-h-dvh [&.clinic-drawer]:min-h-dvh [&.clinic-drawer]:max-w-2xl">
         <div class="mb-3 flex items-center justify-between gap-3">
@@ -270,31 +269,6 @@
 
             </div>
 
-            @if (Route::has('demo.switch-role') && $canSimulateRoles)
-            <!-- Selector de Rol Demo en el pie de la barra lateral (Control Jerárquico) -->
-            <div class="border-t border-slate-100 dark:border-slate-800 p-3 bg-slate-50/50 dark:bg-slate-900/50 relative z-10 backdrop-blur-md">
-                <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-2.5 shadow-xs">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400 dark:text-slate-400 font-medium">Rol activo:</span>
-                        <x-badge tone="primary">{{ $currentRole }}</x-badge>
-                    </div>
-                    <form action="{{ route('demo.switch-role') }}" method="POST" class="mt-2">
-                        @csrf
-                        <select
-                            name="role"
-                            onchange="this.form.submit()"
-                            class="block w-full rounded-lg border-0 bg-slate-50 dark:bg-slate-900 px-2 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-200 dark:ring-slate-700 focus-ring cursor-pointer"
-                        >
-                            <option value="SUPER_ADMIN" @selected(!$simulacion)>Superadministración</option>
-                            @foreach($rolesSimulables as $rolDemo)
-                                @php($codigoRol = \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::nombre($rolDemo->nombre))
-                                <option value="{{ $codigoRol }}" @selected($simulacion?->getKey() === $rolDemo->getKey())>Simular {{ \App\Modulos\AdministracionSeguridad\Services\PermisosSistema::ROLES_SIMULABLES[$codigoRol] }}</option>
-                            @endforeach
-                        </select>
-                    </form>
-                </div>
-            </div>
-            @endif
         </aside>
 
         <!-- Área principal de trabajo -->
@@ -357,71 +331,29 @@
                         <i data-lucide="search" class="size-5"></i>
                     </button>
 
+                    <button type="button"
+                        @click="searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus())"
+                        class="focus-ring flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-300 sm:hidden"
+                        aria-label="Buscar en la clínica">
+                        <i data-lucide="search" class="size-5" aria-hidden="true"></i>
+                    </button>
+
                     <!-- Campana de notificaciones con badge dinámico y dropdown real -->
                     <div
                         class="relative"
-                        x-data="{
-                            open: false,
-                            notificaciones: [],
-                            total: 0,
-                            loading: false,
-                            async fetchNotificaciones() {
-                                this.loading = true;
-                                try {
-                                    const res = await fetch('{{ route('notificaciones.index') }}');
-                                    if (res.ok) {
-                                        const data = await res.json();
-                                        this.notificaciones = data.notificaciones || [];
-                                        this.total = data.total || 0;
-                                    }
-                                } catch (e) {
-                                    console.error('Error al cargar notificaciones:', e);
-                                } finally {
-                                    this.loading = false;
-                                    this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
-                                }
-                            },
-                            async clickNotificacion(item) {
-                                try {
-                                    await fetch(`/notificaciones/${item.id}/leer`, {
-                                        method: 'PATCH',
-                                        headers: {
-                                            'Content-Type': 'application/json',
-                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                        }
-                                    });
-                                    item.leida = true;
-                                    if (this.total > 0) this.total--;
-                                } catch (e) {
-                                    console.error(e);
-                                }
-                                window.dispatchEvent(new CustomEvent('petdiatria:navigate', { detail: item.url }));
-                            },
-                            async marcarTodas() {
-                                try {
-                                    const res = await fetch('{{ route('notificaciones.leer-todas') }}', {
-                                        method: 'POST',
-                                        headers: {
-                                            'Content-Type': 'application/json',
-                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                        }
-                                    });
-                                    if (res.ok) {
-                                        this.notificaciones.forEach(n => n.leida = true);
-                                        this.total = 0;
-                                    }
-                                } catch (e) {
-                                    console.error(e);
-                                }
-                            }
-                        }"
-                        x-init="fetchNotificaciones()"
+                        x-data="centroNotificaciones({
+                            index: @js(route('notificaciones.index')),
+                            leer: @js(route('notificaciones.leer', ['id' => '__id__'])),
+                            todas: @js(route('notificaciones.leer-todas')),
+                        })"
+                        @keydown.escape="open = false"
                     >
                         <button
                             type="button"
                             @click="open = !open; if(open) fetchNotificaciones()"
                             class="relative flex size-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors focus-ring"
                             aria-label="Notificaciones"
+                            :aria-expanded="open.toString()"
                         >
                             <svg class="size-5 text-slate-600 dark:text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -438,7 +370,7 @@
                             x-show="open"
                             @click.outside="open = false"
                             x-cloak
-                            class="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-88 max-w-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-pop z-50"
+                            class="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-88 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-pop z-50"
                             x-transition:enter="transition ease-out duration-150"
                             x-transition:enter-start="opacity-0 scale-95"
                             x-transition:enter-end="opacity-100 scale-100"
@@ -452,13 +384,17 @@
                                 ></span>
                             </div>
 
-                            <!-- Estado de carga con Skeleton (Mejora 6.3) -->
+                            <button type="button" @click="alternarSonido()" :aria-pressed="sonido.toString()"
+                                class="mt-2 rounded-lg px-2 py-2 text-xs font-semibold text-primary-700 dark:text-primary-300"
+                                x-text="sonido ? 'Silenciar avisos' : 'Activar sonido'"></button>
+                            <p x-show="error" role="status" class="px-2 py-1 text-xs text-rose-700 dark:text-rose-300">No se pudieron actualizar las notificaciones.</p>
+
                             <div x-show="loading && notificaciones.length === 0" class="py-3 px-2">
                                 <x-skeleton type="table-row" :lines="3" />
                             </div>
 
                             <!-- Sin notificaciones -->
-                            <div x-show="!loading && notificaciones.length === 0" class="py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+                            <div x-show="!loading && !error && notificaciones.length === 0" class="py-6 text-center text-xs text-slate-400 dark:text-slate-500">
                                 <i data-lucide="check-circle-2" class="size-6 mx-auto mb-1 text-emerald-500"></i>
                                 <p>Todo al día. Sin alertas pendientes.</p>
                             </div>
@@ -466,8 +402,9 @@
                             <!-- Lista de notificaciones -->
                             <div x-show="notificaciones.length > 0" class="mt-2 max-h-80 overflow-y-auto space-y-1 text-xs divide-y divide-slate-50 dark:divide-slate-800/40 pr-0.5">
                                 <template x-for="item in notificaciones" :key="item.id">
-                                    <div
-                                        @click="clickNotificacion(item)"
+                                    <a
+                                        :href="item.url"
+                                        @click.prevent="clickNotificacion(item)"
                                         class="flex items-start gap-2.5 p-2 rounded-xl transition-all cursor-pointer group"
                                         :class="item.leida ? 'opacity-55 hover:opacity-85 hover:bg-slate-50 dark:hover:bg-slate-800/40' : 'bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100/80 dark:hover:bg-slate-800/70'"
                                     >
@@ -484,6 +421,7 @@
                                             <template x-if="item.icono === 'alert-triangle'"><i data-lucide="alert-triangle" class="size-3.5"></i></template>
                                             <template x-if="item.icono === 'calendar'"><i data-lucide="calendar" class="size-3.5"></i></template>
                                             <template x-if="item.icono === 'bell-ring'"><i data-lucide="bell-ring" class="size-3.5"></i></template>
+                                            <template x-if="item.icono === 'messages-square'"><i data-lucide="messages-square" class="size-3.5"></i></template>
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center justify-between gap-1">
@@ -492,7 +430,7 @@
                                             </div>
                                             <p class="text-slate-500 dark:text-slate-400 text-[11px] leading-tight mt-0.5 line-clamp-2" x-text="item.detalle"></p>
                                         </div>
-                                    </div>
+                                    </a>
                                 </template>
                             </div>
 
@@ -545,7 +483,7 @@
                     <div class="relative" x-data="{ userMenuOpen: false }">
                         <button
                             type="button"
-                            @click="userMenuOpen = !userMenuOpen"
+                            @click="userMenuOpen = !userMenuOpen" aria-label="Menú de usuario" :aria-expanded="userMenuOpen"
                             class="flex items-center gap-3 rounded-xl p-1 text-left hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors focus-ring"
                         >
                             <!-- Avatar circular -->
@@ -580,6 +518,12 @@
                                 <p class="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">{{ $currentUser?->nombre_completo }}</p>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">@<span>{{ $currentUser?->nombre_usuario }}</span> · <span class="font-medium text-primary-600 dark:text-primary-400">{{ $currentRole }}</span></p>
                             </div>
+
+                            @if ($canSimulateRoles)
+                                <div class="border-b border-slate-200 p-3 dark:border-slate-800">
+                                    <x-selector-rol-demo :current-role="$currentRole" :simulacion="$simulacion" :roles-simulables="$rolesSimulables" />
+                                </div>
+                            @endif
 
                             <div class="py-1">
                                 <a href="{{ route('perfil.index') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
@@ -619,7 +563,7 @@
             </dialog>
 
             <!-- Contenido dinámico principal -->
-            <main data-clinic-page tabindex="-1" class="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 pb-28 lg:pb-6 apple-page-enter">
+            <main data-clinic-page tabindex="-1" class="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 !pb-[calc(7rem+env(safe-area-inset-bottom))] lg:!pb-6 apple-page-enter">
                 <div data-page-navigation>
                     @if (request()->routeIs('usuarios.index', 'usuarios.accesos', 'usuarios.auditoria', 'configuracion.index', 'configuracion.plantillas'))
                         <x-administracion-nav :usuario="$currentUser" />
@@ -638,7 +582,7 @@
     </div>
 
     <!-- Dock Flotante de Cristal Líquido estilo Apple (Móviles / Tablets pequeñas) -->
-    <nav data-clinic-nav="mobile" aria-label="Navegación Rápida Móvil" class="fixed bottom-3 inset-x-3 sm:inset-x-6 max-w-lg mx-auto ios-glass-dock rounded-2xl p-1.5 z-30 lg:hidden flex items-center justify-around shadow-2xl">
+    <nav data-clinic-nav="mobile" aria-label="Navegación Rápida Móvil" class="fixed bottom-[calc(.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-6 max-w-lg mx-auto ios-glass-dock rounded-2xl p-1.5 z-30 lg:hidden flex items-center justify-around shadow-2xl">
         <a
             href="{{ route('dashboard') }}"
             @if (request()->routeIs('dashboard')) aria-current="page" @endif

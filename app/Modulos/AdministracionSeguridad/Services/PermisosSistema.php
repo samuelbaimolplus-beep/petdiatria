@@ -45,8 +45,7 @@ class PermisosSistema
 
     public static function puedeSimular(?Usuario $usuario): bool
     {
-        return (app()->isLocal() || app()->runningUnitTests())
-            && $usuario?->estado === 'ACTIVO' && $usuario->esSuperAdministrador();
+        return $usuario?->estado === 'ACTIVO' && $usuario->esSuperAdministrador();
     }
 
     public static function rolesSimulables(): Collection

@@ -98,7 +98,6 @@
                     <p class="text-xs text-indigo-700">Paciente: <span class="font-medium">{{ $cita->paciente->nombre }}</span> · Agendada para: {{ \Carbon\Carbon::parse($cita->fecha_hora_inicio)->isoFormat('D MMM YYYY, HH:mm') }}</p>
                 </div>
             </div>
-            <input type="hidden" name="id_cita" value="{{ $cita->id_cita }}" form="formAtencion">
         </div>
     @endif
 
@@ -325,8 +324,8 @@
                 @endif
                 <div x-show="!idPromocion" class="space-y-3">
                 <template x-for="(row, index) in serviciosRows" :key="index">
-                    <div class="grid grid-cols-12 gap-3 items-center p-3 border border-slate-100 rounded-xl bg-slate-50/50">
-                        <div class="col-span-5">
+                    <div class="grid grid-cols-2 gap-3 items-center p-3 sm:grid-cols-12 border border-slate-100 rounded-xl bg-slate-50/50">
+                        <div class="col-span-2 min-w-0 sm:col-span-5">
                             <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Servicio *</label>
                             <select :disabled="!!idPromocion" :name="'servicios[' + index + '][id_servicio]'" x-model="row.id_servicio" @change="actualizarPrecio(index)" required class="w-full text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
                                 <option value="">Seleccione servicio...</option>
@@ -336,22 +335,22 @@
                             </select>
                         </div>
 
-                        <div class="col-span-2">
+                        <div class="min-w-0 sm:col-span-2">
                             <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Cant.</label>
                             <input type="number" :disabled="!!idPromocion" :name="'servicios[' + index + '][cantidad]'" x-model.number="row.cantidad" min="1" step="1" required class="w-full text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
                         </div>
 
-                        <div class="col-span-2">
+                        <div class="min-w-0 sm:col-span-2">
                             <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Precio Unit.</label>
                             <p class="font-mono text-xs font-semibold text-slate-800 py-1.5" x-text="'Bs. ' + (parseFloat(row.precio || 0)).toFixed(2)"></p>
                         </div>
 
-                        <div class="col-span-2">
+                        <div class="min-w-0 sm:col-span-2">
                             <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Descuento</label>
                             <input type="number" :disabled="!!idPromocion" :name="'servicios[' + index + '][descuento]'" x-model.number="row.descuento" min="0" step="0.01" class="w-full text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
                         </div>
 
-                        <div class="col-span-1 text-right pt-4">
+                        <div class="text-right sm:col-span-1 sm:pt-4">
                             <button type="button" @click="quitarServicio(index)" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-white" title="Quitar">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

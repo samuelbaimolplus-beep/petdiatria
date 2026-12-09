@@ -2,6 +2,7 @@
 
 namespace App\Modulos\Integraciones\Http\Controllers\Api;
 
+use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\Integraciones\Models\SolicitudCitaN8n;
 use App\Modulos\Integraciones\Services\ReservarCitaN8n;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
@@ -56,7 +57,12 @@ class RecepcionN8nController
 
     public static function autorizar(Request $request): void
     {
-        abort_unless($request->user()?->hasRole(['ADMIN', 'SUPER_ADMIN', 'RECEPCION'])
-            && $request->user()->canAccessModule('citas', 'write'), 403);
+        abort_unless(self::puedeGestionar($request->user()), 403);
+    }
+
+    public static function puedeGestionar(?Usuario $usuario): bool
+    {
+        return $usuario !== null && $usuario->hasRole(['ADMIN', 'SUPER_ADMIN', 'RECEPCION'])
+            && $usuario->canAccessModule('citas', 'write');
     }
 }

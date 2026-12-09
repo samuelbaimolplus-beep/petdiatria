@@ -51,9 +51,19 @@ class Cita extends Model
             : null;
     }
 
+    public function admiteCambiosAgenda(): bool
+    {
+        return in_array($this->estado, self::ESTADOS_PROGRAMADOS, true);
+    }
+
+    public function admiteAdmision(): bool
+    {
+        return in_array($this->estado, ['CONFIRMADA', 'EN_ATENCION'], true);
+    }
+
     public function admiteInasistencia(): bool
     {
-        return in_array($this->estado, self::ESTADOS_PROGRAMADOS, true)
+        return $this->admiteCambiosAgenda()
             && $this->fecha_hora_fin !== null
             && $this->fecha_hora_fin->lte(now());
     }

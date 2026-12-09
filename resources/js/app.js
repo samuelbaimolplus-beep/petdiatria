@@ -6,9 +6,9 @@ import { createIcons, icons } from 'lucide';
 import QRCode from 'qrcode';
 import horariosReserva from './horarios-reserva';
 import { initNavigation } from './ui/navigation';
+import centroNotificaciones from './ui/notificaciones';
 import initModalManager from './ui/modalManager';
 import reportesDinamicos from './reportes-dinamicos';
-import voiceAssistant from './ui/voiceAssistant';
 import registrarFiltroProfesionales from './ui/filtro-profesionales';
 
 window.Alpine = Alpine;
@@ -53,8 +53,8 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('configuracionBanios', configuracionBanios);
     registrarFiltroProfesionales(Alpine);
     Alpine.data('horariosReserva', horariosReserva);
+    Alpine.data('centroNotificaciones', centroNotificaciones);
     Alpine.data('reportesDinamicos', reportesDinamicos);
-    Alpine.data('voiceAssistant', voiceAssistant);
 
     // Toast global: el store expone window.dispatch
     Alpine.store('toast', {

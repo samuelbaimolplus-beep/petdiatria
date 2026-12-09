@@ -222,7 +222,9 @@ class AuthController extends Controller
         $user->update(['ultimo_acceso' => now()]);
         $this->registrarInicioSesion($user, $request);
 
-        return redirect()->intended(route('dashboard'));
+        $request->session()->forget('url.intended');
+
+        return redirect()->route('dashboard');
     }
 
     /**
@@ -336,7 +338,9 @@ class AuthController extends Controller
         $user->update(['ultimo_acceso' => now()]);
         $this->registrarInicioSesion($user, $request);
 
-        return redirect()->intended(route('dashboard'));
+        $request->session()->forget('url.intended');
+
+        return redirect()->route('dashboard');
     }
 
     /**

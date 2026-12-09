@@ -22,8 +22,10 @@
                 Citas pendientes
             </h2>
             @forelse ($solicitudes as $solicitud)
-                @php($persona = $solicitud->mascota?->propietario?->persona)
-                <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                @php
+                    $persona = $solicitud->mascota?->propietario?->persona;
+                @endphp
+                <div id="solicitud-{{ $solicitud->getKey() }}" class="scroll-mt-24 rounded-lg border border-slate-200 bg-white p-4 shadow-sm target:ring-2 target:ring-primary-500">
                     <p><strong>{{ $solicitud->mascota?->nombre }}</strong> · {{ $solicitud->servicio?->nombre }} · {{ $solicitud->inicio->format('d/m/Y g:i A') }}</p>
                     @if ($solicitud->inicio->lessThanOrEqualTo(now()))
                         <p class="font-semibold text-rose-700">Horario vencido. Coordina un nuevo horario con el propietario.</p>
@@ -64,8 +66,10 @@
                 @endif
             @endif
             @forelse ($contactos as $contacto)
-                @php($persona = $contacto->propietario?->persona)
-                <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                @php
+                    $persona = $contacto->propietario?->persona;
+                @endphp
+                <div id="contacto-{{ $contacto->getKey() }}" class="scroll-mt-24 rounded-lg border border-slate-200 bg-white p-4 shadow-sm target:ring-2 target:ring-primary-500">
                     <p><strong>{{ $persona?->nombre }} {{ $persona?->apellido1 }}</strong> · {{ $persona?->telefono ?: $persona?->email }}</p>
                     @if ($contacto->fecha_preferida)
                         <p>

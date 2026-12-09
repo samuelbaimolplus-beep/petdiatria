@@ -25,6 +25,8 @@ class Atencion extends Model
 {
     use HasFactory;
 
+    public const ESTADOS_EN_ESPERA = ['PENDIENTE', 'EN_ESPERA'];
+
     public const ESTADOS_TERMINADOS = ['FINALIZADA', 'COMPLETADA'];
 
     // EN_PROCESO se admite únicamente como alias histórico de EN_CURSO.
@@ -32,10 +34,13 @@ class Atencion extends Model
 
     protected function estado(): Attribute
     {
-        return Attribute::make(
-            get: fn ($value) => $value === 'EN_PROCESO' ? 'EN_CURSO' : $value,
-            set: fn ($value) => $value === 'EN_PROCESO' ? 'EN_CURSO' : $value,
-        );
+        $normalizar = static fn ($estado) => match ($estado) {
+            'EN_ESPERA' => 'PENDIENTE',
+            'EN_PROCESO' => 'EN_CURSO',
+            default => $estado,
+        };
+
+        return Attribute::make(get: $normalizar, set: $normalizar);
     }
 
     public function scopeEnCurso(Builder $query): Builder
@@ -46,6 +51,13 @@ class Atencion extends Model
     public function scopeTerminadas(Builder $query): Builder
     {
         return $query->whereIn('estado', self::ESTADOS_TERMINADOS);
+    }
+
+    public function scopeAsignadasA(Builder $query, int $profesional): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->whereHas('participaciones', fn (Builder $p) => $p->where('id_profesional', $profesional))
+            ->orWhereHas('cita', fn (Builder $c) => $c->where('id_profesional', $profesional)));
     }
 
     protected $table = 'atenciones';

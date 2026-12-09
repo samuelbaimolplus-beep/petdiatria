@@ -81,10 +81,8 @@ Route::post('/reenviar-otp', [PasswordResetController::class, 'resendOtp'])
     ->middleware('throttle:3,1')
     ->name('password.otp.resend');
 
-// Switcher de rol de prueba / demostraciÃ³n â€” SOLO disponible en entorno local o tests
-if (app()->isLocal() || app()->runningUnitTests()) {
-    Route::post('/demo/switch-role', [AuthController::class, 'switchDemoRole'])->middleware('auth')->name('demo.switch-role');
-}
+// La autorización del cambio de rol se verifica en el controlador.
+Route::post('/demo/switch-role', [AuthController::class, 'switchDemoRole'])->middleware('auth')->name('demo.switch-role');
 
 // Rutas protegidas del panel
 Route::middleware('auth')->group(function () {
