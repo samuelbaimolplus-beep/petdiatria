@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6" x-data="{
-    modalNuevaSuscripcion: @js(old('id_propietario') !== null || request()->filled('renovar') || request()->filled('replanificar'))
+    modalNuevaSuscripcion: @js(old('id_propietario') !== null || $renovacion || $propuestaAnterior || $nuevoPaquete)
 }">
     @include('catalogos.mensajes')
     <!-- Header -->
@@ -27,7 +27,7 @@
                 Volver a Paquetes
             </a>
             @endif
-            @if($puedeProponer)
+            @if($puedeProponer && $paquetesDisponibles->isNotEmpty())
             <button type="button" @click="modalNuevaSuscripcion = true" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs hover:shadow transition-all">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Registrar propuesta
@@ -35,6 +35,18 @@
             @endif
         </div>
     </div>
+
+    @if($puedeProponer && $paquetesDisponibles->isEmpty())
+        <div role="status" class="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p class="font-semibold">No hay planes de suscripción disponibles.</p>
+            <p>Para registrar una propuesta se necesita un plan semanal o quincenal con un servicio de baño activo.</p>
+            @if($puedeConfigurarPlan)
+                <a href="{{ route('paquetes.create', ['suscripcion' => 1]) }}" class="font-semibold underline">Configurar plan de suscripción</a>
+            @else
+                <p>Solicita a administración que habilite un plan.</p>
+            @endif
+        </div>
+    @endif
 
     <!-- Barra de Filtros -->
     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
@@ -46,7 +58,7 @@
             <div class="w-full md:w-56">
                 <select name="id_paquete" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
                     <option value="">Todos los Paquetes</option>
-                    @foreach($paquetesDisponibles as $pkg)
+                    @foreach($paquetesFiltro as $pkg)
                         <option value="{{ $pkg->id_paquete }}" {{ request('id_paquete') == $pkg->id_paquete ? 'selected' : '' }}>
                             {{ $pkg->nombre }}
                         </option>
@@ -186,7 +198,7 @@
         @endif
     </div>
 
-    @if($puedeProponer)
+    @if($puedeProponer && $paquetesDisponibles->isNotEmpty())
     <!-- Modal Nueva Suscripción -->
     <div x-show="modalNuevaSuscripcion" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;" x-cloak>
         <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity" @click="modalNuevaSuscripcion = false"></div>
@@ -202,7 +214,7 @@
                     $inicial = [
                         'propietario' => (string) old('id_propietario', ($propuestaAnterior ?? $renovacion)?->id_propietario),
                         'paciente' => (string) old('id_paciente', ($propuestaAnterior ?? $renovacion)?->id_paciente),
-                        'paquete' => (string) old('id_paquete', ($propuestaAnterior ?? $renovacion)?->id_paquete),
+                        'paquete' => (string) old('id_paquete', ($propuestaAnterior ?? $renovacion)?->id_paquete ?? $nuevoPaquete?->getKey()),
                         'inicio' => (string) old('inicio', $propuestaAnterior?->inicio_programado
                             ? str_replace(' ', 'T', substr($propuestaAnterior->inicio_programado, 0, 16)) : ''),
                         'agenda' => (object) old('agenda', []),
@@ -245,11 +257,14 @@
                             <a :href="mascota.ficha" class="underline">Abrir ficha de la mascota</a>
                         </p>
                     </template>
+                    @if($inicial['paquete'] !== '' && ! $paquetesDisponibles->has($inicial['paquete']))
+                        <p role="status" class="text-amber-800">El plan anterior ya no está disponible. Selecciona otro para continuar.</p>
+                    @endif
                     <label class="block">Paquete de baños
                         <select name="id_paquete" required x-model="paquete" @change="limpiarAgenda()">
                             <option value="">Seleccionar paquete</option>
                             @foreach($paquetesDisponibles as $pkg)
-                                <option value="{{ $pkg->getKey() }}">{{ $pkg->nombre }}</option>
+                                <option value="{{ $pkg->getKey() }}">{{ $pkg->nombre }} · {{ $planes[$pkg->getKey()]['sesiones'] }} sesiones</option>
                             @endforeach
                         </select>
                     </label>

@@ -74,9 +74,19 @@ class PaqueteWebController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $p = app(GestionPaquetes::class)->guardar($request->all());
+        $desdeSuscripciones = $request->boolean('desde_suscripciones');
+        if ($desdeSuscripciones) {
+            abort_unless(AccesoSuscripciones::configuraPaquetes($request->user(), 'write'), 403);
+            $request->validate(['tipo_paquete' => ['required']]);
+        }
 
-        return redirect()->route('paquetes.edit', $p->id_paquete)->with('success', 'Paquete guardado.');
+        $paquete = app(GestionPaquetes::class)->guardar($request->all());
+        if ($desdeSuscripciones && ProponerSuscripcion::ofertaDisponible($paquete) && AccesoSuscripciones::recepcion($request->user())) {
+            return redirect()->route('paquetes.suscripciones', ['nuevo_paquete' => $paquete->getKey()])
+                ->with('success', 'Plan guardado. Ya puedes seleccionarlo en una propuesta.');
+        }
+
+        return redirect()->route('paquetes.edit', $paquete)->with('success', 'Paquete guardado.');
     }
 
     /**
@@ -181,15 +191,12 @@ class PaqueteWebController extends Controller
         $paquetesDisponibles = collect();
         if ($imp01) {
             $paquetesDisponibles = Paquete::with('detallePaquetes.servicio.tarifasEspecie')
-                ->where('estado', 'ACTIVO')->where('es_promocion', false)->whereNotNull('tipo_paquete')
-                ->orderBy('nombre')->get()->filter(function (Paquete $paquete) {
-                    $detalle = $paquete->detallePaquetes->first();
-
-                    return $paquete->detallePaquetes->count() === 1 && $detalle?->servicio?->es_banio
-                        && $detalle->servicio->estado === 'ACTIVO'
-                        && (int) $detalle->cantidad_incluida === (PrecioPaqueteBanios::MODALIDADES[$paquete->tipo_paquete]['sesiones'] ?? 0);
-                });
+                ->where('estado', 'ACTIVO')->whereNotNull('tipo_paquete')->orderBy('nombre')->get()
+                ->filter(fn (Paquete $paquete) => ProponerSuscripcion::ofertaDisponible($paquete) !== null)
+                ->keyBy('id_paquete');
         }
+        $paquetesFiltro = Paquete::where(fn ($q) => $q->whereHas('suscripciones')
+            ->orWhereIn('id_paquete', $paquetesDisponibles->keys()))->orderBy('nombre')->get(['id_paquete', 'nombre']);
         $pacientes = $puedeProponer
             ? Paciente::with(['propietario.persona', 'raza.especie', 'especieSinRaza'])->whereHas('propietario.persona')->orderBy('nombre')->get()
             : collect();
@@ -221,9 +228,12 @@ class PaqueteWebController extends Controller
         $propuestaAnterior = $puedeProponer && $request->filled('replanificar')
             ? Suscripcion::where('arquitectura_imp01', true)->where('estado', 'PENDIENTE_PAGO')
                 ->whereNull('fecha_pago')->findOrFail($request->integer('replanificar')) : null;
+        $nuevoPaquete = $puedeProponer ? $paquetesDisponibles->get($request->integer('nuevo_paquete')) : null;
+        $puedeConfigurarPlan = $imp01 && AccesoSuscripciones::configuraPaquetes($request->user(), 'write');
 
         return view('paquetes.suscripciones', compact(
-            'suscripciones', 'paquetesDisponibles', 'propietarios', 'planes', 'puedeProponer', 'admin', 'renovacion', 'propuestaAnterior'
+            'suscripciones', 'paquetesDisponibles', 'paquetesFiltro', 'propietarios', 'planes', 'puedeProponer', 'admin',
+            'renovacion', 'propuestaAnterior', 'nuevoPaquete', 'puedeConfigurarPlan'
         ));
     }
 

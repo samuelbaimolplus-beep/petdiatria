@@ -127,17 +127,23 @@ class ProponerSuscripcion
         ])->validate();
     }
 
-    private function oferta(Paquete $paquete): array
+    public static function ofertaDisponible(Paquete $paquete): ?array
     {
         $modalidad = PrecioPaqueteBanios::MODALIDADES[$paquete->tipo_paquete] ?? null;
         $detalle = $paquete->detallePaquetes->count() === 1 ? $paquete->detallePaquetes->first() : null;
         if (! $modalidad || $paquete->estado !== 'ACTIVO' || $paquete->es_promocion
             || ! $detalle?->servicio?->es_banio || $detalle->servicio->estado !== 'ACTIVO'
             || (int) $detalle->cantidad_incluida !== $modalidad['sesiones']) {
-            throw ValidationException::withMessages(['id_paquete' => 'Seleccione un paquete de baños disponible.']);
+            return null;
         }
 
         return [$detalle->servicio, $modalidad];
+    }
+
+    private function oferta(Paquete $paquete): array
+    {
+        return self::ofertaDisponible($paquete)
+            ?? throw ValidationException::withMessages(['id_paquete' => 'Seleccione un plan semanal o quincenal con un servicio de baño activo.']);
     }
 
     private function planificar(array $datos, Paciente $paciente, int $servicio, array $modalidad, Carbon $inicio, string $fin): array

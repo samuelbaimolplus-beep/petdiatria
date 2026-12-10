@@ -9,19 +9,28 @@ $tarifasBanios = $servicios->filter(fn ($s) => $s->es_banio)->mapWithKeys(fn ($s
     $s->getKey() => \App\Modulos\ServiciosEspeciales\Services\PrecioPaqueteBanios::tarifas($s),
 ]);
 $especies = \App\Modulos\ClientesMascotas\Models\Especie::orderBy('nombre')->get();
+$crearPlan = $crear && $configuraBanios && (request()->boolean('suscripcion') || old('desde_suscripciones'));
 $modalidad = old('tipo_paquete', $paquete?->tipo_paquete);
 $descuento = old('descuento_porcentaje', $paquete?->descuento_porcentaje ?? '0');
 @endphp
-<div class="catalogo-revision max-w-4xl mx-auto space-y-5">@include('catalogos.mensajes')<a href="{{ route('paquetes.index') }}">← Volver a paquetes</a><h1>{{ $crear?'Registrar paquete':$paquete->nombre }} <x-cu-marker code="CU25" /></h1>
+<div class="catalogo-revision max-w-4xl mx-auto space-y-5">@include('catalogos.mensajes')<a href="{{ route('paquetes.index') }}">← Volver a paquetes</a><h1>{{ $crear ? ($crearPlan ? 'Configurar plan de suscripción' : 'Registrar paquete') : $paquete->nombre }} <x-cu-marker code="CU25" /></h1>
 <form method="POST" action="{{ $crear?route('paquetes.store'):route('paquetes.update',$paquete->id_paquete) }}" class="panel space-y-4" x-data="configuracionBanios(@js($seleccion), @js($modalidad), @js($descuento), @js($tarifasBanios), @js(\App\Modulos\ServiciosEspeciales\Services\PrecioPaqueteBanios::MODALIDADES))">@csrf @unless($crear)@method('PUT')@endunless
+@if($crearPlan)
+    <input type="hidden" name="desde_suscripciones" value="1">
+@endif
 <fieldset @disabled(!$canEdit) class="space-y-4"><div class="grid gap-3 sm:grid-cols-2"><div><label>Nombre *</label><input name="nombre" required maxlength="100" value="{{ old('nombre',$paquete?->nombre) }}"></div><div x-show="!modalidad"><label>Costo del paquete (Bs) *</label><input name="precio" type="number" min="0" step="0.01" :required="!modalidad" :disabled="!!modalidad" value="{{ old('precio',$paquete?->precio) }}"></div><div><label>Estado</label><select name="estado">@foreach(['ACTIVO','INACTIVO'] as $e)<option @selected(old('estado',$paquete?->estado ?? 'ACTIVO')===$e)>{{ $e }}</option>@endforeach</select></div><div><label>Descripción</label><textarea name="descripcion" maxlength="2000">{{ old('descripcion',$paquete?->descripcion) }}</textarea></div></div>
 @if($configuraBanios)
 <label>Tipo de paquete
-    <select name="tipo_paquete" x-model="modalidad" @change="cambiarModalidad()">
-        @unless($paquete?->tipo_paquete)<option value="">Paquete de servicios</option>@endunless
+    <select name="tipo_paquete" x-model="modalidad" @change="cambiarModalidad()" @if($crearPlan) required @endif>
+        @if($crearPlan)
+            <option value="">Selecciona una modalidad de baños</option>
+        @elseif(!$paquete?->tipo_paquete)
+            <option value="">Paquete de servicios</option>
+        @endif
         <option value="BANIOS_SEMANAL">Baños semanales · 4 sesiones</option>
         <option value="BANIOS_QUINCENAL">Baños quincenales · 2 sesiones</option>
     </select>
+    <small>Los planes semanales y quincenales aparecen en las propuestas cuando incluyen un baño activo.</small>
 </label>
 @endif
 <fieldset class="grid gap-3 sm:grid-cols-2" x-show="!modalidad" :disabled="!!modalidad">

@@ -10,6 +10,7 @@ use App\Modulos\AgendaAtencion\Services\DuracionCita;
 use App\Modulos\CajaPagos\Models\MetodoPago;
 use App\Modulos\CajaPagos\Services\ControlCaja;
 use App\Modulos\CajaPagos\Services\Moneda;
+use App\Modulos\CajaPagos\Services\SesionesCaja;
 use App\Modulos\ClientesMascotas\Models\Paciente;
 use App\Modulos\ServiciosEspeciales\Models\Suscripcion;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
@@ -74,6 +75,9 @@ class ContratarSuscripcion
             if ($metodos->count() !== count($medios) || $metodos->contains(fn ($m) => $m->estado !== 'ACTIVO' || str_contains(strtoupper($m->nombre), 'PAYPAL'))) {
                 throw ValidationException::withMessages(['medios' => 'Seleccione medios activos de pago presencial.']);
             }
+            $datosCaja = app(SesionesCaja::class)->datosMovimiento(
+                $metodos->contains(fn (MetodoPago $metodo) => SesionesCaja::efectivo($metodo->nombre)),
+            );
             $sesiones = $this->sesiones($s);
             $condiciones = json_decode($registro->condiciones, true, flags: JSON_THROW_ON_ERROR);
             abort_unless(in_array($sesiones->count(), [2, 4], true)
@@ -126,7 +130,7 @@ class ContratarSuscripcion
             $pago = DB::table('pagos')->insertGetId([
                 'id_cuenta' => $cuenta->getKey(), 'fecha_hora' => $ahora, 'concepto' => $concepto,
                 'estado' => 'COMPLETADO', 'es_anticipo' => false, 'id_persona_pagador' => $pagador,
-            ], 'id_pago');
+            ] + $datosCaja, 'id_pago');
             foreach ($medios as $medio) {
                 DB::table('detalle_pagos')->insert($medio + ['id_pago' => $pago]);
             }
