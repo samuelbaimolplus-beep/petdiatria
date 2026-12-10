@@ -11,6 +11,9 @@
         @if (\App\Modulos\Reportes\Services\ReporteInventario::permitido(auth()->user()))
             <a href="{{ route('reportes.inventario') }}" class="rounded-lg border px-3 py-2">Stock bajo y próximos vencimientos</a>
         @endif
+        @if (auth()->user()->canAccessModule('caja') && \App\Modulos\CajaPagos\Services\SesionesCaja::disponible())
+            <a href="{{ route('caja.sesion') }}" class="rounded-lg border px-3 py-2">Arqueos y cierres de caja</a>
+        @endif
     </div>
     <div class="grid gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(0,3fr)]">
         <div class="space-y-4">

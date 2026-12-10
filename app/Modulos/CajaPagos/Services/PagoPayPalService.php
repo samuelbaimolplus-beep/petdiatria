@@ -195,7 +195,7 @@ class PagoPayPalService
                 'fecha_hora' => now(),
                 'estado' => 'COMPLETADO',
                 'observaciones' => 'PRUEBA PAYPAL SANDBOX — dinero ficticio. '.$locked->observaciones,
-            ]);
+            ] + app(SesionesCaja::class)->datosMovimiento(false));
             DetallePago::create([
                 'id_pago' => $pago->id_pago, 'id_metodo_pago' => $metodo->id_metodo_pago,
                 'monto' => $locked->monto_bob, 'referencia' => 'SANDBOX:'.$captureId,

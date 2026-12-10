@@ -56,6 +56,10 @@ class CierrePeriodo
         }
         $pagos = Pago::with('detallePagos.metodoPago')->whereNull('id_cierre')->where(fn ($q) => $q->whereNull('estado')->orWhere('estado', '!=', 'ANULADO'))->where('fecha_hora', '>=', $desde)->where('fecha_hora', '<', $hasta)->orderBy('id_pago')->get();
         $egresos = EgresoCaja::whereNull('id_cierre')->where('fecha_hora', '>=', $desde)->where('fecha_hora', '<', $hasta)->orderBy('id_egreso')->get();
+        if (SesionesCaja::disponible()) {
+            $pagos = $pagos->whereNull('id_sesion_caja')->values();
+            $egresos = $egresos->whereNull('id_sesion_caja')->values();
+        }
         $metodos = [];
         $efectivo = 0;
         $ingresos = 0;
@@ -67,7 +71,7 @@ class CierrePeriodo
                 $metodos[$id] ??= ['id_metodo_pago' => $id, 'metodo' => $nombre, 'centavos' => 0];
                 $metodos[$id]['centavos'] += $monto;
                 $ingresos += $monto;
-                if (str_contains(strtoupper($nombre), 'EFECTIVO')) {
+                if (SesionesCaja::efectivo($nombre)) {
                     $efectivo += $monto;
                 }
             }
@@ -85,7 +89,7 @@ class CierrePeriodo
 
         return app(ControlCaja::class)->ejecutar(function () use ($v, $usuario) {
             $r = $this->resumen($v);
-            if (CierreCaja::whereNotNull('periodo_desde')->where('periodo_desde', '<', $r['hasta'])->where('periodo_hasta', '>', $r['desde'])->exists()) {
+            if (CierreCaja::when(SesionesCaja::disponible(), fn ($q) => $q->whereNull('id_sesion_caja'))->whereNotNull('periodo_desde')->where('periodo_desde', '<', $r['hasta'])->where('periodo_hasta', '>', $r['desde'])->exists()) {
                 throw ValidationException::withMessages(['desde' => 'El período se superpone con un cierre existente.']);
             }
             if ($r['pagos']->isEmpty() && $r['egresos']->isEmpty()) {

@@ -3,6 +3,8 @@
 namespace App\Modulos\CajaPagos\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Modulos\CajaPagos\Services\ControlCaja;
+use App\Modulos\CajaPagos\Services\SesionesCaja;
 use App\Modulos\CajaPagos\Http\Resources\PagoResource;
 use App\Modulos\CajaPagos\Models\Pago;
 use Illuminate\Http\JsonResponse;
@@ -72,7 +74,11 @@ class PagoController extends Controller
 
         unset($validated['id_cierre']);
 
-        $pago->update($validated);
+        app(ControlCaja::class)->ejecutar(function () use ($pago, $validated): void {
+            $movimiento = $pago->fresh();
+            abort_if($movimiento->id_cierre || $movimiento->id_sesion_caja, 422, 'Los movimientos vinculados a caja conservan su historial.');
+            $pago->update($validated);
+        });
 
         return new PagoResource($pago);
     }

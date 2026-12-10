@@ -296,6 +296,9 @@ Route::middleware('auth')->group(function () {
             ->whereUuid('intento')->middleware('throttle:3,1')->name('paypal.email');
         Route::post('/paypal/{intento}/consultar', [PayPalWebController::class, 'sync'])
             ->whereUuid('intento')->middleware('throttle:10,1')->name('paypal.sync');
+        Route::get('/sesion', [\App\Modulos\CajaPagos\Http\Controllers\Web\SesionCajaController::class, 'index'])->name('sesion');
+        Route::post('/sesion/abrir', [\App\Modulos\CajaPagos\Http\Controllers\Web\SesionCajaController::class, 'abrir'])->name('sesion.abrir');
+        Route::post('/sesion/{id}/cerrar', [\App\Modulos\CajaPagos\Http\Controllers\Web\SesionCajaController::class, 'cerrar'])->whereNumber('id')->name('sesion.cerrar');
         Route::get('/cierre', [CajaWebController::class, 'cierreForm'])->name('cierre');
         Route::get('/cierres/{id}', [CajaWebController::class, 'verCierre'])->whereNumber('id')->name('cierre.show');
         Route::post('/cierre', [CajaWebController::class, 'procesarCierre'])->name('cierre.store');

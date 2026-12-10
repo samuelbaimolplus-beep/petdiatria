@@ -20,9 +20,15 @@ class CierreCaja extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'id_sesion_caja', 'diferencia', 'justificacion_diferencia',
         'id_cierre', 'id_usuario', 'fecha_hora_apertura', 'fecha_hora_cierre',
         'total_registrado', 'observaciones', 'periodo_desde', 'periodo_hasta', 'total_ingresos', 'total_egresos', 'efectivo_esperado', 'efectivo_contado', 'huella',
     ];
+
+    public function sesion(): BelongsTo
+    {
+        return $this->belongsTo(SesionCaja::class, 'id_sesion_caja');
+    }
 
     public function usuario(): BelongsTo
     {

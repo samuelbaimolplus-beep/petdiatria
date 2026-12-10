@@ -3,6 +3,8 @@
 namespace App\Modulos\CajaPagos\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Modulos\CajaPagos\Services\ControlCaja;
+use App\Modulos\CajaPagos\Services\SesionesCaja;
 use App\Modulos\CajaPagos\Http\Resources\DevolucionPagoResource;
 use App\Modulos\CajaPagos\Models\DevolucionPago;
 use Illuminate\Http\JsonResponse;
@@ -47,7 +49,20 @@ class DevolucionPagoController extends Controller
             'estado' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $devolucionPago = DevolucionPago::create($validated);
+        $devolucionPago = app(ControlCaja::class)->ejecutar(function () use ($request, $validated) {
+            if (! SesionesCaja::disponible() || ! \App\Modulos\CajaPagos\Models\SesionCaja::exists()) {
+                return DevolucionPago::create($validated);
+            }
+            $pago = \App\Modulos\CajaPagos\Models\Pago::with('detallePagos.metodoPago')->findOrFail($validated['id_pago']);
+            $metodos = $pago->detallePagos->map(fn ($p) => SesionesCaja::efectivo($p->metodoPago?->nombre))->unique();
+            $monto = \App\Modulos\CajaPagos\Services\Moneda::centavos($validated['monto'] ?? 0);
+            $previo = \App\Modulos\CajaPagos\Services\Moneda::centavos((string) $pago->devoluciones()->sum('monto'));
+            abort_unless($metodos->count() === 1 && $monto > 0 && $monto + $previo <= round($pago->monto_total * 100)
+                && $pago->estado !== 'ANULADO', 422, 'La devolución supera el saldo o requiere conciliar métodos distintos.');
+            return DevolucionPago::create([
+                'id_usuario' => $request->user()->getKey(), 'fecha_hora' => now(), 'estado' => 'COMPLETADO',
+            ] + app(SesionesCaja::class)->datosMovimiento($metodos->first()) + $validated);
+        });
 
         return new DevolucionPagoResource($devolucionPago);
     }
@@ -66,7 +81,11 @@ class DevolucionPagoController extends Controller
             'estado' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $devolucionPago->update($validated);
+        app(ControlCaja::class)->ejecutar(function () use ($devolucionPago, $validated): void {
+            $movimiento = $devolucionPago->fresh();
+            abort_if($movimiento->id_cierre || $movimiento->id_sesion_caja, 422, 'Los movimientos vinculados a caja conservan su historial.');
+            $devolucionPago->update($validated);
+        });
 
         return new DevolucionPagoResource($devolucionPago);
     }
@@ -76,7 +95,11 @@ class DevolucionPagoController extends Controller
      */
     public function destroy(DevolucionPago $devolucionPago): JsonResponse
     {
-        $devolucionPago->delete();
+        app(ControlCaja::class)->ejecutar(function () use ($devolucionPago): void {
+            $movimiento = $devolucionPago->fresh();
+            abort_if($movimiento->id_cierre || $movimiento->id_sesion_caja, 422, 'Los movimientos vinculados a caja conservan su historial.');
+            $devolucionPago->delete();
+        });
 
         return response()->json(['message' => 'Devolucion pago eliminado']);
     }

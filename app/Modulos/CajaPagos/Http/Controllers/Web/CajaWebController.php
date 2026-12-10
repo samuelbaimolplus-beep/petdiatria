@@ -19,6 +19,7 @@ use App\Modulos\CajaPagos\Models\PagoAtencion;
 use App\Modulos\CajaPagos\Models\PagoPayPal;
 use App\Modulos\CajaPagos\Services\CierrePeriodo;
 use App\Modulos\CajaPagos\Services\ControlCaja;
+use App\Modulos\CajaPagos\Services\SesionesCaja;
 use App\Modulos\CajaPagos\Services\DescuentoManual;
 use App\Modulos\CajaPagos\Services\Moneda;
 use App\Modulos\CajaPagos\Services\PayPalClient;
@@ -268,7 +269,9 @@ class CajaWebController extends Controller
             }
             $cuenta = Cuenta::firstOrCreate(['id_propietario' => $idPropietario], ['fecha_apertura' => now()->toDateString(), 'estado' => 'ACTIVA']);
             $concepto = $v['concepto'] ?? $cargo?->concepto ?? "Cobro de atención #{$atencion->id_atencion}";
-            $pago = Pago::create(['id_cuenta' => $cuenta->id_cuenta, 'es_anticipo' => (bool) ($v['es_anticipo'] ?? false), 'fecha_hora' => now(), 'estado' => 'COMPLETADO', 'concepto' => $concepto, 'observaciones' => $v['observaciones'] ?? $concepto, 'clave_operacion' => $clave, 'operacion_huella' => $huella]);
+            $efectivo = MetodoPago::whereKey(array_keys($partes))->pluck('nombre')->contains(fn ($nombre) => SesionesCaja::efectivo($nombre));
+            $sesion = app(SesionesCaja::class)->datosMovimiento($efectivo);
+            $pago = Pago::create(['id_cuenta' => $cuenta->id_cuenta, 'es_anticipo' => (bool) ($v['es_anticipo'] ?? false), 'fecha_hora' => now(), 'estado' => 'COMPLETADO', 'concepto' => $concepto, 'observaciones' => $v['observaciones'] ?? $concepto, 'clave_operacion' => $clave, 'operacion_huella' => $huella] + $sesion);
             foreach ($partes as $idMetodo => $importe) {
                 DetallePago::create(['id_pago' => $pago->id_pago, 'id_metodo_pago' => $idMetodo, 'monto' => Moneda::decimal($importe), 'referencia' => $v['referencia'] ?? null]);
             }
@@ -314,7 +317,7 @@ class CajaWebController extends Controller
             'categoria' => $validated['categoria'],
             'comprobante' => $validated['comprobante'] ?? null,
             'fecha_hora' => now(),
-        ]));
+        ] + app(SesionesCaja::class)->datosMovimiento(true)));
 
         AuditService::log('EGRESO_CAJA', 'CAJA', [
             'id_egreso' => $egreso->id_egreso,
@@ -344,7 +347,7 @@ class CajaWebController extends Controller
     {
         app(CierrePeriodo::class)->autorizar(Auth::user());
 
-        $datos = ['cierre' => CierreCaja::with('usuario.persona', 'pagos.detallePagos.metodoPago', 'egresos')->findOrFail($id), 'metodos' => DB::table('cierre_metodos')->where('id_cierre', $id)->get()];
+        $datos = ['cierre' => CierreCaja::with('sesion.responsable.persona', 'sesion.devoluciones', 'usuario.persona', 'pagos.detallePagos.metodoPago', 'egresos')->findOrFail($id), 'metodos' => DB::table('cierre_metodos')->where('id_cierre', $id)->get()];
         if (request()->has('formato')) {
             $formato = request()->query('formato');
             abort_unless(is_string($formato) && isset(\App\Support\Descargas::DOCUMENTOS[$formato]), 404);
@@ -419,6 +422,9 @@ class CajaWebController extends Controller
             }
             $montoTotal = $lockedPago->monto_total;
 
+            $efectivo = $lockedPago->detallePagos()->with('metodoPago')->get()
+                ->contains(fn ($p) => SesionesCaja::efectivo($p->metodoPago?->nombre));
+            $sesion = app(SesionesCaja::class)->datosMovimiento($efectivo);
             DevolucionPago::create([
                 'id_pago' => $lockedPago->id_pago,
                 'id_usuario' => $currentUser->id_usuario,
@@ -426,7 +432,7 @@ class CajaWebController extends Controller
                 'monto' => $montoTotal,
                 'motivo' => $validated['motivo'],
                 'estado' => 'ANULADO',
-            ]);
+            ] + $sesion);
 
             $lockedPago->update([
                 'estado' => 'ANULADO',

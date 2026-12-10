@@ -19,6 +19,7 @@ class DevolucionPago extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'id_sesion_caja',
         'id_devolucion', 'id_pago', 'id_usuario', 'fecha_hora', 'monto', 'motivo', 'estado',
     ];
 

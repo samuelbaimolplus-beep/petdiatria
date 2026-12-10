@@ -3,6 +3,8 @@
 namespace App\Modulos\CajaPagos\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Modulos\CajaPagos\Services\ControlCaja;
+use App\Modulos\CajaPagos\Services\SesionesCaja;
 use App\Modulos\CajaPagos\Http\Resources\EgresoCajaResource;
 use App\Modulos\CajaPagos\Models\EgresoCaja;
 use Illuminate\Http\JsonResponse;
@@ -52,7 +54,9 @@ class EgresoCajaController extends Controller
             $validated['fecha_hora'] = now();
         }
 
-        $egreso = EgresoCaja::create($validated);
+        $egreso = app(ControlCaja::class)->ejecutar(fn () => EgresoCaja::create(
+            app(SesionesCaja::class)->datosMovimiento(true) + $validated
+        ));
 
         return new EgresoCajaResource($egreso);
     }
@@ -72,7 +76,11 @@ class EgresoCajaController extends Controller
             'fecha_hora' => ['sometimes', 'date'],
         ]);
 
-        $egresoCaja->update($validated);
+        app(ControlCaja::class)->ejecutar(function () use ($egresoCaja, $validated): void {
+            $movimiento = $egresoCaja->fresh();
+            abort_if($movimiento->id_cierre || $movimiento->id_sesion_caja, 422, 'Los movimientos vinculados a caja conservan su historial.');
+            $egresoCaja->update($validated);
+        });
 
         return new EgresoCajaResource($egresoCaja);
     }
@@ -82,7 +90,11 @@ class EgresoCajaController extends Controller
      */
     public function destroy(EgresoCaja $egresoCaja): JsonResponse
     {
-        $egresoCaja->delete();
+        app(ControlCaja::class)->ejecutar(function () use ($egresoCaja): void {
+            $movimiento = $egresoCaja->fresh();
+            abort_if($movimiento->id_cierre || $movimiento->id_sesion_caja, 422, 'Los movimientos vinculados a caja conservan su historial.');
+            $egresoCaja->delete();
+        });
 
         return response()->json([
             'message' => 'Egreso de caja eliminado correctamente.',

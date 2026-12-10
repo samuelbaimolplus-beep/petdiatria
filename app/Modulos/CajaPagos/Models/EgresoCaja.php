@@ -17,6 +17,7 @@ class EgresoCaja extends Model
     protected $primaryKey = 'id_egreso';
 
     protected $fillable = [
+        'id_sesion_caja',
         'id_cierre',
         'id_usuario',
         'monto',

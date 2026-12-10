@@ -30,6 +30,7 @@ class Pago extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'id_sesion_caja',
         'id_pago', 'id_cuenta', 'id_cierre', 'fecha_hora', 'estado', 'observaciones', 'clave_operacion', 'operacion_huella', 'concepto', 'es_anticipo',
     ];
 

@@ -3,6 +3,8 @@
 @section('title', 'Caja y Cobros — La Petdiatría')
 
 @section('content')
+    <x-estado-sesion-caja />
+
     <div class="space-y-6" x-data="{
         anularModalOpen: false,
         reciboModalOpen: false,

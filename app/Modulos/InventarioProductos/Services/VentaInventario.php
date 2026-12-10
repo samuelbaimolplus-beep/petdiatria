@@ -11,6 +11,7 @@ use App\Modulos\CajaPagos\Models\PagoVenta;
 use App\Modulos\CajaPagos\Services\ControlCaja;
 use App\Modulos\CajaPagos\Services\DescuentoManual;
 use App\Modulos\CajaPagos\Services\Moneda;
+use App\Modulos\CajaPagos\Services\SesionesCaja;
 use App\Modulos\InventarioProductos\Models\DetalleVenta;
 use App\Modulos\InventarioProductos\Models\Venta;
 use Illuminate\Support\Facades\Auth;
@@ -41,6 +42,7 @@ class VentaInventario
             if ($metodo->estado !== 'ACTIVO' || str_contains(strtoupper($metodo->nombre), 'PAYPAL')) {
                 throw ValidationException::withMessages(['id_metodo_pago' => 'Seleccione un método manual activo. PayPal se confirma por su flujo de atenciones.']);
             }
+            $sesion = app(SesionesCaja::class)->datosMovimiento(SesionesCaja::efectivo($metodo->nombre));
             $productos = app(Existencias::class)->bloquear(array_column($v['items'], 'id_producto'));
             $totales = [];
             $cantidades = [];
@@ -74,7 +76,7 @@ class VentaInventario
                 app(Existencias::class)->salida($p, Moneda::centavos($i['cantidad']), null, 'VENTA', ['id_detalle_venta' => $detalle->id_detalle_venta, 'id_operacion' => $op]);
             }
             $cuenta = empty($v['id_propietario']) ? null : Cuenta::firstOrCreate(['id_propietario' => $v['id_propietario']], ['fecha_apertura' => today(), 'estado' => 'ACTIVA']);
-            $pago = Pago::create(['id_cuenta' => $cuenta?->id_cuenta, 'fecha_hora' => now(), 'estado' => 'COMPLETADO', 'concepto' => 'Venta Pet Shop #'.$venta->id_venta, 'observaciones' => 'Venta Pet Shop #'.$venta->id_venta]);
+            $pago = Pago::create(['id_cuenta' => $cuenta?->id_cuenta, 'fecha_hora' => now(), 'estado' => 'COMPLETADO', 'concepto' => 'Venta Pet Shop #'.$venta->id_venta, 'observaciones' => 'Venta Pet Shop #'.$venta->id_venta] + $sesion);
             DetallePago::create(['id_pago' => $pago->id_pago, 'id_metodo_pago' => $metodo->id_metodo_pago, 'monto' => Moneda::decimal($total)]);
             PagoVenta::create(['id_pago' => $pago->id_pago, 'id_venta' => $venta->id_venta, 'monto_aplicado' => Moneda::decimal($total)]);
             AuditService::log('CONFIRMAR_VENTA', 'PETSHOP', ['total' => $venta->total, 'operacion' => $op], $venta);

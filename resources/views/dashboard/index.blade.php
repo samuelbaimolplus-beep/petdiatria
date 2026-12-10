@@ -2,6 +2,8 @@
 @section('title', 'Dashboard — La Petdiatría')
 
 @section('content')
+    <x-estado-sesion-caja />
+
 <div class="pet-page-shell space-y-6">
     <header class="flex flex-wrap items-baseline justify-between gap-2">
         <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Dashboard</h1>

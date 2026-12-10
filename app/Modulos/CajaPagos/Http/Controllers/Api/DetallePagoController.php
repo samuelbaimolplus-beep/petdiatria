@@ -3,6 +3,8 @@
 namespace App\Modulos\CajaPagos\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Modulos\CajaPagos\Services\ControlCaja;
+use App\Modulos\CajaPagos\Services\SesionesCaja;
 use App\Modulos\CajaPagos\Http\Resources\DetallePagoResource;
 use App\Modulos\CajaPagos\Models\DetallePago;
 use Illuminate\Http\JsonResponse;
@@ -45,7 +47,13 @@ class DetallePagoController extends Controller
             'referencia' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $detallePago = DetallePago::create($validated);
+        $detallePago = app(ControlCaja::class)->ejecutar(function () use ($validated) {
+            $pago = \App\Modulos\CajaPagos\Models\Pago::findOrFail($validated['id_pago']);
+            $metodo = \App\Modulos\CajaPagos\Models\MetodoPago::findOrFail($validated['id_metodo_pago']);
+            app(SesionesCaja::class)->vincularDetalle($pago, SesionesCaja::efectivo($metodo->nombre));
+
+            return DetallePago::create($validated);
+        });
 
         return new DetallePagoResource($detallePago);
     }
@@ -62,7 +70,14 @@ class DetallePagoController extends Controller
             'referencia' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $detallePago->update($validated);
+        app(ControlCaja::class)->ejecutar(function () use ($detallePago, $validated): void {
+            $movimiento = $detallePago->pago()->firstOrFail();
+            abort_if($movimiento->id_cierre || $movimiento->id_sesion_caja, 422, 'Los movimientos vinculados a caja conservan su historial.');
+            if (SesionesCaja::disponible() && \App\Modulos\CajaPagos\Models\SesionCaja::exists()) {
+                abort(422, 'Las correcciones de pagos se registran mediante operaciones de caja.');
+            }
+            $detallePago->update($validated);
+        });
 
         return new DetallePagoResource($detallePago);
     }
@@ -72,7 +87,11 @@ class DetallePagoController extends Controller
      */
     public function destroy(DetallePago $detallePago): JsonResponse
     {
-        $detallePago->delete();
+        app(ControlCaja::class)->ejecutar(function () use ($detallePago): void {
+            $movimiento = $detallePago->pago()->firstOrFail();
+            abort_if($movimiento->id_cierre || $movimiento->id_sesion_caja, 422, 'Los movimientos vinculados a caja conservan su historial.');
+            $detallePago->delete();
+        });
 
         return response()->json(['message' => 'Detalle pago eliminado']);
     }
