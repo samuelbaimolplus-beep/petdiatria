@@ -72,7 +72,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="id_proveedor" class="block text-xs font-semibold text-slate-700 mb-1">Proveedor <span class="text-rose-500">*</span></label>
-                    <select
+                    <select x-buscable data-buscar-etiqueta="Proveedor"
                         id="id_proveedor"
                         name="id_proveedor"
                         required
@@ -150,7 +150,7 @@
                             <!-- Producto -->
                             <div class="sm:col-span-6">
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Producto <span class="text-rose-500">*</span></label>
-                                <select
+                                <select x-buscable="item.id_producto" data-buscar-etiqueta="Producto"
                                     :name="'items[' + index + '][id_producto]'"
                                     x-model="item.id_producto"
                                     required

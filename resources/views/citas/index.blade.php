@@ -220,7 +220,7 @@
 
                 <!-- Filtro Profesional -->
                 <div>
-                    <select
+                    <select x-buscable data-buscar-etiqueta="Profesional"
                         name="profesional"
                         onchange="this.form.submit()"
                         class="block w-full rounded-xl border-0 bg-white py-2 pl-3.5 pr-8 text-sm text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring"
@@ -791,13 +791,11 @@
                             @endif
                             <!-- Selección de Paciente -->
                             <x-field label="Paciente (Mascota)" :error="$errors->first('id_paciente')" required>
-                                <select name="id_paciente" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                <select x-buscable data-buscar-etiqueta="Paciente o mascota" data-buscar-url="{{ route('pacientes.seleccion', 'citas') }}" name="id_paciente" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione un paciente...</option>
-                                    @foreach ($pacientes as $pac)
-                                        <option value="{{ $pac->id_paciente }}" @selected(old('id_paciente', request('id_paciente')) == $pac->id_paciente)>
-                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Raza sin determinar' }}) — Dueño: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }} (CI: {{ $pac->propietario?->persona?->documento }})
-                                        </option>
-                                    @endforeach
+                                    @if ($pacienteSeleccionado)
+                                        <x-opcion-paciente :paciente="$pacienteSeleccionado" seleccionado />
+                                    @endif
                                 </select>
                             </x-field>
 
@@ -817,7 +815,7 @@
                             <!-- Selección de Profesional -->
                             <x-field :error="$errors->first('id_profesional')">
                                 <label for="profesional-nueva-cita" class="block text-sm font-medium text-slate-700">Profesional habilitado <span class="text-rose-500">*</span></label>
-                                <select id="profesional-nueva-cita" name="id_profesional" disabled data-profesionales-requiere-servicios x-profesionales="criteriosProfesionales" data-profesionales-url="{{ route('profesionales.compatibles') }}" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                <select x-buscable data-buscar-etiqueta="Profesional" id="profesional-nueva-cita" name="id_profesional" disabled data-profesionales-requiere-servicios x-profesionales="criteriosProfesionales" data-profesionales-url="{{ route('profesionales.compatibles') }}" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Selecciona primero los servicios</option>
                                     @foreach ($profesionales as $prof)
                                         <option value="{{ $prof->id_persona }}" @selected(old('id_profesional', request('id_profesional')) == $prof->id_persona)>
@@ -916,18 +914,16 @@
                         @csrf
                         <div class="p-6 space-y-4">
                             <x-field label="Paciente" required>
-                                <select name="id_paciente" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                <select x-buscable data-buscar-etiqueta="Paciente o mascota" data-buscar-url="{{ route('pacientes.seleccion', 'urgencia') }}" name="id_paciente" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione el paciente que ingresa...</option>
-                                    @foreach ($pacientes as $pac)
-                                        <option value="{{ $pac->id_paciente }}" @selected(request('id_paciente') == $pac->id_paciente)>
-                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Raza sin determinar' }}) — Dueño: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }}
-                                        </option>
-                                    @endforeach
+                                    @if ($pacienteSeleccionado)
+                                        <x-opcion-paciente :paciente="$pacienteSeleccionado" seleccionado />
+                                    @endif
                                 </select>
                             </x-field>
 
                             <x-field label="Médico Veterinario de Guardia" required>
-                                <select name="id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                <select x-buscable data-buscar-etiqueta="Profesional" name="id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione el profesional...</option>
                                     @foreach ($profesionales as $prof)
                                         <option value="{{ $prof->id_persona }}" @selected(request('id_profesional') == $prof->id_persona)>
@@ -938,7 +934,7 @@
                             </x-field>
 
                             <x-field label="Servicio de Urgencia" required>
-                                <select name="id_servicio" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                <select x-buscable data-buscar-etiqueta="Servicio" name="id_servicio" required class="block w-full rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-8 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     @foreach ($servicios as $serv)
                                         <option value="{{ $serv->id_servicio }}">
                                             {{ $serv->nombre }} — Bs. {{ number_format($serv->precio_base, 2) }}
@@ -982,7 +978,7 @@
                         @method('PUT')
                         <div class="p-6 space-y-4">
                             <x-field label="Profesional de la cita">
-                                <select name="id_profesional" x-model="rescheduleData.id_profesional" :required="!currentCita?.id_sesion_contratada" class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                <select x-buscable="rescheduleData.id_profesional" data-buscar-etiqueta="Profesional" name="id_profesional" x-model="rescheduleData.id_profesional" :required="!currentCita?.id_sesion_contratada" class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <template x-if="currentCita?.id_sesion_contratada">
                                         <option value="">Asignar automáticamente</option>
                                     </template>
@@ -1084,7 +1080,7 @@
                         @csrf
                         <div class="p-6 space-y-4">
                             <x-field label="Profesional" required>
-                                <select name="id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
+                                <select x-buscable data-buscar-etiqueta="Profesional" name="id_profesional" required class="block w-full rounded-xl border-0 bg-white py-2 pl-3 text-sm text-slate-800 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring">
                                     <option value="">Seleccione el profesional...</option>
                                     @foreach ($profesionales as $prof)
                                         <option value="{{ $prof->id_persona }}" @selected(request('id_profesional') == $prof->id_persona)>

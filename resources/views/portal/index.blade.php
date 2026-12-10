@@ -328,7 +328,7 @@
                         <label for="id_paciente" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             ¿Para cuál de tus mascotas es la cita? <span class="text-rose-500">*</span>
                         </label>
-                        <select
+                        <select x-buscable data-buscar-etiqueta="Paciente o mascota"
                             name="id_paciente"
                             id="id_paciente"
                             required
@@ -345,7 +345,7 @@
                         <label for="id_servicio" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             Servicio Requerido <span class="text-rose-500">*</span>
                         </label>
-                        <select
+                        <select x-buscable data-buscar-etiqueta="Servicio"
                             name="id_servicio"
                             id="id_servicio"
                             required

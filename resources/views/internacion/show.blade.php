@@ -416,7 +416,7 @@
                     <!-- Profesional responsable -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Médico Veterinario de Guardia</label>
-                        <select
+                        <select x-buscable data-buscar-etiqueta="Profesional"
                             name="id_profesional"
                             class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus-ring"
                         >

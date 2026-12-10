@@ -72,7 +72,7 @@
     <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
         <form method="GET" action="{{ route('inventario.movimientos') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             <div class="sm:col-span-4">
-                <select
+                <select x-buscable data-buscar-etiqueta="Producto"
                     name="id_producto"
                     class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                 >
@@ -254,7 +254,7 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Producto *</label>
-                        <select
+                        <select x-buscable="movimientoData.id_producto" data-buscar-etiqueta="Producto"
                             name="id_producto"
                             x-model="movimientoData.id_producto"
                             required

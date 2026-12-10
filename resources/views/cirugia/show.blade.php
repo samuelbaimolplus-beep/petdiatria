@@ -499,7 +499,7 @@
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                                 Profesional Responsable <span class="text-rose-500">*</span>
                             </label>
-                            <select
+                            <select x-buscable data-buscar-etiqueta="Profesional"
                                 name="id_profesional"
                                 required
                                 class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden"

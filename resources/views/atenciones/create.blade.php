@@ -12,8 +12,8 @@
     tipoAtencion: {{ Js::from(!$puedeClinica ? 'ESTETICA' : old('tipo_atencion', (request('tipo') === 'ESTETICA' || $cita?->servicios->first()?->categoria === 'ESTETICA') ? 'ESTETICA' : 'VETERINARIA')) }},
     preciosPromocion: {{ Js::from($promociones->mapWithKeys(fn ($p) => [$p->id_paquete => $p->totalPromocionCentavos() / 100])) }},
     idPromocion: {{ Js::from((string) old('id_promocion', '')) }},
-    idPaciente: {{ Js::from((string) old('id_paciente', $cita?->id_paciente ?? '')) }},
-    especiesPaciente: {{ Js::from($pacientes->mapWithKeys(fn ($p) => [$p->id_paciente => $p->id_especie])) }},
+    idPaciente: {{ Js::from((string) ($cita?->id_paciente ?? old('id_paciente', ''))) }},
+    especiePaciente: {{ Js::from($pacienteSeleccionado?->id_especie) }},
     serviciosRows: [
         @if (is_array(old('servicios')) && old('servicios') !== [])
             @foreach (old('servicios') as $row)
@@ -21,8 +21,7 @@
                     $servicioId = data_get($row, 'id_servicio');
                     $servicioCitado = $cita?->servicios->firstWhere('id_servicio', $servicioId);
                     $servicio = $servicios->firstWhere('id_servicio', $servicioId);
-                    $paciente = $pacientes->firstWhere('id_paciente', old('id_paciente'));
-                    $precio = $servicioCitado?->pivot->costo_estimado ?? $servicio?->precioParaEspecie($paciente?->id_especie) ?? 0;
+                    $precio = $servicioCitado?->pivot->costo_estimado ?? $servicio?->precioParaEspecie($pacienteSeleccionado?->id_especie) ?? 0;
                 @endphp
                 { id_servicio: {{ Js::from(is_scalar($servicioId) ? (string) $servicioId : '') }}, precio: {{ (float) $precio }}, cantidad: {{ Js::from(data_get($row, 'cantidad', 1)) }}, descuento: {{ Js::from(data_get($row, 'descuento', 0)) }} },
             @endforeach
@@ -48,7 +47,7 @@
         let srvId = this.serviciosRows[index].id_servicio;
         let srv = this.catalogoServicios.find(s => s.id_servicio == srvId);
         if (srv) {
-            this.serviciosRows[index].precio = parseFloat(this.preciosCita[srvId] ?? srv.tarifas_especie.find(t => t.id_especie == this.especiesPaciente[this.idPaciente])?.precio ?? srv.precio_base ?? 0);
+            this.serviciosRows[index].precio = parseFloat(this.preciosCita[srvId] ?? srv.tarifas_especie.find(t => t.id_especie == this.especiePaciente)?.precio ?? srv.precio_base ?? 0);
         } else {
             this.serviciosRows[index].precio = 0;
         }
@@ -118,15 +117,13 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Paciente *</label>
                     @if ($cita)
                         <input type="hidden" name="id_paciente" value="{{ $cita->id_paciente }}">
-                        <input type="text" disabled value="{{ $cita->paciente->nombre }} ({{ $cita->paciente->propietario->persona->nombre }} {{ $cita->paciente->propietario->persona->apellido1 }})" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-700">
+                        <input type="text" disabled value="{{ $cita->paciente->nombre }} ({{ $cita->paciente->propietario?->persona?->nombre }} {{ $cita->paciente->propietario?->persona?->apellido1 }})" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-700">
                     @else
-                        <select name="id_paciente" x-model="idPaciente" @change="serviciosRows.forEach((_, i) => actualizarPrecio(i))" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        <select x-buscable="idPaciente" data-buscar-etiqueta="Paciente o mascota" data-buscar-url="{{ route('pacientes.seleccion', 'atenciones') }}" name="id_paciente" x-model="idPaciente" @change="especiePaciente = $event.target.selectedOptions[0]?.dataset.especie || null; serviciosRows.forEach((_, i) => actualizarPrecio(i))" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
                             <option value="">Seleccione paciente...</option>
-                            @foreach ($pacientes as $pac)
-                                <option value="{{ $pac->id_paciente }}">
-                                    {{ $pac->nombre }} — {{ $pac->especie->nombre ?? 'Mascota' }} (Dueño: {{ $pac->propietario->persona->nombre ?? '' }} {{ $pac->propietario->persona->apellido1 ?? '' }})
-                                </option>
-                            @endforeach
+                            @if ($pacienteSeleccionado)
+                                <x-opcion-paciente :paciente="$pacienteSeleccionado" seleccionado />
+                            @endif
                         </select>
                     @endif
                 </div>
@@ -283,7 +280,7 @@
                 <p x-show="estadoInicial === 'PENDIENTE'" class="text-xs text-slate-500">Los productos utilizados se registran después de iniciar la atención.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     <label class="text-sm">Producto utilizado
-                        <select name="producto_usado" :disabled="tipoAtencion !== 'ESTETICA' || estadoInicial === 'PENDIENTE'" class="mt-1 block w-full rounded-lg border border-slate-200 p-2">
+                        <select x-buscable data-buscar-etiqueta="Producto" name="producto_usado" :disabled="tipoAtencion !== 'ESTETICA' || estadoInicial === 'PENDIENTE'" class="mt-1 block w-full rounded-lg border border-slate-200 p-2">
                             <option value="">Seleccionar si corresponde</option>
                             @foreach ($productosConsumo as $producto)
                                 <option value="{{ $producto->id_producto }}" @selected(old('producto_usado') == $producto->id_producto)>{{ $producto->nombre }}</option>
@@ -328,7 +325,7 @@
                     <div class="grid grid-cols-2 gap-3 items-center p-3 sm:grid-cols-12 border border-slate-100 rounded-xl bg-slate-50/50">
                         <div class="col-span-2 min-w-0 sm:col-span-5">
                             <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Servicio *</label>
-                            <select :disabled="!!idPromocion" :name="'servicios[' + index + '][id_servicio]'" x-model="row.id_servicio" @change="actualizarPrecio(index)" required class="w-full text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+                            <select x-buscable="row.id_servicio" data-buscar-etiqueta="Servicio" :disabled="!!idPromocion" :name="'servicios[' + index + '][id_servicio]'" x-model="row.id_servicio" @change="actualizarPrecio(index)" required class="w-full text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
                                 <option value="">Seleccione servicio...</option>
                                 <template x-for="srv in catalogoServicios.filter(s => tipoAtencion !== 'ESTETICA' || s.categoria === 'ESTETICA')" :key="srv.id_servicio">
                                     <option :value="srv.id_servicio" x-text="srv.nombre"></option>

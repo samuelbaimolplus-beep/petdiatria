@@ -100,7 +100,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Profesional</label>
-                <select name="profesional" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
+                <select x-buscable data-buscar-etiqueta="Profesional" name="profesional" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
                     <option value="">Todos los profesionales</option>
                     @foreach($profesionales as $prof)
                         <option value="{{ $prof->id_persona }}" {{ (string)($filters['profesional'] ?? '') === (string)$prof->id_persona ? 'selected' : '' }}>

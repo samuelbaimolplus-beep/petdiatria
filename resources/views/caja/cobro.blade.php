@@ -148,7 +148,7 @@
                                 <label for="id_propietario" class="block text-xs font-semibold text-slate-700 mb-1">
                                     Cliente / Propietario <span class="text-slate-400 font-normal">(asociar a cuenta corriente)</span>
                                 </label>
-                                <select
+                                <select x-buscable="idPropietario" data-buscar-etiqueta="Propietario"
                                     id="id_propietario"
                                     name="id_propietario" :required="!idAtencion && @js(!$cargoSeleccionado)"
                                     x-model="idPropietario"

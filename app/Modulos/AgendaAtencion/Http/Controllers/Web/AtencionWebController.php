@@ -17,6 +17,7 @@ use App\Modulos\AgendaAtencion\Services\ServicioParaAtencion;
 use App\Modulos\CajaPagos\Services\ControlCaja;
 use App\Modulos\CajaPagos\Services\Moneda;
 use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ClientesMascotas\Services\SelectorPacientes;
 use App\Modulos\ClientesMascotas\Models\Propietario;
 use App\Modulos\ClientesMascotas\Models\Raza;
 use App\Modulos\GestionClinica\Models\AtencionVeterinaria;
@@ -174,10 +175,7 @@ class AtencionWebController extends Controller
             $cita = Cita::with(['paciente.propietario.persona', 'profesional.persona', 'servicios'])->find($citaId);
         }
 
-        $pacientes = Paciente::with(['propietario.persona', 'raza.especie', 'especieSinRaza'])
-            ->where('estado', 'ACTIVO')
-            ->orderBy('nombre')
-            ->get();
+        $pacienteSeleccionado = $cita?->paciente ?? app(SelectorPacientes::class)->seleccion(old('id_paciente'));
 
         $profesionales = Profesional::with('persona')
             ->where('estado', 'ACTIVO')
@@ -199,7 +197,7 @@ class AtencionWebController extends Controller
         return view('atenciones.create', [
             'cita' => $cita,
             'ejecutores' => $ejecutores,
-            'pacientes' => $pacientes,
+            'pacienteSeleccionado' => $pacienteSeleccionado,
             'profesionales' => $profesionales,
             'servicios' => $servicios,
             'esUrgencia' => false,
@@ -218,10 +216,7 @@ class AtencionWebController extends Controller
         $currentUser = Auth::user();
         abort_unless($currentUser->puedeRegistrarUrgencia(), 403);
 
-        $pacientes = Paciente::with(['propietario.persona', 'raza.especie', 'especieSinRaza'])
-            ->where('estado', 'ACTIVO')
-            ->orderBy('nombre')
-            ->get();
+        $pacienteSeleccionado = app(SelectorPacientes::class)->seleccion(old('id_paciente'));
 
         $profesionales = Profesional::with('persona')
             ->where('estado', 'ACTIVO')
@@ -233,7 +228,7 @@ class AtencionWebController extends Controller
 
         return view('atenciones.urgente', [
             'cita' => null,
-            'pacientes' => $pacientes,
+            'pacienteSeleccionado' => $pacienteSeleccionado,
             'profesionales' => $profesionales,
             'servicios' => $servicios,
             'esUrgencia' => true,
@@ -254,8 +249,12 @@ class AtencionWebController extends Controller
         }
 
         $request->mergeIfMissing(['estado' => 'PENDIENTE']);
+        $pacientePermitido = Rule::exists('pacientes', 'id_paciente');
+        if (! $request->filled('id_cita')) {
+            $pacientePermitido->where('estado', 'ACTIVO');
+        }
         $validated = $request->validate([
-            'id_paciente' => ['required', 'integer', 'exists:pacientes,id_paciente'],
+            'id_paciente' => ['required', 'integer', $pacientePermitido],
             'id_cita' => ['nullable', 'integer', 'exists:citas,id_cita'],
             'id_profesional' => ['required', 'integer', 'exists:profesionales,id_persona'],
             'tipo_atencion' => ['required', 'string', 'in:VETERINARIA,ESTETICA'],

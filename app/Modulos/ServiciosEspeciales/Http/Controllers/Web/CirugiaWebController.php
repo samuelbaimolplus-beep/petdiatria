@@ -71,7 +71,7 @@ class CirugiaWebController extends Controller
         $totalCompletadas = Cirugia::where('estado', 'COMPLETADA')->count();
 
         // Catálogos para el modal de programación
-        $pacientes = Paciente::with(['fichaMedica', 'raza.especie', 'propietario.persona'])->where('estado', 'ACTIVO')->orderBy('nombre')->get();
+        $pacientes = Paciente::with(['fichaMedica', 'raza.especie', 'especieSinRaza', 'propietario.persona'])->where('estado', 'ACTIVO')->orderBy('nombre')->get();
         $profesionales = Profesional::with('persona')->orderBy('id_persona')->get();
 
         return view('cirugia.index', [

@@ -428,7 +428,7 @@
 
                                 <!-- Select Dependiente: Raza -->
                                 <x-field label="Raza" :error="$errors->first('id_raza')" required>
-                                    <select
+                                    <select x-buscable="petFormData.id_raza" data-buscar-etiqueta="Raza"
                                         name="id_raza"
                                         x-model="petFormData.id_raza"
                                         class="block w-full rounded-xl border-0 bg-white py-2 pl-3.5 pr-8 text-sm text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring"

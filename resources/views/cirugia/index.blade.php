@@ -357,16 +357,14 @@
                                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                     Paciente (Mascota) <span class="text-rose-500">*</span>
                                 </label>
-                                <select
+                                <select x-buscable data-buscar-etiqueta="Paciente o mascota"
                                     name="id_paciente"
                                     required
                                     class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/20"
                                 >
                                     <option value="">Selecciona un paciente...</option>
                                     @foreach ($pacientes as $pac)
-                                        <option value="{{ $pac->id_paciente }}">
-                                            {{ $pac->nombre }} ({{ $pac->raza?->nombre ?? 'Raza sin determinar' }}) — Tutor: {{ $pac->propietario?->persona?->nombre ?? 'S/D' }}
-                                        </option>
+                                        <x-opcion-paciente :paciente="$pac" :seleccionado="old('id_paciente') == $pac->id_paciente" />
                                     @endforeach
                                 </select>
                             </div>
@@ -435,7 +433,7 @@
                                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                     Cirujano Principal
                                 </label>
-                                <select
+                                <select x-buscable data-buscar-etiqueta="Profesional"
                                     name="id_cirujano" required
                                     class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/20"
                                 >
@@ -453,7 +451,7 @@
                                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                     Anestesiólogo
                                 </label>
-                                <select
+                                <select x-buscable data-buscar-etiqueta="Profesional"
                                     name="id_anestesista"
                                     class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/20"
                                 >

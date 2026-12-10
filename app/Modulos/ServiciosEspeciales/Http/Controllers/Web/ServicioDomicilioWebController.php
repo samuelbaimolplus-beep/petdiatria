@@ -11,6 +11,7 @@ use App\Modulos\AgendaAtencion\Models\DetalleCita;
 use App\Modulos\AgendaAtencion\Services\AgendaCitas;
 use App\Modulos\AgendaAtencion\Services\DuracionCita;
 use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ClientesMascotas\Services\SelectorPacientes;
 use App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio;
 use App\Modulos\ServiciosEspeciales\Models\Vehiculo;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
@@ -122,7 +123,7 @@ class ServicioDomicilioWebController extends Controller
             abort(403, 'No tienes permisos para registrar servicios a domicilio.');
         }
 
-        $pacientes = Paciente::with('propietario.persona')->where('estado', 'ACTIVO')->whereNotNull('id_propietario')->get();
+        $pacienteSeleccionado = app(SelectorPacientes::class)->seleccion(old('id_paciente'), conPropietario: true);
         $profesionales = Profesional::with('persona')->where('estado', 'ACTIVO')->get();
         $serviciosDomicilio = Servicio::esteticaDomicilio()
             ->get();
@@ -130,7 +131,7 @@ class ServicioDomicilioWebController extends Controller
         $unidades = Vehiculo::where('estado', 'DISPONIBLE')->orderBy('placa')->get();
 
         $planificado = PlanificarDomicilio::operativa();
-        return view($planificado ? 'domicilios.reservar-equipo' : 'domicilios.create', compact('pacientes', 'profesionales', 'serviciosDomicilio', 'unidades'));
+        return view($planificado ? 'domicilios.reservar-equipo' : 'domicilios.create', compact('pacienteSeleccionado', 'profesionales', 'serviciosDomicilio', 'unidades'));
     }
 
     /**

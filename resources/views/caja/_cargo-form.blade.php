@@ -3,7 +3,7 @@
     @if($cargo) @method('PUT') @endif
     @unless($cargo)
         <label>Propietario
-            <select name="id_propietario" required class="block rounded border p-2">
+            <select x-buscable data-buscar-etiqueta="Propietario" name="id_propietario" required class="block rounded border p-2">
                 <option value="">Selecciona...</option>
                 @foreach($propietarios as $propietario)
                     <option value="{{ $propietario->id_persona }}">{{ $propietario->persona?->nombre }} {{ $propietario->persona?->apellido1 }}</option>

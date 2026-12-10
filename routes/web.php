@@ -21,6 +21,7 @@ use App\Modulos\AgendaAtencion\Http\Controllers\Web\RecordatorioWebController;
 use App\Modulos\CajaPagos\Http\Controllers\Web\CajaWebController;
 use App\Modulos\CajaPagos\Http\Controllers\Web\PayPalWebController;
 use App\Modulos\ClientesMascotas\Http\Controllers\Web\ClienteWebController;
+use App\Modulos\ClientesMascotas\Http\Controllers\Web\SelectorPacientesController;
 use App\Modulos\ComprasProveedores\Http\Controllers\Web\CompraWebController;
 use App\Modulos\GestionClinica\Http\Controllers\Web\HistorialClinicoWebController;
 use App\Modulos\InventarioProductos\Http\Controllers\Web\InventarioWebController;
@@ -93,6 +94,9 @@ Route::post('/demo/switch-role', [AuthController::class, 'switchDemoRole'])->mid
 
 // Rutas protegidas del panel
 Route::middleware('auth')->group(function () {
+    Route::post('/seleccion/pacientes/{contexto}', SelectorPacientesController::class)
+        ->whereIn('contexto', ['citas', 'disponibilidad', 'atenciones', 'urgencia', 'domicilios'])
+        ->middleware('throttle:90,1')->name('pacientes.seleccion');
     Route::get('/seleccion/profesionales', [ProfesionalWebController::class, 'compatibles'])->name('profesionales.compatibles');
     Route::post('/asistente/comando', [VoiceCommandWebController::class, 'interpretar'])->middleware('throttle:20,1,asistente-comando:')->name('asistente.comando');
     Route::post('/asistente/transcribir', [VoiceCommandWebController::class, 'transcribir'])->middleware('throttle:6,1,asistente-audio:')->name('asistente.transcribir');

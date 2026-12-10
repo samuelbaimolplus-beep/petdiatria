@@ -45,18 +45,16 @@
             <!-- Paciente / Mascota -->
             <div>
                 <label for="id_paciente" class="block text-xs font-semibold text-slate-700 mb-1">Paciente / Mascota <span class="text-rose-500">*</span></label>
-                <select
+                <select x-buscable data-buscar-etiqueta="Paciente o mascota" data-buscar-url="{{ route('pacientes.seleccion', 'domicilios') }}"
                     id="id_paciente"
                     name="id_paciente"
                     required
                     class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 focus-ring"
                 >
                     <option value="">-- Selecciona el paciente --</option>
-                    @foreach ($pacientes as $pac)
-                        <option value="{{ $pac->id_paciente }}" {{ old('id_paciente') == $pac->id_paciente ? 'selected' : '' }}>
-                            🐾 {{ $pac->nombre }} — Tutor: {{ $pac->propietario?->persona?->nombre }} {{ $pac->propietario?->persona?->apellido1 }} (Tel: {{ $pac->propietario?->persona?->telefono ?? 'S/T' }})
-                        </option>
-                    @endforeach
+                    @if ($pacienteSeleccionado)
+                        <x-opcion-paciente :paciente="$pacienteSeleccionado" seleccionado />
+                    @endif
                 </select>
             </div>
 
@@ -93,7 +91,7 @@
                     </select>
                 </label>
                 <label for="id_profesional" class="block text-xs font-semibold text-slate-700 mb-1">Profesional asignado <span class="text-rose-500">*</span></label>
-                <select
+                <select x-buscable data-buscar-etiqueta="Profesional"
                     id="id_profesional"
                     name="id_profesional" required
                     x-profesionales="criteriosProfesionales"

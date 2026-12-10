@@ -115,7 +115,7 @@ class RecordatorioWebController extends Controller
             abort(403, 'No tienes permisos para programar recordatorios.');
         }
 
-        $pacientes = Paciente::with(['propietario.persona', 'raza.especie'])
+        $pacientes = Paciente::with(['propietario.persona', 'raza', 'especieSinRaza'])
             ->whereIn('estado', ['ACTIVO', 'VIVO'])
             ->orderBy('nombre')
             ->get();
@@ -202,7 +202,8 @@ class RecordatorioWebController extends Controller
         abort_unless(Auth::user()->canAccessModule('recordatorios', 'write'), 403);
         abort_unless(in_array($recordatorio->estado, ['PENDIENTE', 'PROGRAMADO'], true), 409);
 
-        $pacientes = Paciente::whereIn('estado', ['ACTIVO', 'VIVO'])->orWhere('id_paciente', $recordatorio->id_paciente)->orderBy('nombre')->get();
+        $pacientes = Paciente::with(['propietario.persona', 'raza', 'especieSinRaza'])
+            ->whereIn('estado', ['ACTIVO', 'VIVO'])->orWhere('id_paciente', $recordatorio->id_paciente)->orderBy('nombre')->get();
 
         return view('recordatorios.edit', compact('recordatorio', 'pacientes'));
     }

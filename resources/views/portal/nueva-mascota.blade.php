@@ -7,7 +7,7 @@
             @csrf
             <x-field label="Nombre" required><x-input name="nombre" value="{{ old('nombre') }}" maxlength="50" required /></x-field>
             <label class="block text-sm font-semibold">Especie y raza
-                <select name="id_raza" required class="mt-1 block w-full rounded-lg border p-2">
+                <select x-buscable data-buscar-etiqueta="Raza" name="id_raza" required class="mt-1 block w-full rounded-lg border p-2">
                     <option value="">Selecciona la raza</option>
                     @foreach ($especies as $especie)
                         <optgroup label="{{ $especie->nombre }}">

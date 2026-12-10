@@ -85,7 +85,7 @@
                     @csrf
                     <div class="flex-1 min-w-0">
                         <label for="id_profesional_inicio" class="block text-sm font-medium mb-1">Profesional responsable</label>
-                        <select id="id_profesional_inicio" name="id_profesional_inicio" required class="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm">
+                        <select x-buscable data-buscar-etiqueta="Profesional" id="id_profesional_inicio" name="id_profesional_inicio" required class="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm">
                             <option value="">Selecciona un profesional activo</option>
                             @foreach ($profesionales as $profesionalInicio)
                                 <option value="{{ $profesionalInicio->id_persona }}" @selected((string) old('id_profesional_inicio', $responsablePendiente) === (string) $profesionalInicio->id_persona)>{{ $profesionalInicio->persona?->nombre }} {{ $profesionalInicio->persona?->apellido1 }} — {{ $profesionalInicio->especialidad }}</option>
@@ -666,7 +666,7 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Servicio *</label>
-                        <select name="id_servicio" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        <select x-buscable data-buscar-etiqueta="Servicio" name="id_servicio" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
                             <option value="">Selecciona el servicio...</option>
                             @foreach ($servicios as $srv)
                                 <option value="{{ $srv->id_servicio }}">{{ $srv->nombre }} — Bs. {{ number_format($srv->precio_base, 2) }}</option>
@@ -714,7 +714,7 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Profesional *</label>
-                        <select name="id_profesional" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        <select x-buscable data-buscar-etiqueta="Profesional" name="id_profesional" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
                             <option value="">Selecciona el profesional habilitado...</option>
                             @foreach ($profesionales as $p)
                                 <option value="{{ $p->id_persona }}">{{ $p->persona?->nombre }} {{ $p->persona?->apellido1 }} ({{ $p->especialidad }})</option>

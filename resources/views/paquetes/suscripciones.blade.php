@@ -224,7 +224,7 @@
                         <p class="text-sm text-slate-600">Baño unitario anterior Bs {{ $renovacion->precio_banio }} · descuento {{ $renovacion->descuento_porcentaje }}%</p>
                     @endif
                     <label class="block">Propietario
-                        <select name="id_propietario" required x-model="propietario" @change="paciente = ''; limpiarAgenda()">
+                        <select x-buscable="propietario" data-buscar-etiqueta="Propietario" name="id_propietario" required x-model="propietario" @change="paciente = ''; limpiarAgenda()">
                             <option value="">Seleccionar propietario</option>
                             @foreach($propietarios as $id => $propietario)
                                 <option value="{{ $id }}">{{ $propietario['nombre'] }} (#{{ $id }})</option>
@@ -232,7 +232,7 @@
                         </select>
                     </label>
                     <label class="block">Mascota
-                        <select name="id_paciente" required x-model="paciente" @change="limpiarAgenda()" :disabled="!propietario">
+                        <select x-buscable="paciente" data-buscar-etiqueta="Paciente o mascota" name="id_paciente" required x-model="paciente" @change="limpiarAgenda()" :disabled="!propietario">
                             <option value="">Seleccionar mascota</option>
                             <template x-for="opcion in mascotas" :key="opcion.id">
                                 <option :value="opcion.id" x-text="opcion.nombre"></option>

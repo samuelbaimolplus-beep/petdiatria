@@ -14,6 +14,7 @@ use App\Modulos\AgendaAtencion\Services\ConsultarDisponibilidad;
 use App\Modulos\AgendaAtencion\Services\DuracionCita;
 use App\Modulos\AgendaAtencion\Services\GestionAgenda;
 use App\Modulos\ClientesMascotas\Models\Paciente;
+use App\Modulos\ClientesMascotas\Services\SelectorPacientes;
 use App\Modulos\Integraciones\Models\SolicitudCitaN8n;
 use App\Modulos\Integraciones\Services\EventosCitaN8n;
 use App\Modulos\ServiciosEspeciales\Models\Vehiculo;
@@ -121,10 +122,7 @@ class CitaWebController extends Controller
 
         $servicios = Servicio::where('estado', 'ACTIVO')->orderBy('nombre')->get();
 
-        $pacientes = Paciente::with(['propietario.persona', 'raza.especie', 'especieSinRaza'])
-            ->where('estado', 'ACTIVO')
-            ->orderBy('nombre')
-            ->get();
+        $pacienteSeleccionado = app(SelectorPacientes::class)->seleccion(old('id_paciente', $request->input('id_paciente')));
 
         // Bloqueos de agenda para la fecha/semana seleccionada
         $bloqueosQuery = BloqueoAgenda::with('profesional.persona');
@@ -143,7 +141,7 @@ class CitaWebController extends Controller
             'vista' => $vista,
             'profesionales' => $profesionales,
             'servicios' => $servicios,
-            'pacientes' => $pacientes,
+            'pacienteSeleccionado' => $pacienteSeleccionado,
             'bloqueos' => $bloqueos,
             'isReadOnly' => $isReadOnly,
             'puedeRegistrarInasistencia' => $this->puedeRegistrarInasistencia($currentUser),
@@ -202,7 +200,7 @@ class CitaWebController extends Controller
         }
 
         $validated = $request->validate([
-            'id_paciente' => ['required', 'integer', 'exists:pacientes,id_paciente'],
+            'id_paciente' => ['required', 'integer', Rule::exists('pacientes', 'id_paciente')->where('estado', 'ACTIVO')],
             'id_profesional' => ['required', 'integer', 'exists:profesionales,id_persona'],
             'fecha' => ['required', 'date'],
             'hora' => ['required', 'string'],
@@ -598,7 +596,7 @@ class CitaWebController extends Controller
             $data = $request->validate([
                 'fecha' => ['required', 'date_format:Y-m-d'],
                 'id_profesional' => [$conUnidad ? 'required' : 'nullable', 'integer', 'exists:profesionales,id_persona'],
-                'id_paciente' => [$legacy ? 'nullable' : 'required', 'integer', 'exists:pacientes,id_paciente'],
+                'id_paciente' => [$legacy ? 'nullable' : 'required', 'integer', Rule::exists('pacientes', 'id_paciente')->where('estado', 'ACTIVO')],
                 'servicios' => [$legacy ? 'nullable' : 'required', 'array', 'min:1'],
                 'servicios.*' => ['integer', $servicioActivo],
                 'duracion_minutos' => ['nullable', 'integer', 'min:1', 'max:1440'],
@@ -623,7 +621,7 @@ class CitaWebController extends Controller
         }
 
         return view('citas.disponibilidad', ['grupos' => $grupos, 'duracion' => $duracion, 'mensaje' => $mensaje,
-            'pacientes' => Paciente::with('propietario.persona')->where('estado', 'ACTIVO')->get(),
+            'pacienteSeleccionado' => app(SelectorPacientes::class)->seleccion($request->input('id_paciente')),
             'servicios' => Servicio::where('estado', 'ACTIVO')->get(), 'profesionales' => Profesional::with('persona')->where('estado', 'ACTIVO')->get()]);
     }
 }

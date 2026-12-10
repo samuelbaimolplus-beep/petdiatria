@@ -523,7 +523,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="sm:col-span-2">
                                     <x-field label="Propietario Asociado (CU11 - Asociar Mascota a Propietario)" required>
-                                        <select
+                                        <select x-buscable="petFormData.id_propietario" data-buscar-etiqueta="Propietario"
                                             name="id_propietario"
                                             x-model="petFormData.id_propietario"
                                             class="block w-full rounded-xl border-0 bg-white py-2 pl-3.5 pr-8 text-sm text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring"
@@ -566,7 +566,7 @@
                                 </x-field>
 
                                 <x-field label="Raza" :required="! $paciente->pendiente_validacion && $paciente->id_raza !== null" :error="$errors->first('id_raza')">
-                                    <select
+                                    <select x-buscable="petFormData.id_raza" data-buscar-etiqueta="Raza"
                                         name="id_raza"
                                         x-model="petFormData.id_raza"
                                         class="block w-full rounded-xl border-0 bg-white py-2 pl-3.5 pr-8 text-sm text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200 focus-ring"

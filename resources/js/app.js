@@ -10,6 +10,7 @@ import centroNotificaciones from './ui/notificaciones';
 import initModalManager from './ui/modalManager';
 import reportesDinamicos from './reportes-dinamicos';
 import registrarFiltroProfesionales from './ui/filtro-profesionales';
+import registrarSelectorBuscable from './ui/selector-buscable';
 
 window.Alpine = Alpine;
 
@@ -52,6 +53,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('propuestaSuscripcion', propuestaSuscripcion);
     Alpine.data('configuracionBanios', configuracionBanios);
     registrarFiltroProfesionales(Alpine);
+    registrarSelectorBuscable(Alpine);
     Alpine.data('horariosReserva', horariosReserva);
     Alpine.data('centroNotificaciones', centroNotificaciones);
     Alpine.data('reportesDinamicos', reportesDinamicos);

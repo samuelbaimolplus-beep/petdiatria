@@ -18,11 +18,11 @@
             }">
             @csrf
             <label>Mascota y propietario
-                <select name="id_paciente" required @change="reiniciar()" class="block w-full rounded-lg border p-2 dark:bg-slate-900">
+                <select x-buscable data-buscar-etiqueta="Paciente o mascota" data-buscar-url="{{ route('pacientes.seleccion', 'domicilios') }}" name="id_paciente" required @change="reiniciar()" class="block w-full rounded-lg border p-2 dark:bg-slate-900">
                     <option value="">Seleccionar</option>
-                    @foreach ($pacientes as $p)
-                        <option value="{{ $p->getKey() }}" @selected(old('id_paciente') == $p->getKey())>{{ $p->nombre }} · {{ $p->propietario?->persona?->nombre }} {{ $p->propietario?->persona?->apellido1 }}</option>
-                    @endforeach
+                    @if ($pacienteSeleccionado)
+                        <x-opcion-paciente :paciente="$pacienteSeleccionado" seleccionado />
+                    @endif
                 </select>
             </label>
             <fieldset><legend class="font-semibold">Servicios solicitados</legend>

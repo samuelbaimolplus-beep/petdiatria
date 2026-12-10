@@ -27,7 +27,7 @@
                         <form class="space-y-2" method="POST" action="{{ route('paquetes.suscripciones.asignar-profesional', [$suscripcion, $sesion->id_sesion]) }}">
                             @csrf
                             <label>Profesional de la sesión {{ $sesion->numero_sesion }}
-                                <select name="id_profesional">
+                                <select x-buscable data-buscar-etiqueta="Profesional" name="id_profesional">
                                     <option value="">Asignar automáticamente</option>
                                     @foreach($profesionales as $profesional)
                                         @if($profesional->servicios->contains($sesion->id_servicio))
@@ -51,7 +51,7 @@
                                 @csrf
                                 <label>Horario de recuperación <input type="datetime-local" name="inicio" required></label>
                                 <label>Profesional
-                                    <select name="id_profesional">
+                                    <select x-buscable data-buscar-etiqueta="Profesional" name="id_profesional">
                                         <option value="">Asignar automáticamente</option>
                                         @foreach($profesionales as $profesional)
                                             @if($profesional->servicios->contains($sesion->id_servicio))

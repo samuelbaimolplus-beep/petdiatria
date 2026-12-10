@@ -642,7 +642,7 @@
                     <!-- Cliente / Propietario -->
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Cliente / Propietario</label>
-                        <select
+                        <select x-buscable="idCliente" data-buscar-etiqueta="Propietario"
                             name="id_propietario"
                             x-model="idCliente"
                             class="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-800 focus-ring"

@@ -7,9 +7,9 @@
             @method('PUT')
             @if(!$recordatorio->id_atencion_origen && !$recordatorio->id_cita)
                 <label class="block">Mascota
-                    <select name="id_paciente" required class="block rounded border p-2">
+                    <select x-buscable data-buscar-etiqueta="Paciente o mascota" name="id_paciente" required class="block rounded border p-2">
                         @foreach($pacientes as $paciente)
-                            <option value="{{ $paciente->id_paciente }}" @selected(old('id_paciente', $recordatorio->id_paciente) == $paciente->id_paciente)>{{ $paciente->nombre }} · #{{ $paciente->id_paciente }}</option>
+                            <x-opcion-paciente :paciente="$paciente" :seleccionado="old('id_paciente', $recordatorio->id_paciente) == $paciente->id_paciente" />
                         @endforeach
                     </select>
                 </label>

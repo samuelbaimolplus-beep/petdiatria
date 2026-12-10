@@ -109,7 +109,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <select
+                <select x-buscable data-buscar-etiqueta="Proveedor"
                     name="id_proveedor"
                     class="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-700 focus-ring"
                 >

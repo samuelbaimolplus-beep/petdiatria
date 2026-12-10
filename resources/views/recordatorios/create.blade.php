@@ -54,12 +54,10 @@
             <!-- Paciente -->
             <div>
                 <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Paciente / Mascota *</label>
-                <select name="id_paciente" x-model="idPaciente" @change="actualizarPlantilla()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
+                <select x-buscable="idPaciente" data-buscar-etiqueta="Paciente o mascota" name="id_paciente" x-model="idPaciente" @change="actualizarPlantilla()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
                     <option value="">Seleccionar Mascota...</option>
                     @foreach($pacientes as $pac)
-                        <option value="{{ $pac->id_paciente }}" {{ ($pacientePreseleccionado == $pac->id_paciente) ? 'selected' : '' }}>
-                            {{ $pac->nombre }} — {{ $pac->raza->nombre ?? 'Raza sin determinar' }} (Dueño: {{ $pac->propietario->persona->nombre ?? '' }} {{ $pac->propietario->persona->apellido1 ?? '' }})
-                        </option>
+                        <x-opcion-paciente :paciente="$pac" :seleccionado="old('id_paciente', $pacientePreseleccionado) == $pac->id_paciente" />
                     @endforeach
                 </select>
                 @error('id_paciente') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
@@ -68,7 +66,7 @@
             <!-- Veterinario / Profesional Responsable -->
             <div>
                 <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Veterinario / Trabajador Responsable</label>
-                <select name="id_profesional" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
+                <select x-buscable data-buscar-etiqueta="Profesional" name="id_profesional" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
                     <option value="">Equipo Clínico General (Notificación al correo de la clínica)</option>
                     @foreach($profesionales as $prof)
                         <option value="{{ $prof->id_persona }}">
@@ -94,7 +92,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Servicio Relacionado (Opcional)</label>
-                    <select name="id_servicio" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
+                    <select x-buscable data-buscar-etiqueta="Servicio" name="id_servicio" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600">
                         <option value="">Ninguno / General</option>
                         @foreach($servicios as $srv)
                             <option value="{{ $srv->id_servicio }}">{{ $srv->nombre }} ({{ $srv->categoria }})</option>
