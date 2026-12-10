@@ -9,6 +9,26 @@
             <div class="rounded-xl border p-4">
                 Apertura #{{ $sesion->getKey() }} · {{ $sesion->responsable?->nombre_completo }} · {{ $sesion->apertura->format('d/m/Y H:i') }} · Inicial Bs {{ $sesion->monto_inicial }}
             </div>
+            @if ($puedeAbrir || $conteo)
+                <section id="revision-conteo" class="scroll-mt-24 space-y-3 rounded-xl border p-4">
+                    <h2 class="font-bold">Conteo para revisión</h2>
+                    @if ($conteo)
+                        <p class="text-sm">Conteo informado: Bs {{ number_format($conteo->detalles['contado'] / 100, 2) }} · Diferencia registrada: Bs {{ number_format($conteo->detalles['diferencia'] / 100, 2) }}.</p>
+                        @if ($conteo->detalles['huella'] !== $resumen['huella'])
+                            <p class="text-sm">Los movimientos cambiaron desde el conteo. Vuelve a contar antes del cierre.</p>
+                        @endif
+                        @if ($conteo->detalles['observaciones'])<p class="text-sm">{{ $conteo->detalles['observaciones'] }}</p>@endif
+                    @endif
+                    @if ($puedeAbrir)
+                        <form method="post" action="{{ route('caja.sesion.conteo', $sesion) }}" class="grid gap-3 sm:grid-cols-2">
+                            @csrf
+                            <x-field label="Efectivo contado (Bs)" required><x-input required name="efectivo_contado" type="number" min="0" step="0.01" /></x-field>
+                            <x-field label="Observaciones"><x-input name="observaciones" maxlength="500" /></x-field>
+                            <div><x-button variant="secondary" type="submit">Registrar conteo para revisión</x-button></div>
+                        </form>
+                    @endif
+                </section>
+            @endif
             @if ($resumen)
                 <section class="space-y-3 rounded-xl border bg-white p-4 dark:bg-slate-900">
                     <h2 class="font-bold">Arqueo</h2>

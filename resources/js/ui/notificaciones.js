@@ -42,7 +42,7 @@ export default (urls) => {
                 this.total = datos.total;
                 this.error = false;
                 if (avisar) this.reproducir();
-                this.$nextTick(() => window.lucide?.createIcons());
+                this.$nextTick(() => window.renderIcons?.());
             } catch {
                 this.error = true;
             } finally {

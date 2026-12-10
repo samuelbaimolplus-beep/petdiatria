@@ -2,6 +2,7 @@
 
 namespace App\Modulos\CajaPagos\Services;
 
+use App\Modulos\AdministracionSeguridad\Models\AuditoriaLog;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AdministracionSeguridad\Services\AuditService;
 use App\Modulos\CajaPagos\Models\CierreCaja;
@@ -83,18 +84,48 @@ class SesionesCaja
         return $id ? ['id_sesion_caja' => $id] : [];
     }
 
-    public function vincularDetalle(Pago $pago, bool $efectivo): void
+    public function validarDetalle(Pago $pago, bool $efectivo): void
     {
         if ($pago->id_cierre) {
             throw ValidationException::withMessages(['caja' => 'El pago ya está consolidado.']);
         }
-        $datos = $this->datosMovimiento($efectivo);
-        if (($pago->id_sesion_caja ?? null) !== null && $pago->id_sesion_caja != ($datos['id_sesion_caja'] ?? null)) {
+        $sesion = $this->sesionMovimiento($efectivo);
+        if ($pago->id_sesion_caja !== null && (int) $pago->id_sesion_caja !== $sesion) {
             throw ValidationException::withMessages(['caja' => 'El pago pertenece a otra sesión.']);
         }
-        if ($datos && ! $pago->id_sesion_caja) {
-            $pago->update($datos);
+        if ($sesion && $efectivo && ! $pago->id_sesion_caja) {
+            throw ValidationException::withMessages(['caja' => 'El pago se originó fuera de esta sesión. Registra el nuevo cobro en efectivo por separado.']);
         }
+    }
+
+    public function ultimoConteo(SesionCaja $sesion): ?AuditoriaLog
+    {
+        return AuditoriaLog::where('accion', 'REGISTRAR_CONTEO_CAJA')->where('resultado', 'EXITO')
+            ->where('entidad_tipo', SesionCaja::class)->where('entidad_id', (string) $sesion->getKey())
+            ->latest('id')->first();
+    }
+
+    public function registrarConteo(Usuario $usuario, int $id, array $datos): void
+    {
+        abort_unless($this->puedeAbrir($usuario), 403);
+
+        app(ControlCaja::class)->ejecutar(function () use ($id, $datos) {
+            $sesion = $this->actual();
+            if (! $sesion || $sesion->getKey() !== $id) {
+                throw ValidationException::withMessages(['caja' => 'La apertura ya no está vigente.']);
+            }
+            $resumen = $this->resumen($sesion);
+            $contado = Moneda::centavos($datos['efectivo_contado']);
+            $detalle = [
+                'contado' => $contado, 'diferencia' => $contado - $resumen['esperado'],
+                'huella' => $resumen['huella'], 'observaciones' => $datos['observaciones'] ?? null,
+            ];
+            $anterior = $this->ultimoConteo($sesion);
+            if ($anterior && array_intersect_key($anterior->detalles, $detalle) == $detalle) {
+                return;
+            }
+            abort_unless(AuditService::log('REGISTRAR_CONTEO_CAJA', 'CAJA', $detalle, $sesion), 503);
+        });
     }
 
     public function resumen(SesionCaja $sesion): array

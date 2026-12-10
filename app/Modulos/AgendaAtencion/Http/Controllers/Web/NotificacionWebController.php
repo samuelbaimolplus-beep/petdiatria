@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AgendaAtencion\Models\Cita;
 use App\Modulos\AgendaAtencion\Models\Recordatorio;
+use App\Modulos\CajaPagos\Services\CierrePeriodo;
+use App\Modulos\CajaPagos\Services\Moneda;
+use App\Modulos\CajaPagos\Services\SesionesCaja;
 use App\Modulos\Integraciones\Http\Controllers\Api\RecepcionN8nController;
 use App\Modulos\Integraciones\Models\ContactoRecepcionN8n;
 use App\Modulos\Integraciones\Models\SolicitudCitaN8n;
@@ -60,11 +63,21 @@ class NotificacionWebController extends Controller
             $items = $this->recepcion();
         }
 
+        if (app(CierrePeriodo::class)->puedeCerrar($usuario)) {
+            $caja = app(SesionesCaja::class);
+            $sesion = $caja->actual();
+            $conteo = $sesion ? $caja->ultimoConteo($sesion) : null;
+            if ($diferencia = ($conteo?->detalles['diferencia'] ?? 0)) {
+                $items->push($this->item('caja-conteo-'.$conteo->getKey(), 'caja', 'wallet', 'Diferencia de caja por revisar',
+                    'Bs '.Moneda::decimal($diferencia), route('caja.sesion').'#revision-conteo', 'amber', true));
+            }
+        }
+
         if ($usuario->canAccessModule('servicio_domicilio')
             && \App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio::administra($usuario)
             && \App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio::habilitado()) {
             foreach (app(\App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio::class)->alertas() as [$id, $titulo, $detalle, $url, $color]) {
-                $items->push($this->item($id, 'domicilio', 'alert-triangle', $titulo, $detalle, $url, $color));
+                $items->push($this->item($id, 'domicilio', 'alert-triangle', $titulo, $detalle, $url, $color, true));
             }
         }
 
@@ -78,14 +91,14 @@ class NotificacionWebController extends Controller
                 $url = $puedeReportes ? route('reportes.inventario', ['producto' => $id, 'seccion' => 'stock', 'stock' => $p['estado']])
                     : route($usuario->canAccessModule('inventario') ? 'inventario.index' : 'petshop.index', ['producto' => $id]);
                 $items->push($this->item("stock-{$id}", 'inventario', 'package', $titulo.': '.$p['nombre'],
-                    "Disponible: {$p['disponible']} · Mínimo: {$p['minimo']}", $url, 'amber'));
+                    "Disponible: {$p['disponible']} · Mínimo: {$p['minimo']}", $url, 'amber', true));
             }
             foreach ($alertas['lotes']->take(10) as $lote) {
                 $id = $lote['lote'];
                 $url = $puedeReportes ? route('reportes.inventario', ['lote' => $id, 'producto' => $lote['producto'], 'seccion' => 'lotes', 'vencimiento' => $lote['estado']])
                     : route('inventario.lotes.show', ['id' => $id, 'ambito' => $usuario->canAccessModule('inventario') ? 'inventario' : 'petshop']);
                 $items->push($this->item("lote-{$id}", 'inventario', 'alert-triangle',
-                    ReporteInventario::VENCIMIENTO[$lote['estado']].': '.$lote['nombre'], "Lote {$lote['numero_lote']} · {$lote['fecha']}", $url, 'rose'));
+                    ReporteInventario::VENCIMIENTO[$lote['estado']].': '.$lote['nombre'], "Lote {$lote['numero_lote']} · {$lote['fecha']}", $url, 'rose', true));
             }
         }
 

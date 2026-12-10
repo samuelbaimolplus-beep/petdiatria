@@ -90,7 +90,7 @@ Route::post('/reenviar-otp', [PasswordResetController::class, 'resendOtp'])
     ->name('password.otp.resend');
 
 // La autorización del cambio de rol se verifica en el controlador.
-Route::post('/demo/switch-role', [AuthController::class, 'switchDemoRole'])->middleware('auth')->name('demo.switch-role');
+Route::post('/demo/switch-role', [AuthController::class, 'switchDemoRole'])->middleware('auth')->block()->name('demo.switch-role');
 
 // Rutas protegidas del panel
 Route::middleware('auth')->group(function () {
@@ -117,9 +117,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/buscar', [BuscadorWebController::class, 'buscar'])->name('buscar');
 
     // Notificaciones en tiempo real
-    Route::get('/notificaciones', [NotificacionWebController::class, 'index'])->name('notificaciones.index');
-    Route::patch('/notificaciones/{id}/leer', [NotificacionWebController::class, 'marcarLeida'])->name('notificaciones.leer');
-    Route::post('/notificaciones/leer-todas', [NotificacionWebController::class, 'marcarTodas'])->name('notificaciones.leer-todas');
+    Route::get('/notificaciones', [NotificacionWebController::class, 'index'])->block()->name('notificaciones.index');
+    Route::patch('/notificaciones/{id}/leer', [NotificacionWebController::class, 'marcarLeida'])->block()->name('notificaciones.leer');
+    Route::post('/notificaciones/leer-todas', [NotificacionWebController::class, 'marcarTodas'])->block()->name('notificaciones.leer-todas');
 
     // CU3â€“CU4: GestiÃ³n de usuarios, roles y permisos.
     Route::middleware('module:usuarios')->group(function () {
@@ -304,6 +304,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/sesion', [\App\Modulos\CajaPagos\Http\Controllers\Web\SesionCajaController::class, 'index'])->name('sesion');
         Route::post('/sesion/abrir', [\App\Modulos\CajaPagos\Http\Controllers\Web\SesionCajaController::class, 'abrir'])->name('sesion.abrir');
         Route::post('/sesion/{id}/cerrar', [\App\Modulos\CajaPagos\Http\Controllers\Web\SesionCajaController::class, 'cerrar'])->whereNumber('id')->name('sesion.cerrar');
+        Route::post('/sesion/{id}/conteo', [\App\Modulos\CajaPagos\Http\Controllers\Web\SesionCajaController::class, 'registrarConteo'])->whereNumber('id')->name('sesion.conteo');
         Route::get('/cierre', [CajaWebController::class, 'cierreForm'])->name('cierre');
         Route::get('/cierres/{id}', [CajaWebController::class, 'verCierre'])->whereNumber('id')->name('cierre.show');
         Route::post('/cierre', [CajaWebController::class, 'procesarCierre'])->name('cierre.store');
