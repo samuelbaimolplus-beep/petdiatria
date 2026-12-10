@@ -126,3 +126,24 @@ El personal conserva su cuenta y sus roles. Una cuenta con rol de cliente debe t
 Si falla la migración, comprobar que se revirtió la transacción. Si surge un problema después de confirmarla, pausar el alta de cuentas mientras se aplica una corrección hacia adelante. Si se necesita recuperar una copia, restaurar en una base separada y comparar los cambios posteriores al respaldo antes de autorizar cualquier cambio de conexión. No intentar reponer la restricción anterior eliminando cuentas nuevas ni revertir el código a una versión que desconozca los tipos después de habilitar el portal.
 
 En Render, el remitente de pruebas de Resend `onboarding@resend.dev` requiere que el destinatario coincida con `N8N_OTP_ALLOWED_EMAIL`. La activación por enlace usa el correo de la cuenta. Una entrega no disponible deja la cuenta pendiente. Conserva la configuración existente de Telegram y n8n.
+
+## Stock, sesiones de caja y estética móvil
+
+La entrega añade tres migraciones, posteriores a la separación de cuentas.
+
+- `2026_12_09_160000_crear_sesiones_de_caja` añade una sesión de caja general con un índice único parcial para permitir una sola apertura y claves foráneas opcionales para pagos, egresos, devoluciones y cierres. Cada sesión admite un solo cierre. Los cierres anteriores conservan sus importes y se muestran como históricos.
+- `2026_12_09_161000_planificar_estetica_movil` añade bloques de trabajo, relaciones de integrantes y servicios con claves compuestas, y vincula opcionalmente cada visita con un bloque. Los estados, horas reales e incidencias se registran en el recorrido y las visitas. Las solicitudes anteriores se conservan con su flujo original.
+
+- `2026_12_09_162000_registrar_ejecutores_de_estetica_movil` vincula el profesional que realizó cada servicio con su línea de atención. El vínculo es opcional en registros históricos.
+
+Verificar destino, respaldar, comprobar el archivo y ensayar una restauración separada antes de cada aplicación autorizada. Seguir el procedimiento de separación de cuentas. Aplicar en orden cronológico, comprobar las migraciones y luego desplegar Laravel. El arranque del contenedor realiza comprobaciones y cachés. Las migraciones se ejecutan por separado.
+
+### Primera operación de caja
+
+Revisar los movimientos sin sesión desde **Caja → Arqueos y cierres → Revisar períodos históricos y pagos fuera de sesión**. Acordar el corte con administración. La primera apertura inicia el control obligatorio del efectivo. El saldo inicial representa solo efectivo físico disponible para ese turno. Los pagos electrónicos pueden registrarse entre turnos. Los movimientos históricos sin sesión se mantienen en la conciliación por período y no se incorporan retroactivamente a la apertura.
+
+### Primera planificación de estética móvil
+
+Activar el rol existente `TRANSPORTE` en la gestión de roles, si está inactivo. Administración puede habilitarlo desde la ficha profesional y mantener el rol habitual en la misma cuenta. Confirmar turnos, servicios habilitados y unidades disponibles. Al crear la primera planificación, las nuevas solicitudes a domicilio utilizan la disponibilidad de los equipos. Recepción establece el tiempo de traslado por bloque y ordena las visitas por el horario confirmado. Las reservas existentes se conservan. La integración de Telegram mantiene la verificación OTP y no añade opciones públicas al bot.
+
+Si falla una migración, comprobar la reversión de la transacción. Si surge un problema después de aplicarla y registrar nuevas operaciones, corregir hacia adelante o restaurar y contrastar en una base separada. Conservar las nuevas sesiones, movimientos, equipos y visitas al preparar cualquier recuperación.
