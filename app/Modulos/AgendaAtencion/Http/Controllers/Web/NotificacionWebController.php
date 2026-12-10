@@ -10,8 +10,7 @@ use App\Modulos\Integraciones\Http\Controllers\Api\RecepcionN8nController;
 use App\Modulos\Integraciones\Models\ContactoRecepcionN8n;
 use App\Modulos\Integraciones\Models\SolicitudCitaN8n;
 use App\Modulos\Integraciones\Services\ConversacionRecepcionN8n;
-use App\Modulos\InventarioProductos\Models\Lote;
-use App\Modulos\InventarioProductos\Models\Producto;
+use App\Modulos\Reportes\Services\ReporteInventario;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,23 +60,24 @@ class NotificacionWebController extends Controller
             $items = $this->recepcion();
         }
 
-        if ($usuario->canAccessModule('inventario')) {
-            $usos = ['MEDICO', 'AMBOS'];
-            $productos = Producto::conStockBajo()->whereIn('uso_catalogo', $usos)
-                ->withSum('movimientoInventarios as saldo', 'cantidad')->orderBy('nombre')->limit(10)->get();
-            foreach ($productos as $p) {
-                $items->push($this->item("stock-{$p->getKey()}", 'inventario', 'package', 'Stock bajo: '.$p->nombre,
-                    'Saldo: '.(float) $p->saldo.' · Mínimo: '.(float) $p->stock_minimo,
-                    route('inventario.index', ['producto' => $p->getKey(), 'stock_bajo' => 1]), 'amber'));
+        $usos = ReporteInventario::usos($usuario);
+        if ($usos !== []) {
+            $puedeReportes = ReporteInventario::permitido($usuario);
+            $alertas = app(ReporteInventario::class)->datos($usos);
+            foreach ($alertas['stock']->take(10) as $p) {
+                $id = $p['producto'];
+                $titulo = ReporteInventario::STOCK[$p['estado']];
+                $url = $puedeReportes ? route('reportes.inventario', ['producto' => $id, 'seccion' => 'stock', 'stock' => $p['estado']])
+                    : route($usuario->canAccessModule('inventario') ? 'inventario.index' : 'petshop.index', ['producto' => $id]);
+                $items->push($this->item("stock-{$id}", 'inventario', 'package', $titulo.': '.$p['nombre'],
+                    "Disponible: {$p['disponible']} · Mínimo: {$p['minimo']}", $url, 'amber'));
             }
-            $lotes = Lote::with('producto')->conAlertaVencimiento(today())
-                ->whereHas('producto', fn ($q) => $q->whereIn('uso_catalogo', $usos))
-                ->orderBy('fecha_vencimiento')->limit(10)->get();
-            foreach ($lotes as $lote) {
-                $titulo = $lote->clasificacionVencimiento(today()) === 'VENCIDO' ? 'Lote vencido' : 'Lote por vencer';
-                $items->push($this->item("lote-{$lote->getKey()}", 'inventario', 'alert-triangle', $titulo.': '.$lote->producto?->nombre,
-                    "Lote {$lote->numero_lote} · ".Carbon::parse($lote->fecha_vencimiento)->format('d/m/Y'),
-                    route('inventario.lotes.show', $lote), 'rose'));
+            foreach ($alertas['lotes']->take(10) as $lote) {
+                $id = $lote['lote'];
+                $url = $puedeReportes ? route('reportes.inventario', ['lote' => $id, 'producto' => $lote['producto'], 'seccion' => 'lotes', 'vencimiento' => $lote['estado']])
+                    : route('inventario.lotes.show', ['id' => $id, 'ambito' => $usuario->canAccessModule('inventario') ? 'inventario' : 'petshop']);
+                $items->push($this->item("lote-{$id}", 'inventario', 'alert-triangle',
+                    ReporteInventario::VENCIMIENTO[$lote['estado']].': '.$lote['nombre'], "Lote {$lote['numero_lote']} · {$lote['fecha']}", $url, 'rose'));
             }
         }
 

@@ -264,6 +264,9 @@ Route::middleware('auth')->group(function () {
     // CU37â€“CU39: Reportes de ingresos, vacunaciones y pacientes atendidos.
     // =========================================================================
     Route::middleware('module:reportes')->prefix('reportes')->name('reportes.')->group(function () {
+        Route::get('/stock-y-vencimientos', \App\Modulos\Reportes\Http\Controllers\Web\InventarioReporteController::class)->name('inventario');
+        Route::get('/stock-y-vencimientos/{formato}', \App\Modulos\Reportes\Http\Controllers\Web\InventarioReporteController::class)
+            ->whereIn('formato', ['pdf', 'xlsx'])->name('inventario.exportar');
         Route::get('/', [ReporteWebController::class, 'index'])->name('index');
         Route::get('/vacunaciones', [ReporteWebController::class, 'vacunaciones'])->name('vacunaciones');
         Route::get('/pacientes-atendidos', [ReporteWebController::class, 'pacientesAtendidos'])->name('pacientes-atendidos');

@@ -8,6 +8,9 @@
     <div class="flex flex-wrap gap-2 text-sm">
         <a data-drawer href="{{ route('reportes.vacunaciones') }}" class="rounded-lg border px-3 py-2">Vacunaciones</a>
         <a data-drawer href="{{ route('reportes.pacientes-atendidos') }}" class="rounded-lg border px-3 py-2">Pacientes atendidos</a>
+        @if (\App\Modulos\Reportes\Services\ReporteInventario::permitido(auth()->user()))
+            <a href="{{ route('reportes.inventario') }}" class="rounded-lg border px-3 py-2">Stock bajo y próximos vencimientos</a>
+        @endif
     </div>
     <div class="grid gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(0,3fr)]">
         <div class="space-y-4">
