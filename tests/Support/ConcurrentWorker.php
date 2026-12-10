@@ -15,12 +15,14 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 // Solo para la base PostgreSQL desechable de las pruebas de concurrencia.
-if (! str_starts_with((string) getenv('DB_DATABASE'), 'petdiatria_revision11_')) {
+if (getenv('DB_DATABASE') !== 'petdiatria_test' || getenv('DB_USERNAME') !== 'petdiatria_test_runner') {
     exit(2);
 }
-require dirname(__DIR__, 2).'/vendor/autoload.php';
+putenv('PETDIATRIA_TEST_PROFILE=pgsql');
+require dirname(__DIR__).'/bootstrap.php';
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+\App\Support\BaseDatosPruebas::verificar($app['db']->connection());
 $d = json_decode($argv[2], true, 512, JSON_THROW_ON_ERROR);
 try {
     if ($argv[1] === 'reserva') {
@@ -30,8 +32,10 @@ try {
     } elseif ($argv[1] === 'cierre') {
         app(CierrePeriodo::class)->cerrar(Usuario::findOrFail($d['usuario']), $d);
     } elseif ($argv[1] === 'registrar_propietario') {
-        Auth::loginUsingId($d['usuario']);
-        app(ClienteWebController::class)->store(Request::create('/clientes', 'POST', $d['datos']));
+        $usuario = Auth::loginUsingId($d['usuario']);
+        $solicitud = Request::create('/clientes', 'POST', $d['datos']);
+        $solicitud->setUserResolver(fn () => $usuario);
+        app()->call([app(ClienteWebController::class), 'store'], ['request' => $solicitud]);
     } elseif ($argv[1] === 'anular') {
         Auth::loginUsingId($d['usuario']);
         app(CajaWebController::class)->anularPago(Request::create('/', 'POST', ['motivo' => 'Prueba simultánea']), Pago::findOrFail($d['pago']));

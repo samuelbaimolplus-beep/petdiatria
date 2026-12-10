@@ -15,12 +15,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-if (! str_starts_with((string) getenv('DB_DATABASE'), 'petdiatria_revision11_')) {
+if (getenv('DB_DATABASE') !== 'petdiatria_test' || getenv('DB_USERNAME') !== 'petdiatria_test_runner') {
     exit(2);
 }
-require dirname(__DIR__, 2).'/vendor/autoload.php';
+putenv('PETDIATRIA_TEST_PROFILE=pgsql');
+require dirname(__DIR__).'/bootstrap.php';
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+\App\Support\BaseDatosPruebas::verificar($app['db']->connection());
 $d = json_decode($argv[2], true, 512, JSON_THROW_ON_ERROR);
 try {
     Auth::loginUsingId($d['usuario']);

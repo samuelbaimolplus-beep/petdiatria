@@ -4,7 +4,9 @@
 
 @section('content')
 @if (auth()->user()->isAdministrator() && auth()->user()->canAccessModule('profesionales', 'write') && $profesional->usuario)
-    @php($habilitadoDomicilio = $profesional->usuario->roles()->where('nombre', 'TRANSPORTE')->exists())
+    @php
+        $habilitadoDomicilio = $profesional->usuario->roles()->where('nombre', 'TRANSPORTE')->exists();
+    @endphp
     <form method="post" action="{{ route('profesionales.domicilio', $profesional) }}" class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border p-4">
         @csrf
         <input type="hidden" name="habilitado" value="{{ $habilitadoDomicilio ? 0 : 1 }}">

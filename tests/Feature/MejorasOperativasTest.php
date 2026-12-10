@@ -98,9 +98,17 @@ class MejorasOperativasTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->postJson(route('caja.cobro.store'), $base + ['id_metodo_pago' => $efectivo->getKey()])->assertUnprocessable()->assertJsonValidationErrors('caja');
         $this->post(route('caja.cobro.store'), $base + ['id_metodo_pago' => $qr->getKey()])->assertSessionHasNoErrors();
-        $this->assertNull(Pago::sole()->id_sesion_caja);
+        $pagoFueraDeSesion = Pago::sole();
+        $this->assertNull($pagoFueraDeSesion->id_sesion_caja);
         $this->post(route('caja.sesion.abrir'), ['monto_inicial' => '100.00'])->assertSessionHasNoErrors();
         $sesion = SesionCaja::whereNull('cierre')->sole();
+        try {
+            app(SesionesCaja::class)->validarDetalle($pagoFueraDeSesion, efectivo: true);
+            $this->fail('Un cobro en efectivo no puede incorporarse a un pago fuera de sesión.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertArrayHasKey('caja', $e->errors());
+        }
+        $this->assertNull($pagoFueraDeSesion->fresh()->id_sesion_caja);
         foreach ([$efectivo, $qr] as $m) {
             $this->post(route('caja.cobro.store'), $base + ['id_metodo_pago' => $m->getKey()])->assertSessionHasNoErrors();
         }
@@ -123,6 +131,53 @@ class MejorasOperativasTest extends TestCase
         $this->assertDatabaseHas('cierre_cajas', ['id_sesion_caja' => $sesion->getKey(), 'diferencia' => -1]);
         $this->assertNull($historico->fresh()->id_sesion_caja);
         $this->postJson(route('caja.sesion.cerrar', $sesion), $datos)->assertUnprocessable();
+    }
+
+    public function test_conteo_de_caja_pide_revision_sin_modificar_movimientos_y_alerta_solo_a_administracion(): void
+    {
+        $recepcion = $this->usuario(['RECEPCION']);
+        $admin = $this->usuario(['SUPER_ADMIN']);
+        $this->ingresar($recepcion);
+        $this->post(route('caja.sesion.abrir'), ['monto_inicial' => '100.00'])->assertSessionHasNoErrors();
+        $sesion = SesionCaja::sole();
+        $rutaConteo = route('caja.sesion.conteo', $sesion);
+        $datos = ['efectivo_contado' => '90.00', 'observaciones' => 'Revisar faltante de turno'];
+        $this->post($rutaConteo, $datos)->assertSessionHasNoErrors();
+        $this->post($rutaConteo, $datos)->assertSessionHasNoErrors();
+        $this->assertSame(1, \App\Modulos\AdministracionSeguridad\Models\AuditoriaLog::where('accion', 'REGISTRAR_CONTEO_CAJA')->count());
+        $this->assertDatabaseCount('pagos', 0);
+        $this->assertDatabaseCount('cierre_cajas', 0);
+        $this->getJson(route('notificaciones.index'))->assertOk()->assertJsonMissing(['tipo' => 'caja']);
+
+        $this->ingresar($admin);
+        $this->getJson(route('notificaciones.index'))->assertOk()->assertJsonFragment([
+            'tipo' => 'caja', 'titulo' => 'Diferencia de caja por revisar', 'url' => route('caja.sesion').'#revision-conteo', 'sonido' => true,
+        ])->assertJsonMissing(['detalle' => 'Revisar faltante de turno']);
+        $this->get(route('caja.sesion'))->assertOk()->assertSee('Revisar faltante de turno');
+        $this->post($rutaConteo, ['efectivo_contado' => '100.00'])->assertSessionHasNoErrors();
+        $this->getJson(route('notificaciones.index'))->assertOk()->assertJsonMissing(['tipo' => 'caja']);
+        $this->assertNull($sesion->fresh()->cierre);
+    }
+
+    public function test_administracion_habilita_transporte_desde_la_ficha_sin_reemplazar_el_rol_spa(): void
+    {
+        $profesional = Profesional::factory()->create();
+        $spa = $this->usuario(['SPA'], $profesional->id_persona);
+        $transporte = Rol::firstOrCreate(['nombre' => 'TRANSPORTE'], ['estado' => 'INACTIVO']);
+        $ruta = route('profesionales.domicilio', $profesional);
+        $this->ingresar($this->usuario(['RECEPCION']));
+        $this->post($ruta, ['habilitado' => '1'])->assertForbidden();
+
+        $this->ingresar($this->usuario(['SUPER_ADMIN']));
+        $this->get(route('profesionales.show', $profesional))->assertOk()->assertSee('Habilitar servicio a domicilio');
+        $this->postJson($ruta, ['habilitado' => '1'])->assertUnprocessable()->assertJsonValidationErrors('habilitado');
+        $transporte->update(['estado' => 'ACTIVO']);
+        $this->post($ruta, ['habilitado' => '1'])->assertSessionHasNoErrors();
+        $this->assertTrue($spa->fresh()->hasRole('SPA'));
+        $this->assertTrue($spa->fresh()->hasRole('TRANSPORTE'));
+        $this->get(route('profesionales.show', $profesional))->assertOk()->assertSee('Retirar habilitación');
+        $this->post($ruta, ['habilitado' => '0'])->assertSessionHasNoErrors();
+        $this->assertSame(['SPA'], $spa->roles()->pluck('nombre')->all());
     }
 
     public function test_equipo_con_cobertura_conjunta_reserva_y_reasigna_sin_duplicar_visita(): void

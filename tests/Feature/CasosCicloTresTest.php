@@ -64,7 +64,7 @@ class CasosCicloTresTest extends TestCase
         $this->ingresar();
         $pacienteConPropietario = Paciente::factory()->create();
         $raza = Raza::factory()->create();
-        $servicio = Servicio::factory()->create(['estado' => 'ACTIVO']);
+        $servicio = Servicio::factory()->create(['estado' => 'ACTIVO', 'categoria' => 'VETERINARIA']);
         $profesional = Profesional::factory()->create(['estado' => 'ACTIVO']);
         $this->get(route('mascotas.provisional'))->assertOk()->assertSee('CU06');
         $this->post(route('mascotas.provisional.store'), [

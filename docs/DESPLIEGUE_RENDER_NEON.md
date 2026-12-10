@@ -138,9 +138,16 @@ La entrega añade tres migraciones, posteriores a la separación de cuentas.
 
 Verificar destino, respaldar, comprobar el archivo y ensayar una restauración separada antes de cada aplicación autorizada. Seguir el procedimiento de separación de cuentas. Aplicar en orden cronológico, comprobar las migraciones y luego desplegar Laravel. El arranque del contenedor realiza comprobaciones y cachés. Las migraciones se ejecutan por separado.
 
+Para actualizar el servicio existente **petdiatria-1**, confirma **Settings → Auto-Deploy → Off** antes de publicar. Con el esquema de Neon verificado y el commit confirmado en `main`, usa **Manual Deploy → Deploy a specific commit**. Conserva la configuración de Docker y las variables del servicio existente. El Blueprint del repositorio declara otro servicio, con almacenamiento persistente y plan de pago.
+
 ### Primera operación de caja
 
 Revisar los movimientos sin sesión desde **Caja → Arqueos y cierres → Revisar períodos históricos y pagos fuera de sesión**. Acordar el corte con administración. La primera apertura inicia el control obligatorio del efectivo. El saldo inicial representa solo efectivo físico disponible para ese turno. Los pagos electrónicos pueden registrarse entre turnos. Los movimientos históricos sin sesión se mantienen en la conciliación por período y no se incorporan retroactivamente a la apertura.
+
+1. Antes de confirmar un cierre histórico, consultar el período sin solaparlo con cierres anteriores. Comparar el resumen por método de pago, los egresos y las devoluciones con sus comprobantes. El total histórico calculado es una referencia de conciliación.
+2. Mantener el período pendiente si faltan comprobantes o si administración todavía debe autorizarlo. El flujo de apertura permite iniciar una sesión independiente sin asignarle los movimientos pendientes.
+3. Al iniciar el turno, contar el efectivo físico que quedará a cargo de esa sesión y registrarlo como monto inicial, incluso si es cero. Los ingresos del turno empiezan con el primer cobro vinculado a la sesión.
+4. En el primer arqueo, comprobar por separado el monto de apertura, los cobros por método y las salidas de efectivo. Los movimientos sin sesión seguirán disponibles en la conciliación histórica, con sus fechas e identificadores originales.
 
 ### Primera planificación de estética móvil
 

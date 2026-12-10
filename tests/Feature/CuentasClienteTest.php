@@ -88,6 +88,30 @@ class CuentasClienteTest extends TestCase
         $this->assertDatabaseCount('propietarios', 5);
     }
 
+    public function test_reutiliza_propietario_con_mascotas_y_conserva_la_cuenta_interna(): void
+    {
+        $admin = $this->interno('SUPER_ADMIN');
+        $interno = $this->interno('ADMIN');
+        $propietario = Propietario::factory()->create(['id_persona' => $interno->id_persona]);
+        $mascotas = Paciente::factory()->count(2)->create(['id_propietario' => $propietario->getKey()]);
+        $estadoInterno = $interno->fresh()->getAttributes();
+        $this->actingAs($admin)->withSession(['auth_password_hash' => $admin->password_hash]);
+
+        $datos = $this->alta($interno);
+        $this->post(route('clientes.store'), $datos)->assertSessionHasNoErrors()
+            ->assertRedirect(route('clientes.show', $propietario));
+        $cliente = Usuario::where('nombre_usuario', $datos['nombre_usuario'])->sole();
+        $this->assertSame($propietario->getKey(), $cliente->id_persona);
+        $this->assertSame(Usuario::PENDIENTE_ACTIVACION, $cliente->estado);
+        $this->assertSame($estadoInterno, $interno->fresh()->getAttributes());
+        $this->assertNotSame($interno->password_hash, $cliente->password_hash);
+        $this->assertFalse($cliente->roles()->exists());
+        $this->assertEqualsCanonicalizing($mascotas->modelKeys(), $propietario->pacientes()->pluck('id_paciente')->all());
+        $this->assertDatabaseCount('personas', 2);
+        $this->assertDatabaseCount('propietarios', 1);
+        $this->assertCount(1, $this->correos());
+    }
+
     public function test_comprueba_confirmacion_roles_simulados_y_asociaciones_incorrectas(): void
     {
         $super = $this->interno('SUPER_ADMIN');

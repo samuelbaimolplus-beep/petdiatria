@@ -83,7 +83,9 @@ class OnceConcurrenciaPostgresTest extends TestCase
 
         DB::beginTransaction();
         try {
-            app(ClienteWebController::class)->store(Request::create('/clientes', 'POST', $datos));
+            $solicitud = Request::create('/clientes', 'POST', $datos);
+            $solicitud->setUserResolver(fn () => $usuario);
+            app()->call([app(ClienteWebController::class), 'store'], ['request' => $solicitud]);
             $segundo->start();
             $limite = microtime(true) + 8;
             do {
