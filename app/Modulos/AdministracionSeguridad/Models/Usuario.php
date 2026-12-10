@@ -211,7 +211,11 @@ class Usuario extends Model implements AuthenticatableContract
         $roles = PermisosSistema::rolesEfectivos($this)->pluck('nombre');
         $nombres = $roles->map(PermisosSistema::nombre(...));
 
-        return $nombres->contains('SUPER_ADMIN') ? 'SUPER_ADMIN' : ($roles->first() ?? 'SIN_ROL');
+        if ($nombres->contains('SUPER_ADMIN')) {
+            return 'SUPER_ADMIN';
+        }
+
+        return $roles->first(fn ($r) => PermisosSistema::nombre($r) !== 'TRANSPORTE') ?? $roles->first() ?? 'SIN_ROL';
     }
 
     public function esSuperAdministrador(): bool
@@ -231,7 +235,12 @@ class Usuario extends Model implements AuthenticatableContract
             default => PermisosSistema::nombre($nombre),
         };
 
-        return in_array($normalizar($this->rol_principal), array_map($normalizar, (array) $roles), true);
+        if ($this->esCliente()) {
+            return in_array(self::CLIENTE, array_map($normalizar, (array) $roles), true);
+        }
+        $buscados = array_map($normalizar, (array) $roles);
+
+        return PermisosSistema::rolesEfectivos($this)->contains(fn ($rol) => in_array($normalizar($rol->nombre), $buscados, true));
     }
 
     public function puedeRegistrarUrgencia(): bool

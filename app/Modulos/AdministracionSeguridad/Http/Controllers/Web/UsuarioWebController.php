@@ -263,7 +263,7 @@ class UsuarioWebController extends Controller
             }
 
             $usuario->update($userData);
-            $usuario->roles()->sync([$validated['id_rol']]);
+            $usuario->roles()->sync(array_unique([$validated['id_rol'], ...$usuario->roles()->where('nombre', 'TRANSPORTE')->pluck('roles.id_rol')->all()]));
 
             AuditService::log('MODIFICAR_USUARIO', 'USUARIOS', [
                 'usuario' => $usuario->nombre_usuario,
