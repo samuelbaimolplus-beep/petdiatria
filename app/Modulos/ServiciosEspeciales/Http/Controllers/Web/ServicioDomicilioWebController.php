@@ -2,6 +2,8 @@
 
 namespace App\Modulos\ServiciosEspeciales\Http\Controllers\Web;
 
+use App\Modulos\ServiciosEspeciales\Models\PlanificacionDomicilio;
+use App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio;
 use App\Http\Controllers\Controller;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AgendaAtencion\Models\Cita;
@@ -127,7 +129,8 @@ class ServicioDomicilioWebController extends Controller
 
         $unidades = Vehiculo::where('estado', 'DISPONIBLE')->orderBy('placa')->get();
 
-        return view('domicilios.create', compact('pacientes', 'profesionales', 'serviciosDomicilio', 'unidades'));
+        $planificado = PlanificarDomicilio::operativa();
+        return view($planificado ? 'domicilios.reservar-equipo' : 'domicilios.create', compact('pacientes', 'profesionales', 'serviciosDomicilio', 'unidades'));
     }
 
     /**
@@ -153,10 +156,12 @@ class ServicioDomicilioWebController extends Controller
             abort(403, 'No tienes permisos para registrar servicios a domicilio.');
         }
 
+        $planificado = PlanificarDomicilio::operativa();
         $validated = $request->validate([
             'id_paciente' => ['required', 'integer', Rule::exists('pacientes', 'id_paciente')->where('estado', 'ACTIVO')],
-            'id_vehiculo' => ['required', 'integer', 'exists:vehiculos,id_vehiculo'],
-            'id_profesional' => ['required', 'integer', Rule::exists('profesionales', 'id_persona')->where('estado', 'ACTIVO')],
+            'id_vehiculo' => [$planificado ? 'exclude' : 'required', 'integer', 'exists:vehiculos,id_vehiculo'],
+            'id_planificacion' => [$planificado ? 'required' : 'exclude', 'integer'],
+            'id_profesional' => [$planificado ? 'exclude' : 'required', 'integer', Rule::exists('profesionales', 'id_persona')->where('estado', 'ACTIVO')],
             'fecha' => ['required', 'date'],
             'hora' => ['required', 'date_format:H:i'],
             'direccion' => ['required', 'string', 'max:255'],
@@ -165,60 +170,79 @@ class ServicioDomicilioWebController extends Controller
             'costo_domicilio' => ['nullable', 'numeric', 'min:0'],
             'observaciones' => ['nullable', 'string', 'max:500'],
             'servicios' => ['required', 'array', 'min:1'],
-            'servicios.*' => ['integer', Rule::exists('servicios', 'id_servicio')->where('estado', 'ACTIVO')->where('categoria', 'ESTETICA')->where('disponible_domicilio', true)],
+            'servicios.*' => ['integer', 'distinct', Rule::exists('servicios', 'id_servicio')->where('estado', 'ACTIVO')->where('categoria', 'ESTETICA')->where('disponible_domicilio', true)],
         ]);
 
-        $inicio = Carbon::parse($validated['fecha'].' '.$validated['hora']);
+        $inicio = Carbon::parse($validated['fecha'].' '.$validated['hora'], AgendaCitas::ZONA);
         $duraciones = app(DuracionCita::class)->calcular((int) $validated['id_paciente'], $validated['servicios']);
         $fin = (clone $inicio)->addMinutes(array_sum($duraciones));
 
-        return app(AgendaCitas::class)->reservar((int) $validated['id_profesional'], $inicio, $fin, null, function () use ($validated, $inicio, $fin, $duraciones) {
-
-            $paciente = Paciente::findOrFail($validated['id_paciente']);
-            $profesional = Profesional::findOrFail($validated['id_profesional']);
-            $ids = array_unique($validated['servicios']);
-            if (! $paciente->id_propietario) {
-                throw ValidationException::withMessages(['id_paciente' => 'Asocie un propietario antes de programar el domicilio.']);
+        $guardar = function () use ($validated, $inicio, $fin, $duraciones, $planificado) {
+            $plan = $planificado ? PlanificacionDomicilio::with(['integrantes.persona', 'integrantes.servicios', 'integrantes.usuario', 'vehiculo', 'servicios'])
+                ->whereKey($validated['id_planificacion'])->lockForUpdate()->firstOrFail() : null;
+            if ($plan) {
+                $planificador = app(PlanificarDomicilio::class);
+                if (! in_array($plan->estado, ['PROGRAMADO', 'EN_CURSO'], true) || array_diff($validated['servicios'], $plan->servicios->modelKeys())
+                    || ! $planificador->intervaloVisitaDisponible($plan, $inicio, $fin)) {
+                    $planificador->error('El equipo no ofrece estos servicios o el horario ya no está disponible. Consulta nuevamente.');
+                }
+                if ($errores = $planificador->erroresEquipo($plan->inicio, $plan->fin, $plan->integrantes, $plan->servicios->modelKeys(), $plan->vehiculo, $plan->getKey())) {
+                    throw ValidationException::withMessages(['planificacion' => $errores]);
+                }
+                $validated['id_vehiculo'] = $plan->id_vehiculo;
+                $validated['id_profesional'] = $planificador->responsable($plan->integrantes, $validated['servicios']);
             }
-            if ($profesional->servicios()->whereIn('servicios.id_servicio', $ids)->esteticaDomicilio()->count() !== count($ids)) {
-                throw ValidationException::withMessages(['servicios' => 'El profesional debe estar habilitado para todos los servicios ofrecidos a domicilio.']);
-            }
 
-            // 1. Crear Cita con origen DOMICILIO
-            $cita = Cita::create([
-                'id_paciente' => $validated['id_paciente'],
-                'id_profesional' => $validated['id_profesional'] ?? null,
-                'fecha_hora_inicio' => $inicio,
-                'fecha_hora_fin' => $fin,
-                'estado' => 'CONFIRMADA',
-                'origen' => 'DOMICILIO',
-            ]);
+            return app(AgendaCitas::class)->reservar((int) $validated['id_profesional'], $inicio, $fin, null, function () use ($validated, $inicio, $fin, $duraciones, $plan) {
 
-            // 2. Asociar Servicios a la Cita
-            foreach (array_unique($validated['servicios']) as $idServicio) {
-                $serv = Servicio::find($idServicio);
-                DetalleCita::create([
-                    'id_cita' => $cita->id_cita,
-                    'id_servicio' => $idServicio,
-                    'costo_estimado' => $serv->precioParaEspecie($paciente->id_especie),
-                    'tiempo_estimado_minutos' => $duraciones[$idServicio],
+                $paciente = Paciente::findOrFail($validated['id_paciente']);
+                $profesional = Profesional::findOrFail($validated['id_profesional']);
+                $ids = array_unique($validated['servicios']);
+                if (! $paciente->id_propietario) {
+                    throw ValidationException::withMessages(['id_paciente' => 'Asocie un propietario antes de programar el domicilio.']);
+                }
+                if (! $plan && $profesional->servicios()->whereIn('servicios.id_servicio', $ids)->esteticaDomicilio()->count() !== count($ids)) {
+                    throw ValidationException::withMessages(['servicios' => 'El profesional debe estar habilitado para todos los servicios ofrecidos a domicilio.']);
+                }
+
+                // 1. Crear Cita con origen DOMICILIO
+                $cita = Cita::create([
+                    'id_paciente' => $validated['id_paciente'],
+                    'id_profesional' => $validated['id_profesional'] ?? null,
+                    'fecha_hora_inicio' => $inicio,
+                    'fecha_hora_fin' => $fin,
+                    'estado' => 'CONFIRMADA',
+                    'origen' => 'DOMICILIO',
                 ]);
-            }
 
-            // 3. Crear Registro de Servicio a Domicilio
-            $domicilio = ServicioDomicilio::create([
-                'id_cita' => $cita->id_cita,
-                'id_vehiculo' => $validated['id_vehiculo'],
-                'direccion' => $validated['direccion'],
-                'referencia' => $validated['referencia'] ?? null,
-                'distancia_estimada' => $validated['distancia_estimada'] ?? 5.0,
-                'costo_domicilio' => $validated['costo_domicilio'] ?? 30.00,
-                'estado' => 'PENDIENTE',
-                'notas_solicitud' => $validated['observaciones'] ?? null,
-            ]);
+                // 2. Asociar Servicios a la Cita
+                foreach (array_unique($validated['servicios']) as $idServicio) {
+                    $serv = Servicio::find($idServicio);
+                    DetalleCita::create([
+                        'id_cita' => $cita->id_cita,
+                        'id_servicio' => $idServicio,
+                        'costo_estimado' => $serv->precioParaEspecie($paciente->id_especie),
+                        'tiempo_estimado_minutos' => $duraciones[$idServicio],
+                    ]);
+                }
 
-            return $domicilio->setRelation('cita', $cita);
-        }, (int) $validated['id_vehiculo']);
+                // 3. Crear Registro de Servicio a Domicilio
+                $domicilio = ServicioDomicilio::create([
+                    'id_cita' => $cita->id_cita,
+                    'id_vehiculo' => $validated['id_vehiculo'],
+                    'direccion' => $validated['direccion'],
+                    'referencia' => $validated['referencia'] ?? null,
+                    'distancia_estimada' => $validated['distancia_estimada'] ?? 5.0,
+                    'costo_domicilio' => $validated['costo_domicilio'] ?? 30.00,
+                    'estado' => 'PENDIENTE',
+                    'notas_solicitud' => $validated['observaciones'] ?? null,
+                ] + ($plan ? ['id_planificacion' => $plan->getKey()] : []));
+
+                return $domicilio->setRelation('cita', $cita);
+            }, (int) $validated['id_vehiculo'], (int) $validated['id_paciente'], $plan?->getKey());
+        };
+
+        return $planificado ? app(PlanificarDomicilio::class)->serializar($guardar) : $guardar();
     }
 
     /**

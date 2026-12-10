@@ -34,6 +34,7 @@ use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\InternacionWebControlle
 use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\ContratacionWebController;
 use App\Modulos\ServiciosEspeciales\Http\Middleware\CheckSubscriptionReception;
 use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\PaqueteWebController;
+use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\PlanificacionDomicilioController;
 use App\Modulos\ServiciosEspeciales\Http\Controllers\Web\ServicioDomicilioWebController;
 use App\Modulos\ServiciosProfesionales\Http\Controllers\Web\ProfesionalWebController;
 use App\Modulos\ServiciosProfesionales\Http\Controllers\Web\ServicioWebController;
@@ -374,7 +375,17 @@ Route::middleware('auth')->group(function () {
     // =========================================================================
     // CU21: GestiÃ³n de solicitudes de servicios a domicilio.
     // =========================================================================
+    Route::middleware('module:profesionales')->post('/profesionales/{profesional}/habilitar-domicilio', [PlanificacionDomicilioController::class, 'habilitar'])->name('profesionales.domicilio');
     Route::middleware('module:servicio_domicilio')->prefix('domicilios')->name('domicilios.')->group(function () {
+        Route::get('/planificaciones', [PlanificacionDomicilioController::class, 'index'])->name('planificaciones');
+        Route::post('/planificaciones', [PlanificacionDomicilioController::class, 'guardar'])->name('planificaciones.store');
+        Route::get('/planes-sugeridos', [PlanificacionDomicilioController::class, 'sugerir'])->name('planificaciones.sugerir');
+        Route::get('/horarios-equipo', [PlanificacionDomicilioController::class, 'horarios'])->name('equipos.horarios');
+        Route::get('/planificaciones/{planificacion}', [PlanificacionDomicilioController::class, 'show'])->name('planificaciones.show');
+        Route::put('/planificaciones/{planificacion}', [PlanificacionDomicilioController::class, 'guardar'])->name('planificaciones.update');
+        Route::post('/planificaciones/{planificacion}/recorrido', [PlanificacionDomicilioController::class, 'recorrido'])->name('planificaciones.recorrido');
+        Route::post('/planificaciones/{planificacion}/visitas/{visita}', [PlanificacionDomicilioController::class, 'visita'])->name('planificaciones.visita');
+        Route::post('/planificaciones/{planificacion}/visitas/{visita}/hora', [PlanificacionDomicilioController::class, 'reprogramar'])->name('planificaciones.hora');
         Route::get('/', [ServicioDomicilioWebController::class, 'index'])->name('index');
         Route::get('/crear', [ServicioDomicilioWebController::class, 'create'])->name('create');
         Route::get('/disponibilidad', [CitaWebController::class, 'consultarDisponibilidad'])->name('disponibilidad');

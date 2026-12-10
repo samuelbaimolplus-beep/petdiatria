@@ -18,6 +18,9 @@ class CancelarCita
                 throw ValidationException::withMessages(['motivo_cancelacion' => 'Las citas de suscripción no se cancelan individualmente.']);
             }
             $domicilio = $actual->servicioDomicilio()->lockForUpdate()->first();
+            if ($domicilio?->id_planificacion) {
+                throw ValidationException::withMessages(['estado' => 'Cancela la visita desde su itinerario de estética móvil.']);
+            }
             if ($domicilio && $domicilio->estado === 'CANCELADO') {
                 $cita->refresh();
 

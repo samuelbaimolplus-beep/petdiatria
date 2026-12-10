@@ -8,7 +8,7 @@
     $preciosCita = $cita?->servicios->mapWithKeys(fn ($servicio) => [$servicio->getKey() => $servicio->pivot->costo_estimado]) ?? [];
 @endphp
 <div class="space-y-6" x-data="{
-    estadoInicial: {{ Js::from(old('estado', 'PENDIENTE')) }},
+    estadoInicial: {{ Js::from(old('estado', $cita?->servicioDomicilio?->id_planificacion ? 'EN_CURSO' : 'PENDIENTE')) }},
     tipoAtencion: {{ Js::from(!$puedeClinica ? 'ESTETICA' : old('tipo_atencion', (request('tipo') === 'ESTETICA' || $cita?->servicios->first()?->categoria === 'ESTETICA') ? 'ESTETICA' : 'VETERINARIA')) }},
     preciosPromocion: {{ Js::from($promociones->mapWithKeys(fn ($p) => [$p->id_paquete => $p->totalPromocionCentavos() / 100])) }},
     idPromocion: {{ Js::from((string) old('id_promocion', '')) }},
@@ -34,6 +34,7 @@
             { id_servicio: '', precio: 0, cantidad: 1, descuento: 0 }
         @endif
     ],
+    ejecutores: {{ Js::from($ejecutores) }},
     catalogoServicios: {{ Js::from($servicios) }},
     preciosCita: {{ Js::from($preciosCita) }},
     calcularTotal() {
@@ -170,7 +171,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Estado Inicial *</label>
                     <select name="estado" x-model="estadoInicial" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
-                        <option value="PENDIENTE" @selected(old('estado', 'PENDIENTE') === 'PENDIENTE')>EN ESPERA (Aún sin iniciar)</option>
+                        <option value="PENDIENTE" @selected(old('estado', $cita?->servicioDomicilio?->id_planificacion ? 'EN_CURSO' : 'PENDIENTE') === 'PENDIENTE')>EN ESPERA (Aún sin iniciar)</option>
                         <option value="EN_CURSO" @selected(old('estado') === 'EN_CURSO')>EN CURSO (Iniciando ahora)</option>
                         <option value="FINALIZADA" @selected(old('estado') === 'FINALIZADA')>FINALIZADA (Concluida)</option>
                     </select>
@@ -350,6 +351,16 @@
                             <input type="number" :disabled="!!idPromocion" :name="'servicios[' + index + '][descuento]'" x-model.number="row.descuento" min="0" step="0.01" class="w-full text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
                         </div>
 
+                        @if ($ejecutores->isNotEmpty())
+                            <label class="col-span-2 min-w-0 text-xs font-semibold sm:col-span-12">Profesional que realizó el servicio
+                                <select required :name="'servicios[' + index + '][id_profesional_ejecutor]'" class="mt-1 block w-full rounded border p-2">
+                                    <option value="">Selecciona un integrante</option>
+                                    <template x-for="ejecutor in ejecutores.filter(p => p.servicios.map(Number).includes(Number(row.id_servicio)))" :key="ejecutor.id">
+                                        <option :value="ejecutor.id" x-text="ejecutor.nombre"></option>
+                                    </template>
+                                </select>
+                            </label>
+                        @endif
                         <div class="text-right sm:col-span-1 sm:pt-4">
                             <button type="button" @click="quitarServicio(index)" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-white" title="Quitar">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

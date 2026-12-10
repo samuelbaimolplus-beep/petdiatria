@@ -837,6 +837,11 @@
                                     </select>
                                 </x-field>
 
+                                @if (\App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio::operativa())
+                                    @if (\App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio::administra(auth()->user()) && auth()->user()->canAccessModule('servicio_domicilio', 'write'))
+                                        <a data-native-nav href="{{ route('domicilios.create') }}" class="self-end rounded-lg border p-2 text-sm font-semibold">Programar visita con un equipo móvil</a>
+                                    @endif
+                                @else
                                 <div class="pt-6">
                                     <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
                                         <input type="checkbox" name="es_domicilio" value="1" x-model="aDomicilio" class="rounded border-slate-300 text-primary-600 focus:ring-primary-500">
@@ -860,6 +865,7 @@
                                         <x-input type="number" name="costo_domicilio" min="0" step="0.01" value="{{ old('costo_domicilio') }}" />
                                     </x-field>
                                 </div>
+                                @endif
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

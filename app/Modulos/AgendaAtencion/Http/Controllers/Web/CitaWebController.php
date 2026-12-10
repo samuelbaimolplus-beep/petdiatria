@@ -18,6 +18,7 @@ use App\Modulos\Integraciones\Models\SolicitudCitaN8n;
 use App\Modulos\Integraciones\Services\EventosCitaN8n;
 use App\Modulos\ServiciosEspeciales\Models\Vehiculo;
 use App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio;
+use App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio;
 use App\Modulos\ServiciosProfesionales\Models\Profesional;
 use App\Modulos\ServiciosProfesionales\Models\Servicio;
 use Carbon\Carbon;
@@ -218,6 +219,10 @@ class CitaWebController extends Controller
             'id_profesional.required' => 'Debe asignar un profesional para la cita.',
             'id_servicio.required' => 'Debe seleccionar al menos un servicio a realizar.',
         ]);
+
+        if (! empty($validated['es_domicilio']) && PlanificarDomicilio::operativa()) {
+            throw ValidationException::withMessages(['es_domicilio' => 'Programa la visita desde Domicilios para seleccionar un equipo y horario compatibles.']);
+        }
 
         $inicio = Carbon::parse($validated['fecha'].' '.$validated['hora'], AgendaCitas::ZONA);
         app(AgendaCitas::class)->validarAnticipacion($inicio);
@@ -480,6 +485,9 @@ class CitaWebController extends Controller
 
     private function validarCambiosAgenda(Cita $cita, string $accion): void
     {
+        if ($cita->servicioDomicilio?->id_planificacion) {
+            throw ValidationException::withMessages(['estado' => 'Gestiona esta visita desde el itinerario de su equipo.']);
+        }
         if (! $cita->admiteCambiosAgenda() || $cita->atenciones()->where('estado', '!=', 'CANCELADA')->exists()) {
             throw ValidationException::withMessages(['estado' => "La cita ya tiene una atención registrada o su estado no permite {$accion}."]);
         }

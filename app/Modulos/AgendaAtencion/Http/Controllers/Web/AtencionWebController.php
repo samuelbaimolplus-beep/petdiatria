@@ -2,6 +2,7 @@
 
 namespace App\Modulos\AgendaAtencion\Http\Controllers\Web;
 
+use App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio;
 use App\Http\Controllers\Controller;
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AdministracionSeguridad\Services\AuditService;
@@ -186,8 +187,18 @@ class AtencionWebController extends Controller
             ->orderBy('nombre')
             ->get();
 
+        $plan = $cita?->servicioDomicilio?->planificacion;
+        if ($plan) {
+            app(\App\Modulos\ServiciosEspeciales\Services\EjecutarRecorrido::class)->autorizarEquipo($plan, $currentUser);
+        }
+        $ejecutores = $plan ? $plan->integrantes()->with(['persona', 'usuario', 'servicios'])->get()
+            ->filter(fn ($p) => app(PlanificarDomicilio::class)->realizaEstetica($p))->map(fn ($p) => [
+                'id' => $p->getKey(), 'nombre' => $p->persona->nombre.' '.$p->persona->apellido1, 'servicios' => $p->servicios->modelKeys(),
+            ])->values() : collect();
+
         return view('atenciones.create', [
             'cita' => $cita,
+            'ejecutores' => $ejecutores,
             'pacientes' => $pacientes,
             'profesionales' => $profesionales,
             'servicios' => $servicios,
@@ -279,6 +290,7 @@ class AtencionWebController extends Controller
             'id_promocion' => ['nullable', 'integer', 'exists:paquetes,id_paquete', 'prohibits:servicios,id_cita'],
             'servicios' => ['nullable', 'array', 'min:1'],
             'servicios.*.id_servicio' => ['required_with:servicios', 'integer', 'exists:servicios,id_servicio'],
+            'servicios.*.id_profesional_ejecutor' => ['nullable', 'integer'],
             'servicios.*.cantidad' => ['required_with:servicios', ...ImporteServicioAtencion::CANTIDAD],
             'servicios.*.descuento' => ['nullable', ...ImporteServicioAtencion::IMPORTE],
         ]);
@@ -322,6 +334,13 @@ class AtencionWebController extends Controller
                     || $cita->atenciones()->where('estado', '!=', 'CANCELADA')->exists())) {
                     throw ValidationException::withMessages(['id_cita' => 'La cita ya tiene una atención registrada o su estado no permite admitirla.']);
                 }
+                if ($domicilio?->id_planificacion) {
+                    app(\App\Modulos\ServiciosEspeciales\Services\EjecutarRecorrido::class)->autorizarEquipo($domicilio->planificacion, $currentUser);
+                    if ($domicilio->estado !== 'EN_ATENCION' || ! $domicilio->atencion_real
+                        || $domicilio->incidencia || $validated['estado'] !== 'EN_CURSO' || $validated['tipo_atencion'] !== 'ESTETICA') {
+                        throw ValidationException::withMessages(['id_cita' => 'Inicia la visita desde el recorrido y registra la atención estética en curso.']);
+                    }
+                }
                 if ($domicilio && (int) $cita->id_profesional !== (int) $validated['id_profesional']) {
                     throw ValidationException::withMessages(['id_profesional' => 'Selecciona el profesional asignado a la visita.']);
                 }
@@ -329,6 +348,11 @@ class AtencionWebController extends Controller
 
             $especie = Paciente::with('raza')->findOrFail($validated['id_paciente'])->id_especie;
             $totalCentavos = 0;
+
+            $equipo = $domicilio?->id_planificacion ? $domicilio->planificacion->integrantes()->with(['servicios', 'usuario'])->get()->keyBy('id_persona') : null;
+            if ($equipo && array_diff($cita->detalleCitas()->pluck('id_servicio')->all(), array_column($validated['servicios'] ?? [], 'id_servicio'))) {
+                throw ValidationException::withMessages(['servicios' => 'Registra todos los servicios contratados. Si alguno no se realizó, informa una incidencia a recepción.']);
+            }
 
             // Calcular total de servicios si existen
             $serviciosData = [];
@@ -352,6 +376,14 @@ class AtencionWebController extends Controller
                         'precio_unitario' => $precioGuardado ?? $servicioModel->precioParaEspecie($especie),
                         'descuento' => $srvInput['descuento'] ?? 0,
                     ];
+                    if ($equipo !== null) {
+                        $ejecutor = $equipo->get($srvInput['id_profesional_ejecutor'] ?? 0);
+                        if (! $ejecutor || ! app(PlanificarDomicilio::class)->realizaEstetica($ejecutor)
+                            || ! $ejecutor->servicios->contains('id_servicio', $servicioModel->getKey())) {
+                            throw ValidationException::withMessages(["servicios.{$indice}.id_profesional_ejecutor" => 'Elige un miembro del equipo habilitado para realizar este servicio.']);
+                        }
+                        $linea['id_profesional_ejecutor'] = $ejecutor->getKey();
+                    }
                     $totalCentavos += ImporteServicioAtencion::validar($linea, $currentUser, "servicios.{$indice}.");
                     $serviciosData[] = $linea;
 
@@ -383,9 +415,19 @@ class AtencionWebController extends Controller
                 'rol_atencion' => 'PRINCIPAL',
             ]);
 
+            if ($domicilio?->id_planificacion && (int) $currentUser->id_persona !== (int) $validated['id_profesional']) {
+                $atencion->participaciones()->create(['id_profesional' => $currentUser->id_persona, 'rol_atencion' => 'GROOMER']);
+            }
+
             // Crear registros de servicios realizados (CU32)
             foreach ($serviciosData as $srv) {
                 AtencionServicio::create(array_merge($srv, ['id_atencion' => $atencion->id_atencion]));
+            }
+
+            if ($equipo !== null) {
+                foreach (array_unique(array_column($serviciosData, 'id_profesional_ejecutor')) as $ejecutor) {
+                    $atencion->participaciones()->firstOrCreate(['id_profesional' => $ejecutor], ['rol_atencion' => 'GROOMER']);
+                }
             }
 
             // Datos específicos según el tipo
@@ -594,10 +636,16 @@ class AtencionWebController extends Controller
             'atencionVeterinaria.procedimientos.cirugia',
             'atencionVeterinaria.registrosSignosVitales',
             'atencionEstetica',
+            'atencionServicios.ejecutor.persona',
             'participaciones.profesional.persona',
             'atencionServicios.servicio',
             'observacionesRegistros.usuario.persona',
         ])->findOrFail($id);
+
+        $visita = $atencion->cita?->servicioDomicilio;
+        if ($visita?->id_planificacion && ! \App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio::administra($currentUser)) {
+            abort_unless($visita->planificacion->integrantes()->whereKey($currentUser->id_persona)->exists(), 403);
+        }
 
         $profesionales = Profesional::with('persona')->where('estado', 'ACTIVO')->get();
         $servicios = Servicio::where('estado', 'ACTIVO')->orderBy('nombre')->get();
@@ -756,6 +804,9 @@ class AtencionWebController extends Controller
             }
 
             $atencion = Atencion::whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($atencion->cita?->servicioDomicilio?->id_planificacion) {
+                throw ValidationException::withMessages(['servicios' => 'Los servicios registrados para la visita se conservan. Informa una incidencia para revisar una corrección.']);
+            }
             if ($atencion->estado !== 'EN_CURSO') {
                 return back()->withErrors(['error' => 'No se pueden añadir servicios a una atención que ya ha sido finalizada o cancelada.']);
             }
@@ -813,6 +864,9 @@ class AtencionWebController extends Controller
             }
 
             $atencion = Atencion::whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($atencion->cita?->servicioDomicilio?->id_planificacion) {
+                throw ValidationException::withMessages(['servicios' => 'Los servicios registrados para la visita se conservan. Informa una incidencia para revisar una corrección.']);
+            }
             if ($atencion->estado !== 'EN_CURSO') {
                 return back()->withErrors(['error' => 'No se pueden remover servicios de una atención que ya ha sido finalizada o cancelada.']);
             }
@@ -987,6 +1041,12 @@ class AtencionWebController extends Controller
             }
             if ($domicilio?->estado === 'CANCELADO') {
                 throw ValidationException::withMessages(['conformidad' => 'La visita a domicilio está cancelada.']);
+            }
+            if ($domicilio?->id_planificacion) {
+                app(\App\Modulos\ServiciosEspeciales\Services\EjecutarRecorrido::class)->autorizarEquipo($domicilio->planificacion, $currentUser);
+                if ($domicilio->incidencia || $atencion->atencionServicios->isEmpty()) {
+                    throw ValidationException::withMessages(['servicios' => 'Registra los servicios realizados y resuelve las incidencias antes del cierre.']);
+                }
             }
             $cierre = $request->validate(['observaciones_cierre' => 'nullable|string|max:2000', 'conformidad' => 'nullable|string|max:2000']);
             app(RealizarSesionSuscripcion::class)->finalizar($cita, $atencion, $currentUser);

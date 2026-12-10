@@ -4,6 +4,7 @@ namespace App\Modulos\ServiciosEspeciales\Models;
 
 use App\Modulos\AdministracionSeguridad\Models\Usuario;
 use App\Modulos\AgendaAtencion\Models\Cita;
+use App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio;
 use Database\Factories\ServicioDomicilioFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,12 +30,25 @@ class ServicioDomicilio extends Model
 
     public function scopeVisiblesPara(Builder $query, Usuario $usuario): Builder
     {
-        return self::administra($usuario) ? $query : $query->whereHas('cita',
-            fn ($q) => $q->where('id_profesional', $usuario->id_persona ?? 0));
+        if (self::administra($usuario)) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($usuario) {
+            $q->where(fn ($legacy) => $legacy
+                ->when(PlanificarDomicilio::habilitado(), fn ($v) => $v->whereNull('id_planificacion'))
+                ->whereHas('cita', fn ($c) => $c->where('id_profesional', $usuario->id_persona)));
+            if (PlanificarDomicilio::habilitado()) {
+                $q->orWhereHas('planificacion.integrantes', fn ($p) => $p->whereKey($usuario->id_persona));
+            }
+        });
     }
 
     public function accionesDisponibles(): array
     {
+        if ($this->id_planificacion) {
+            return [];
+        }
         if ($this->cita?->atenciones->whereNotNull('estado')->where('estado', '!=', 'CANCELADA')->isNotEmpty()) {
             return [];
         }
@@ -83,8 +97,14 @@ class ServicioDomicilio extends Model
 
     protected $fillable = [
         'id_servicio_domicilio', 'id_cita', 'id_vehiculo', 'direccion', 'referencia',
+        'id_planificacion', 'desplazamiento_real', 'llegada_real', 'atencion_real', 'salida_real', 'incidencia',
         'distancia_estimada', 'costo_domicilio', 'estado', 'notas_solicitud', 'conformidad',
     ];
+
+    public function planificacion(): BelongsTo
+    {
+        return $this->belongsTo(PlanificacionDomicilio::class, 'id_planificacion');
+    }
 
     public function vehiculo(): BelongsTo
     {

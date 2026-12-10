@@ -398,7 +398,7 @@
     <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2">
             <h2 id="servicios" class="scroll-mt-24 text-base font-bold text-slate-900">Servicios realizados y cargos <x-cu-marker code="CU32" /></h2>
-            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
+            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO' && ! $atencion->cita?->servicioDomicilio?->id_planificacion)
                 <button type="button" @click="servModal = true" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
                     + Agregar Servicio
                 </button>
@@ -420,7 +420,7 @@
                             <th class="py-2.5 px-4">Precio Unitario</th>
                             <th class="py-2.5 px-4">Descuento</th>
                             <th class="py-2.5 px-4 text-right">Subtotal</th>
-                            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
+                            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO' && ! $atencion->cita?->servicioDomicilio?->id_planificacion)
                                 <th class="py-2.5 px-2 text-right"></th>
                             @endif
                         </tr>
@@ -433,6 +433,9 @@
                             <tr class="hover:bg-slate-50/50">
                                 <td class="py-3 px-4 font-semibold text-slate-800">
                                     {{ $ats->servicio->nombre }}
+                                    @if ($ats->ejecutor?->persona)
+                                        <span class="block text-xs font-normal">{{ $ats->ejecutor->persona->nombre }} {{ $ats->ejecutor->persona->apellido1 }}</span>
+                                    @endif
                                 </td>
                                 <td class="py-3 px-4 font-mono text-slate-600">
                                     {{ $ats->cantidad }}
@@ -446,7 +449,7 @@
                                 <td class="py-3 px-4 font-mono font-bold text-slate-900 text-right">
                                     Bs. {{ number_format(max(0, $sub), 2) }}
                                 </td>
-                                @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
+                                @if (! $isReadOnly && $atencion->estado === 'EN_CURSO' && ! $atencion->cita?->servicioDomicilio?->id_planificacion)
                                     <td class="py-3 px-2 text-right">
                                         <form action="{{ route('atenciones.servicios.delete', [$atencion->id_atencion, $ats->id_servicio]) }}" method="POST" onsubmit="return confirm('¿Quitar este servicio?')">
                                             @csrf
@@ -466,7 +469,7 @@
                             <td class="py-3 px-4 font-mono font-extrabold text-base text-indigo-600 text-right">
                                 Bs. {{ number_format($atencion->total_final, 2) }}
                             </td>
-                            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO')
+                            @if (! $isReadOnly && $atencion->estado === 'EN_CURSO' && ! $atencion->cita?->servicioDomicilio?->id_planificacion)
                                 <td></td>
                             @endif
                         </tr>

@@ -1,3 +1,6 @@
+@if ($solicitud->id_planificacion)
+    <a class="font-semibold underline" href="{{ route('domicilios.planificaciones.show', $solicitud->id_planificacion) }}#visita-{{ $solicitud->getKey() }}">Abrir visita en el itinerario</a>
+@else
 @if(auth()->user()->canAccessModule('servicio_domicilio', 'write'))
     @php($atencionVisita = $solicitud->cita?->atenciones->whereNotNull('estado')->where('estado', '!=', 'CANCELADA')->first())
     @if(auth()->user()->canAccessModule('atenciones'))
@@ -14,4 +17,6 @@
             <button type="submit" class="rounded-lg border px-3 py-2 text-xs font-semibold {{ $destino === 'CANCELADO' ? 'text-rose-700' : 'text-primary-700' }}">{{ $etiqueta }}</button>
         </form>
     @endforeach
+@endif
+
 @endif

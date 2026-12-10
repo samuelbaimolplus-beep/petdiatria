@@ -60,6 +60,14 @@ class NotificacionWebController extends Controller
             $items = $this->recepcion();
         }
 
+        if ($usuario->canAccessModule('servicio_domicilio')
+            && \App\Modulos\ServiciosEspeciales\Models\ServicioDomicilio::administra($usuario)
+            && \App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio::habilitado()) {
+            foreach (app(\App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio::class)->alertas() as [$id, $titulo, $detalle, $url, $color]) {
+                $items->push($this->item($id, 'domicilio', 'alert-triangle', $titulo, $detalle, $url, $color));
+            }
+        }
+
         $usos = ReporteInventario::usos($usuario);
         if ($usos !== []) {
             $puedeReportes = ReporteInventario::permitido($usuario);

@@ -2,6 +2,10 @@
 @section('title', 'Dashboard — La Petdiatría')
 
 @section('content')
+    @if (auth()->user()->canAccessModule('servicio_domicilio') && \App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio::habilitado())
+        <a href="{{ route('domicilios.planificaciones') }}" class="mb-4 inline-flex min-h-11 items-center rounded-lg border px-3 font-semibold">Planificación y recorridos de estética móvil</a>
+    @endif
+
     <x-estado-sesion-caja />
 
 <div class="pet-page-shell space-y-6">

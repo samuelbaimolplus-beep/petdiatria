@@ -1,8 +1,13 @@
 @extends('layouts.app')
 
+
 @section('title', 'Servicio a Domicilio — La Petdiatría')
 
 @section('content')
+    @if (auth()->user()->canAccessModule('servicio_domicilio') && \App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio::habilitado())
+        <a href="{{ route('domicilios.planificaciones') }}" class="mb-4 inline-flex min-h-11 items-center rounded-lg border px-3 font-semibold">Planificación y recorridos de estética móvil</a>
+    @endif
+
 <div class="space-y-6">
     @if (session('success'))
         <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{{ session('success') }}</p>

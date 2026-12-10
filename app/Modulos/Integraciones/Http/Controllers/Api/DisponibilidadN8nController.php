@@ -10,6 +10,7 @@ use App\Modulos\Integraciones\Services\FechaAgendaN8n;
 use App\Modulos\Integraciones\Services\ReservarCitaN8n;
 use App\Modulos\Integraciones\Services\SolicitarRevisionDuracion;
 use App\Modulos\ServiciosEspeciales\Models\Vehiculo;
+use App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -71,6 +72,17 @@ class DisponibilidadN8nController
                 'message' => 'Recepción revisará los datos y coordinará la cita. Todavía no hay un horario reservado.',
             ], 202);
         }
+        if ($domicilio && PlanificarDomicilio::operativa()) {
+            $planificador = app(PlanificarDomicilio::class);
+            $equipos = $planificador->opciones($planificador->fecha($fecha), $duracion, $datos['servicios'], $mascota->getKey())
+                ->filter(fn ($opcion) => $opcion['unidad'] === $unidad->placa)->values();
+
+            return response()->json([
+                'estado' => $equipos->isEmpty() ? 'SIN_DISPONIBILIDAD' : 'DISPONIBLE',
+                'fecha' => $datos['fecha'], 'duracion_minutos' => $duracion, 'equipos' => $equipos, 'profesionales' => [],
+            ]);
+        }
+
         $profesionales = $agenda->consultar(
             Carbon::parse($fecha, FechaAgendaN8n::ZONA),
             $duracion,
