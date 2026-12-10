@@ -2,6 +2,7 @@
 
 namespace App\Modulos\AgendaAtencion\Services;
 
+use App\Modulos\ServiciosEspeciales\Services\PlanificarDomicilio;
 use App\Modulos\AgendaAtencion\Models\BloqueoAgenda;
 use App\Modulos\AgendaAtencion\Models\Cita;
 use App\Modulos\ClientesMascotas\Models\Paciente;
@@ -42,12 +43,12 @@ class AgendaCitas
         }
     }
 
-    public function reservar(?int $profesionalId, Carbon $inicio, Carbon $fin, ?int $excluir, callable $guardar, ?int $vehiculoId = null, ?int $pacienteId = null): mixed
+    public function reservar(?int $profesionalId, Carbon $inicio, Carbon $fin, ?int $excluir, callable $guardar, ?int $vehiculoId = null, ?int $pacienteId = null, ?int $plan = null): mixed
     {
         $inicio = $inicio->copy()->setTimezone(self::ZONA);
         $fin = $fin->copy()->setTimezone(self::ZONA);
 
-        return DB::transaction(function () use ($profesionalId, $inicio, $fin, $excluir, $guardar, $vehiculoId, $pacienteId) {
+        return DB::transaction(function () use ($profesionalId, $inicio, $fin, $excluir, $guardar, $vehiculoId, $pacienteId, $plan) {
             if ($pacienteId !== null) {
                 Paciente::whereKey($pacienteId)->lockForUpdate()->firstOrFail();
                 if (! $this->pacienteDisponible($pacienteId, $inicio, $fin, $excluir)) {
@@ -56,14 +57,15 @@ class AgendaCitas
             }
             $profesional = $profesionalId === null ? null : Profesional::whereKey($profesionalId)->lockForUpdate()->firstOrFail();
             $this->validarAnticipacion($inicio);
-            if ($profesional && ! $this->disponible($profesional, $inicio, $fin, $excluir)) {
+            if ($profesional && ! $this->disponible($profesional, $inicio, $fin, $excluir, plan: $plan)) {
                 throw ValidationException::withMessages(['fecha_hora' => 'El intervalo no está disponible: revise el turno, las citas y los bloqueos del profesional.']);
             }
 
             $unidadId = $vehiculoId ?? ($excluir ? ServicioDomicilio::where('id_cita', $excluir)->first()?->id_vehiculo : null);
             if ($unidadId) {
                 $unidad = Vehiculo::whereKey($unidadId)->lockForUpdate()->firstOrFail();
-                if ($unidad->estado !== 'DISPONIBLE' || $this->ocupacionesUnidad($unidad->getKey(), $inicio, $fin, $excluir)->exists()) {
+                if ($unidad->estado !== 'DISPONIBLE' || $this->ocupacionesUnidad($unidad->getKey(), $inicio, $fin, $excluir)->exists()
+                    || (PlanificarDomicilio::habilitado() && app(PlanificarDomicilio::class)->intervalo($inicio, $fin, $plan)->where('id_vehiculo', $unidadId)->exists())) {
                     throw ValidationException::withMessages(['id_vehiculo' => 'La unidad móvil no está disponible durante todo el intervalo. Elija otra unidad u horario.']);
                 }
             }
@@ -87,19 +89,25 @@ class AgendaCitas
             ->where('fecha_hora_inicio', '<', $fin)->where('fecha_hora_fin', '>', $inicio);
     }
 
-    public function ocupacionesUnidad(int $unidadId, Carbon $inicio, Carbon $fin, ?int $excluir = null): Builder
+    public function ocupacionesUnidad(int $unidadId, Carbon $inicio, Carbon $fin, ?int $excluir = null, ?int $plan = null): Builder
     {
         return Cita::query()
-            ->whereHas('servicioDomicilio', fn ($q) => $q->where('id_vehiculo', $unidadId)->where(fn ($estado) => $estado->whereNull('estado')->orWhereIn('estado', ServicioDomicilio::ESTADOS_ACTIVOS)))
+            ->whereHas('servicioDomicilio', fn ($q) => $q->where('id_vehiculo', $unidadId)->when($plan, fn ($d) => $d->where(fn ($r) => $r->whereNull('id_planificacion')->orWhere('id_planificacion', '!=', $plan)))->where(fn ($estado) => $estado->whereNull('estado')->orWhereIn('estado', ServicioDomicilio::ESTADOS_ACTIVOS)))
             ->whereNotIn('estado', ['CANCELADA', 'INASISTENCIA', 'NO_ASISTIO'])
             ->when($excluir !== null, fn ($q) => $q->where('id_cita', '!=', $excluir))
             ->where('fecha_hora_inicio', '<', $fin)
             ->where('fecha_hora_fin', '>', $inicio);
     }
 
-    public function disponible(Profesional $profesional, Carbon $inicio, Carbon $fin, ?int $excluir = null): bool
+    public function disponible(Profesional $profesional, Carbon $inicio, Carbon $fin, ?int $excluir = null, ?int $plan = null, bool $ignorarEquipos = false): bool
     {
         if ($profesional->estado === 'INACTIVO' || $fin->lessThanOrEqualTo($inicio)) {
+            return false;
+        }
+
+        if (! $ignorarEquipos && PlanificarDomicilio::habilitado()
+            && app(PlanificarDomicilio::class)->intervalo($inicio, $fin, $plan)
+                ->whereHas('integrantes', fn ($p) => $p->whereKey($profesional->getKey()))->exists()) {
             return false;
         }
 
@@ -125,7 +133,7 @@ class AgendaCitas
             return false;
         }
 
-        if ($profesional->relationLoaded('citas') && $profesional->relationLoaded('bloqueosAgenda')) {
+        if (! $plan && $profesional->relationLoaded('citas') && $profesional->relationLoaded('bloqueosAgenda')) {
             $ocupado = $profesional->citas->contains(fn ($c) => $c->id_cita !== $excluir && ! in_array($c->estado, ['CANCELADA', 'INASISTENCIA', 'NO_ASISTIO'], true) && $c->fecha_hora_inicio < $fin && $c->fecha_hora_fin > $inicio);
             $bloqueado = $profesional->bloqueosAgenda->contains(fn ($b) => $b->fecha_hora_inicio < $fin && $b->fecha_hora_fin > $inicio);
 
@@ -134,6 +142,9 @@ class AgendaCitas
         $citas = Cita::where('id_profesional', $profesional->getKey())
             ->where(fn ($q) => $q->whereNull('estado')->orWhereNotIn('estado', ['CANCELADA', 'INASISTENCIA', 'NO_ASISTIO']))
             ->where('fecha_hora_inicio', '<', $fin)->where('fecha_hora_fin', '>', $inicio);
+        if ($plan) {
+            $citas->whereDoesntHave('servicioDomicilio', fn ($d) => $d->where('id_planificacion', $plan));
+        }
         if ($excluir !== null) {
             $citas->where('id_cita', '!=', $excluir);
         }

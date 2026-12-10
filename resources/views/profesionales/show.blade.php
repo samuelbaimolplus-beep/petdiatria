@@ -3,6 +3,16 @@
 @section('title', $profesional->persona->nombre . ' ' . $profesional->persona->apellido1 . ' — Ficha Profesional')
 
 @section('content')
+@if (auth()->user()->isAdministrator() && auth()->user()->canAccessModule('profesionales', 'write') && $profesional->usuario)
+    @php($habilitadoDomicilio = $profesional->usuario->roles()->where('nombre', 'TRANSPORTE')->exists())
+    <form method="post" action="{{ route('profesionales.domicilio', $profesional) }}" class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border p-4">
+        @csrf
+        <input type="hidden" name="habilitado" value="{{ $habilitadoDomicilio ? 0 : 1 }}">
+        <span>Servicio a domicilio {{ $habilitadoDomicilio ? 'habilitado' : 'sin habilitar' }}</span>
+        <x-button type="submit" variant="secondary">{{ $habilitadoDomicilio ? 'Retirar habilitación' : 'Habilitar servicio a domicilio' }}</x-button>
+    </form>
+@endif
+
 @if($errors->any())<div role="alert" class="rounded-lg bg-rose-50 p-4 text-rose-800">{{ $errors->first() }}</div>@endif
 @php $errorHorario = $errors->hasAny(['dia_semana', 'hora_inicio', 'hora_fin']); @endphp
 <div class="space-y-6" x-data="{ tab: '{{ $errorHorario ? 'horarios' : (($errors->has('servicios') || $errors->has('servicios.*')) ? 'servicios' : 'datos') }}', nuevoHorarioModal: {{ $errorHorario ? 'true' : 'false' }}, modalCrearUsuario: false }">
